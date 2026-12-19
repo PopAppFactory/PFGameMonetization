@@ -10,8 +10,8 @@ then `cp AGENTS.md CLAUDE.md`. `bash scripts/check-agent-rules.sh` fails when th
 
 | you need | read |
 | --- | --- |
-| what this repository is, why it is public, how an app links it, and how to build it | [README.md](README.md) |
-| how a change is made, checked and reviewed; what CI runs; the GitHub settings and rulesets | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| what this repository is, how an app links it, and how to build it | [README.md](README.md) |
+| how a change is made, checked and reviewed; what CI runs; the GitHub settings and rulesets; why the repository is public | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | how a vulnerability is reported, what counts as one, and who can run code on CI | [SECURITY.md](SECURITY.md) |
 | what each release changed | [CHANGELOG.md](CHANGELOG.md) |
 | the plan behind a change, on a machine that has it | `CLAUDE.local.md`, when it exists; it is never committed |
@@ -35,10 +35,10 @@ commands here and to `ci.yml`.
 
 ## What goes in which document
 
-- **README.md**: what this repository is, why it is public, how an app links it, how to build it,
-  and its layout.
+- **README.md**: what this repository is, how an app links it, how to build it, and its layout,
+  for someone who meets the repository for the first time.
 - **CONTRIBUTING.md**: how a change is made, checked and reviewed; what CI runs; the repository's
-  GitHub settings and rulesets; and the licensing of a contribution.
+  GitHub settings and rulesets; why the repository is public; and the licensing of a contribution.
 - **SECURITY.md**: how a vulnerability is reported, what counts as one here, and who can run code
   on CI with what rights.
 - **CHANGELOG.md**: what each release changes, for a consumer who pins a version.
@@ -145,6 +145,8 @@ readable by anyone, and stays readable in forks after a history rewrite.
   file or commit message. The apps that link this package live in private repositories. Name an
   app by its App Store name, and state what its plan decided, without its path or its spec number.
 - **Keep pointers to private material in `CLAUDE.local.md`**, which `.gitignore` ignores.
+- **Write no internal decision log in public text**: no organization plan, billing, quota or dated
+  API answer. Say what holds and what a reader needs; the reasoning behind it stays private.
 - **Name no person's account and no account's security settings.** Write "an organization owner".
 - **Commit no secret, key or token.** Product IDs, prices and art belong to each app, and stay in
   the app.
