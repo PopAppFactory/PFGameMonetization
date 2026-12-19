@@ -10,13 +10,11 @@ then `cp AGENTS.md CLAUDE.md`. `bash scripts/check-agent-rules.sh` fails when th
 
 | you need | read |
 | --- | --- |
-| what this repository is and how to build and run it | [README.md](README.md) |
-| how a change is made, checked and reviewed | [CONTRIBUTING.md](CONTRIBUTING.md) |
-| how a vulnerability is reported, and what counts as one | [SECURITY.md](SECURITY.md) |
+| what this repository is, why it is public, how an app links it, and how to build it | [README.md](README.md) |
+| how a change is made, checked and reviewed; what CI runs; the GitHub settings and rulesets | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| how a vulnerability is reported, what counts as one, and who can run code on CI | [SECURITY.md](SECURITY.md) |
 | what each release changed | [CHANGELOG.md](CHANGELOG.md) |
-| the plan for a change too big to carry in a commit message | `specs/` |
-| why the repository is public, what CI may run, and the GitHub settings and rulesets | [specs/001-repository-and-ci/spec.md](specs/001-repository-and-ci/spec.md) |
-| where the private plans this package implements are on this machine | `CLAUDE.local.md`, when it exists; it is never committed |
+| the plan behind a change, on a machine that has it | `CLAUDE.local.md`, when it exists; it is never committed |
 
 Run from the repository root:
 
@@ -33,21 +31,22 @@ commands here and to `ci.yml`.
 - The Xcode CI builds with is `DEVELOPER_DIR` in `.github/workflows/ci.yml`, on the runner its
   `runs-on` names. Other documents name the job, not the version.
 - The checks the `main` ruleset requires are the jobs' `name:` lines in `.github/workflows/`.
-  Renaming a job means changing the ruleset in the same change (spec 001 §2.3).
+  Renaming a job means changing the ruleset in the same change (CONTRIBUTING.md, "Rulesets").
 
 ## What goes in which document
 
-- **README.md**: what this repository is, how to build, install or run it, and its layout.
-- **CONTRIBUTING.md**: how a change is made, checked and reviewed, and the licensing of a
-  contribution.
-- **SECURITY.md**: how a vulnerability is reported, and what counts as one here.
+- **README.md**: what this repository is, why it is public, how an app links it, how to build it,
+  and its layout.
+- **CONTRIBUTING.md**: how a change is made, checked and reviewed; what CI runs; the repository's
+  GitHub settings and rulesets; and the licensing of a contribution.
+- **SECURITY.md**: how a vulnerability is reported, what counts as one here, and who can run code
+  on CI with what rights.
 - **CHANGELOG.md**: what each release changes, for a consumer who pins a version.
 - **AGENTS.md / CLAUDE.md**: rules only, and one file in two places. A paragraph explaining
   what something *is* goes in one of the other documents.
-- **specs/NNN-slug/spec.md**: the plan for a change too big to carry in a commit message: what
-  is true now, what changes, the phasing and the decisions.
 - **LICENSE**: the terms. No other document restates them.
-- **CLAUDE.local.md**: one person's pointers to private material on their machine. Git ignores it.
+- **CLAUDE.local.md**: one person's pointers to private material on their machine, the plans for
+  this code among them. Git ignores it.
 
 ## Writing style
 
@@ -105,51 +104,37 @@ Decisions for this repository:
 
 - **Default branch:** `main`.
 - **Merge strategy:** Merge commits. Every commit on a branch is kept, with the merge commit that joined it.
-- **Branch names:** A spec's work goes on a branch named after the spec's directory, `NNN-slug`; other work on a branch named after its topic.
+- **Branch names:** A branch is named after its topic.
 
 *Maintained by the `git-discipline` skill down to this line. This repository's own lines go below.*
 
 In this repository:
 
+- **Commit subjects carry no spec prefix**, whatever the rule above says of work that follows a
+  spec. The plans for this code are private (§"Public-facing text is hermetic"), so no subject,
+  branch or pull request names one.
 - **Do each change in its own worktree, on its own branch from `main`**:
   `git worktree add .claude/worktrees/<branch> -b <branch> main`. Leave the main checkout on
   `main`. `.gitignore` ignores `.claude/worktrees/`.
 - **Merge a pull request with a merge commit, `--no-ff`**: GitHub's "Create a merge commit", or
   `gh pr merge <number> --merge`. The `main` ruleset allows no other merge method and no direct
-  push (spec 001 §2.3), so a local `git merge` into `main` cannot be pushed.
+  push (CONTRIBUTING.md, "Rulesets"), so a local `git merge` into `main` cannot be pushed.
 - **Bring `main` into the branch before the pull request merges** when they have diverged:
   `git merge --no-ff main` in the worktree, then the checks again.
 - **Remove the worktree and the branch once the pull request has merged**, when the user confirms:
   `git worktree remove .claude/worktrees/<branch>` and `git branch -d <branch>`.
 - **A version is a tag `MAJOR.MINOR.PATCH`, with no `v`**, on a commit on `main` whose
   `CHANGELOG.md` holds that version's entry. Push a tag only when the user confirms it in the
-  current turn. The `versions` ruleset makes a pushed tag permanent (spec 001 §2.3).
+  current turn. The `versions` ruleset makes a pushed tag permanent (CONTRIBUTING.md, "Rulesets").
 
-## Specs
+## Plans
 
-- **Write a spec for a change too big to describe in a commit message**, in
-  `specs/NNN-slug/spec.md`: `NNN` counts up from `001`, and the slug names the feature.
-- **Writing a spec is not authorization to implement it.** When the task is a spec, write the
-  document alone, then stop and ask.
-- **While the feature is in progress, edit the spec in place** to keep the plan current. Where later
-  work overturns an important decision, leave a short note saying what it replaced and why.
-- **Once the feature is done, amend the spec by addition.** A feature is done when the commit that
-  lands its last planned phase reaches the default branch. An addition that supersedes a claim names
-  that claim's section, and the section takes a line pointing to the addition. A closed spec may
-  take a follow-up file beside it instead, `followup-<topic>.md`, under the same rule.
-- **A new spec names what it obsoletes**, by number and section: "obsoletes 001 §4.6".
-- **Every reference in a spec resolves for its reader.** A section reference points at a heading in
-  the same file. An external reference is to a public source, pinned where the spec cites a line, a
-  count or a quotation, and has a row in the spec's `External references` section. In a public
-  repository, a private reference is named only in that section, and redacted before the commit
-  carrying it is pushed.
-
-*Maintained by the `spec-driven-development` skill down to this line. This repository's own lines go below.*
-
-In this repository:
-
-- **The repository is public**, so a spec redacts each private reference from its first draft.
-  §"Public-facing text is hermetic" below applies the same rule to every file.
+- **This repository holds no specs.** The plan for a change too big to describe in a commit
+  message is kept outside it, in a private repository. `CLAUDE.local.md` points to it on a machine
+  that has it. Add no `specs/` directory.
+- **A plan is not authorization to implement it.** Implement a phase when the user asks for it.
+- **Describe each change in its own words** in its commit message and pull request, so a reader of
+  this repository alone can follow it. Name no plan, and none of its numbers, sections or phases.
 
 ## Public-facing text is hermetic
 
@@ -169,7 +154,7 @@ readable by anyone, and stays readable in forks after a history rewrite.
 - **Trigger a workflow on `push`, `pull_request` or `workflow_dispatch` only.** `pull_request_target`
   and `workflow_run` run with this repository's token while a fork's pull request is their subject.
 - **Use only actions owned by GitHub, pinned to a full commit SHA, with the tag in a comment.** The
-  repository's Actions setting refuses any other (spec 001 §2.2). Select Xcode with
+  repository's Actions setting refuses any other (CONTRIBUTING.md, "CI"). Select Xcode with
   `DEVELOPER_DIR`, not with a setup action.
 - **Give every workflow `permissions: contents: read`, and every checkout
   `persist-credentials: false`.**
