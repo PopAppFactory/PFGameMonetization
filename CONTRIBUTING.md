@@ -59,6 +59,9 @@ Both workflows run on GitHub's runners, and on no PopAppFactory machine.
 - **Token:** `contents: read`, in each workflow and by default. It cannot approve a pull request,
   and checkout keeps no credential.
 - **Secrets:** none. The repository holds no Actions secret, variable or environment.
+- **Code scanning:** CodeQL's default setup analyses the workflow files, on each push and pull
+  request to `main` and weekly. GitHub runs it as its own workflow, under the same Actions
+  settings, and its results are not a required check.
 - **Dependencies:** CI resolves only the versions `Package.resolved` holds, with
   `xcodebuild -onlyUsePackageVersionsFromResolvedFile`. A dependency changes only by a writer's
   commit. Dependabot alerts are on, and Dependabot pull requests off.
@@ -70,7 +73,8 @@ Both workflows run on GitHub's runners, and on no PopAppFactory machine.
 
 An organization owner applies these settings, then reads each one back with `gh api`. They were
 applied on 2026-12-19, to the empty repository, before `main` was first pushed, so the first
-workflow runs met them.
+workflow runs met them. Immutable releases, code scanning and the required checks' source were
+added the same day.
 
 ```bash
 R=PopAppFactory/PFGameMonetization
@@ -97,6 +101,11 @@ gh api -X PUT repos/$R/vulnerability-alerts
 gh api -X DELETE repos/$R/automated-security-fixes
 # The one way in from outside: a private vulnerability report
 gh api -X PUT repos/$R/private-vulnerability-reporting
+# A published release's tag and assets can no longer change
+gh api -X PUT repos/$R/immutable-releases
+# Code scanning: CodeQL's default setup, on the workflow files
+gh api -X PATCH repos/$R/code-scanning/default-setup \
+  -f state=configured -f 'languages[]=actions' -f query_suite=default
 ```
 
 - **The interaction limit** lasts at most six months. An organization owner renews it before it
@@ -105,6 +114,8 @@ gh api -X PUT repos/$R/private-vulnerability-reporting
   for an approval nobody gives, and it is closed unmerged.
 - Whether a limit also stops a pull request from an account that forked the repository before the
   limit was set is not measured. The first limit was set before any fork existed.
+- **Secret scanning** and its push protection are on. Its non-provider patterns and validity
+  checks are off: on GitHub Free, a request to turn them on left both disabled (2026-12-19).
 
 ### Rulesets
 
@@ -132,8 +143,8 @@ gh api -X POST repos/$R/rulesets --input - <<'JSON'
     { "type": "required_status_checks", "parameters": {
         "strict_required_status_checks_policy": false,
         "required_status_checks": [
-          { "context": "Agent rules files are byte-identical" },
-          { "context": "Build and test" } ] } }
+          { "context": "Agent rules files are byte-identical", "integration_id": 15368 },
+          { "context": "Build and test", "integration_id": 15368 } ] } }
   ]
 }
 JSON
@@ -158,6 +169,8 @@ JSON
 - **`versions`:** a pushed version tag can be neither moved nor deleted. Each app's
   `Package.resolved` records the commit a tag named, and SwiftPM fails the resolve when the tag
   names another.
+- **The required checks' source:** `integration_id` 15368 is GitHub Actions, so a status of the
+  same name from any other app does not count.
 - Only accounts with write access can merge, so no outsider can merge whatever the rules say.
 
 ## Licensing
