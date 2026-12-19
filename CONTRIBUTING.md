@@ -69,6 +69,15 @@ Both workflows run on GitHub's runners, and on no PopAppFactory machine.
 
 [SECURITY.md](SECURITY.md) shows who can run code on CI, and with what rights.
 
+## Why the repository is public
+
+- **Apps resolve it with no credential**, as they resolve the public foundation packages, such as
+  [modaal-foundation-core](https://github.com/modaal-agent/modaal-foundation-core). A private
+  package would need a token in every app's CI job, and read access for every developer.
+- **What it costs.** Anyone can read the code and fork it on GitHub, and an outsider can open a
+  pull request whenever no interaction limit holds. [LICENSE](LICENSE) reserves every other right,
+  and [SECURITY.md](SECURITY.md) shows what an outsider's pull request can run.
+
 ## The repository on GitHub
 
 An organization owner applies these settings, then reads each one back with `gh api`. They were
@@ -115,7 +124,7 @@ gh api -X PATCH repos/$R/code-scanning/default-setup \
 - Whether a limit also stops a pull request from an account that forked the repository before the
   limit was set is not measured. The first limit was set before any fork existed.
 - **Secret scanning** and its push protection are on. Its non-provider patterns and validity
-  checks are off: on GitHub Free, a request to turn them on left both disabled (2026-12-19).
+  checks are off: they are not available to this repository.
 
 ### Rulesets
 
