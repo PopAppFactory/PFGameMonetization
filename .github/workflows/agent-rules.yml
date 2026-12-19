@@ -1,0 +1,26 @@
+name: agent-rules
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  # AGENTS.md is the agent rules file and CLAUDE.md a byte-identical copy of it.
+  # A checkout and one command, so the job reports in seconds.
+  # The job's name is a check the `main` ruleset requires (spec 001 §2.3).
+  rules:
+    name: Agent rules files are byte-identical
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: AGENTS.md and CLAUDE.md are byte-identical
+        # Fix a failure with `cp AGENTS.md CLAUDE.md`.
+        run: bash scripts/check-agent-rules.sh

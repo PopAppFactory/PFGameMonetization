@@ -1,0 +1,46 @@
+name: ci
+
+# Runs on GitHub's runners only (spec 001 §2.4). The triggers are the three spec 001 §2.1 allows:
+# a pull request from a fork runs here only after a writer approves it, and nobody does.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # The job's name is a check the `main` ruleset requires (spec 001 §2.3).
+  build:
+    name: Build and test
+    runs-on: xcode-27
+    timeout-minutes: 30
+    env:
+      # The apps build with Xcode 27.2. The xcode-27 image carries it at this path; its default is 27.1.
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+
+      # The commit that adds Package.swift replaces this step with the build and the tests,
+      # resolving only from Package.resolved: xcodebuild ... -onlyUsePackageVersionsFromResolvedFile
+      - name: Build and test
+        run: |
+          if [ ! -f Package.swift ]; then
+            echo "No Package.swift yet: nothing to build."
+            exit 0
+          fi
+          echo "::error title=ci.yml::Package.swift exists: replace this step with the package's build and tests."
+          exit 1

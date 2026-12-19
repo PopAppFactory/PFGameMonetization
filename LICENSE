@@ -1,0 +1,16 @@
+Copyright (c) 2026 FabFun KVK 92807224. All rights reserved.
+
+This repository and everything in it are proprietary to FabFun KVK 92807224 ("FabFun"). They are
+published on GitHub, in the PopAppFactory organization, so that FabFun's apps can resolve them as
+a Swift package. They are not open source.
+
+GitHub's Terms of Service give GitHub users the right to view this repository and to fork it on
+GitHub. Beyond that right, no permission is granted to use, copy, modify, merge, publish,
+distribute, sublicense or sell any part of it, in source or compiled form, except to FabFun,
+and to those FabFun authorises in writing, within the terms of that authorisation.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT
+NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT
+OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

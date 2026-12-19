@@ -1,0 +1,18 @@
+# Build products: the entries `swift package init` writes for a package
+/.build
+/Packages
+xcuserdata/
+DerivedData/
+.swiftpm/configuration/registries.json
+.swiftpm/xcode/package.xcworkspace/contents.xcworkspacedata
+.netrc
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Per-user agent state; the shared .claude/settings.json and .claude/skills/ stay tracked
+.claude/settings.local.json
+CLAUDE.local.md
+# One git worktree per change (AGENTS.md §"Git and pull requests")
+.claude/worktrees/
