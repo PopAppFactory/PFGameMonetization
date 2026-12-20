@@ -1,0 +1,24 @@
+// Copyright (c) 2026 FabFun KVK 92807224. All rights reserved.
+// Proprietary; see LICENSE in the repository root.
+
+import Foundation
+
+/// Keeps when the package's free week ends.
+public protocol TrialStoring: AnyObject {
+  /// `nil` until the free week starts.
+  var trialEnd: Date? { get }
+  func setTrialEnd(_ end: Date)
+}
+
+/// Keeps the verified answer of the download's record, so it is read once.
+public protocol EarlierBuyerStoring: AnyObject {
+  /// `nil` until a verified record has been read.
+  var isEarlierBuyer: Bool? { get }
+  func setEarlierBuyer(_ isEarlierBuyer: Bool)
+}
+
+/// Keeps whether the start card has closed on this install.
+public protocol PremiumPromptStoring: AnyObject {
+  var startCardClosed: Bool { get }
+  func setStartCardClosed()
+}

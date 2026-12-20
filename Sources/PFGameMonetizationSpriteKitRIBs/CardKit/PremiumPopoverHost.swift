@@ -1,0 +1,280 @@
+// Copyright (c) 2026 FabFun KVK 92807224. All rights reserved.
+// Proprietary; see LICENSE in the repository root.
+
+import ModaalSpriteKitSupport
+import SpriteKit
+import UIKit
+
+/// A card over a wash that dims the scene: it slides up into the safe area's centre, off any covered
+/// region, and slides down out of the scene. A touch outside the card, or on the close icon, calls
+/// `closeTapped()`. Subclasses put their content on `card` in `layoutCard(_:)`. The premium cards
+/// are one; an app's parents' gate can be another.
+open class PremiumPopoverHost: SKNode {
+
+  /// The slide's length.
+  public nonisolated static let slideDuration: TimeInterval = 0.3
+  /// The card's zPosition over the wash, which stands at 0.
+  public nonisolated static let cardZPosition: CGFloat = 10
+  /// The close icon's name.
+  public nonisolated static let closeName = PremiumCardAction.close.identifier
+
+  public let skin: PremiumSkin
+  public let isRightToLeft: Bool
+  /// The node that slides; it holds the card's background, and the subclass's content.
+  public let card = SKNode()
+  /// The layout of the last `layout(with:)`.
+  public private(set) var layout: PremiumCardLayout?
+  public private(set) var metrics: PremiumSceneMetrics?
+  /// The card's size from the last `layoutCard(_:)`.
+  public private(set) var cardSize: CGSize = .zero
+  /// Where the card rests, in this node's coordinates.
+  public private(set) var cardCentre: CGPoint = .zero
+  /// The close icon; nil while `isClosable` is false or before the first layout.
+  public private(set) var closeButton: Button?
+
+  /// Whether the card shows a close icon and closes on a touch outside it.
+  public var isClosable = true {
+    didSet { if oldValue != isClosable { relayout() } }
+  }
+
+  /// While true the close icon is disabled and a touch outside the card does nothing.
+  public var isInteractionPaused = false {
+    didSet { closeButton?.isEnabled = !isInteractionPaused }
+  }
+
+  public init(skin: PremiumSkin, isRightToLeft: Bool) {
+    self.skin = skin
+    self.isRightToLeft = isRightToLeft
+    super.init()
+    isUserInteractionEnabled = false
+    washHolder.alpha = 0
+    washHolder.isHidden = true
+    addChild(washHolder)
+    washHolder.onTouchEnded = { [weak self] point in self?.touchEnded(at: point) }
+    // SpriteKit adds a node's zPosition to its parent's: the card's background, at -2 in the card,
+    // must still stand over the wash.
+    card.zPosition = Self.cardZPosition
+    addChild(card)
+    cardTouches.zPosition = -1
+    card.addChild(cardTouches)
+  }
+
+  @available(*, unavailable)
+  public required init?(coder aDecoder: NSCoder) {
+    fatalError("init(coder:) has not been implemented")
+  }
+
+  // MARK: - Subclass hooks
+
+  /// Builds the card's content on `card` for `layout`, centred on its origin, and returns the
+  /// card's size. Called on each layout.
+  open func layoutCard(_ layout: PremiumCardLayout) -> CGSize {
+    .zero
+  }
+
+  /// The close icon was touched, or the scene outside the card.
+  open func closeTapped() {}
+
+  // MARK: - Layout
+
+  /// Lays the card out on a scene. Run it again whenever the scene's size or safe area changes.
+  open func layout(with metrics: PremiumSceneMetrics) {
+    self.metrics = metrics
+    var layout = skin.layout(for: metrics)
+    var size = layoutCard(layout)
+    var shrinks = 0
+    while size.height > layout.maximumHeight, shrinks < 3 {
+      layout = layout.scaled(by: 0.88)
+      size = layoutCard(layout)
+      shrinks += 1
+    }
+    self.layout = layout
+    cardSize = size
+
+    background?.removeFromParent()
+    let background = skin.cardBackground(size: size, cornerRadius: layout.cornerRadius)
+    background.zPosition = -2
+    card.addChild(background)
+    self.background = background
+    cardTouches.size = size
+
+    wash?.removeFromParent()
+    let wash = skin.wash(size: metrics.frame.size)
+    wash.position = CGPoint(x: metrics.frame.midX, y: metrics.frame.midY)
+    washHolder.addChild(wash)
+    self.wash = wash
+    washHolder.size = metrics.frame.size
+    washHolder.position = wash.position
+    wash.position = .zero
+
+    layoutCloseButton(layout)
+    cardCentre = Self.cardCentre(
+      size: size, safeArea: metrics.safeArea, coveredRegions: metrics.coveredRegions)
+    if !isSliding {
+      card.position = isShown ? cardCentre : hiddenPosition
+    }
+  }
+
+  /// Lays the card out on its scene as soon as it is in one and slides it up, then lays it out
+  /// again whenever the scene's size or safe area changes. For an app's own popup; the flow lays
+  /// out its cards itself.
+  public func followScene() {
+    watchScene(skin: skin) { [weak self] metrics in
+      guard let self else { return }
+      let first = self.metrics == nil
+      self.layout(with: metrics)
+      if first { self.slideIn() }
+    }
+  }
+
+  /// Lays the card out again on the last metrics.
+  public func relayout() {
+    guard let metrics else { return }
+    layout(with: metrics)
+  }
+
+  /// Where a card of `size` rests: the safe area's centre, moved the least distance that clears
+  /// every covered region while it stays in the safe area. Where nothing clears them all, the centre.
+  public static func cardCentre(size: CGSize, safeArea: CGRect, coveredRegions: [CGRect]) -> CGPoint {
+    let centre = CGPoint(x: safeArea.midX, y: safeArea.midY)
+    func rect(at point: CGPoint) -> CGRect {
+      CGRect(x: point.x - size.width / 2, y: point.y - size.height / 2, width: size.width, height: size.height)
+    }
+    func clears(_ point: CGPoint) -> Bool {
+      let card = rect(at: point)
+      return coveredRegions.allSatisfy { !card.intersects($0) }
+        && safeArea.insetBy(dx: -0.5, dy: -0.5).contains(card)
+    }
+    let regions = coveredRegions.filter { rect(at: centre).intersects($0) }
+    guard !regions.isEmpty else { return centre }
+    var candidates: [CGPoint] = []
+    for region in coveredRegions {
+      candidates.append(CGPoint(x: centre.x, y: region.minY - size.height / 2))
+      candidates.append(CGPoint(x: centre.x, y: region.maxY + size.height / 2))
+      candidates.append(CGPoint(x: region.minX - size.width / 2, y: centre.y))
+      candidates.append(CGPoint(x: region.maxX + size.width / 2, y: centre.y))
+    }
+    let best = candidates
+      .filter(clears)
+      .min { hypot($0.x - centre.x, $0.y - centre.y) < hypot($1.x - centre.x, $1.y - centre.y) }
+    return best ?? centre
+  }
+
+  // MARK: - Slides
+
+  /// Whether the card is up, or on its way up.
+  public private(set) var isShown = false
+
+  /// Slides the card up and fades the wash in; at once when the node is not on a screen.
+  public func slideIn(completion: (() -> Void)? = nil) {
+    isShown = true
+    slide(to: cardCentre, washAlpha: 1, timing: .easeOut, completion: completion)
+  }
+
+  /// Slides the card down out of the scene and fades the wash out; at once when the node is not on
+  /// a screen.
+  public func slideOut(completion: (() -> Void)? = nil) {
+    isShown = false
+    slide(to: hiddenPosition, washAlpha: 0, timing: .easeIn, completion: completion)
+  }
+
+  // MARK: - Touches
+
+  /// A touch ended at `point` in this node's coordinates, on no control: outside the card it closes
+  /// the card. The tests call it for a touch.
+  public func touchEnded(at point: CGPoint) {
+    guard isClosable, !isInteractionPaused, isShown else { return }
+    let rect = CGRect(
+      x: cardCentre.x - cardSize.width / 2, y: cardCentre.y - cardSize.height / 2,
+      width: cardSize.width, height: cardSize.height)
+    guard !rect.contains(point) else { return }
+    closeTapped()
+  }
+
+  // MARK: - Private
+
+  private let washHolder = TouchSwallowingSprite()
+  private let cardTouches = TouchSwallowingSprite()
+  private var wash: SKNode?
+  private var background: SKNode?
+  private var isSliding = false
+  private var slideCompletion: (() -> Void)?
+
+  private var hiddenPosition: CGPoint {
+    let bottom = metrics?.frame.minY ?? 0
+    return CGPoint(x: cardCentre.x, y: bottom - cardSize.height / 2 - 8)
+  }
+
+  private func layoutCloseButton(_ layout: PremiumCardLayout) {
+    closeButton?.removeFromParent()
+    closeButton = nil
+    guard isClosable else { return }
+    let side = layout.closeSide
+    let button = Button(texture: skin.closeIconTexture(side: side, pressed: false), size: CGSize(width: side, height: side))
+    button.setTexture(skin.closeIconTexture(side: side, pressed: true), forState: .highlighted)
+    let target = max(side, PremiumCardLayout.minimumTarget)
+    button.touchBounds = CGRect(x: -target / 2, y: -target / 2, width: target, height: target)
+    button.name = Self.closeName
+    button.accessibilityIdentifier = Self.closeName
+    button.accessibilityLabel = NSLocalizedString("Close", comment: "")
+    let x = cardSize.width / 2 - layout.closeInset - side / 2
+    button.position = CGPoint(x: isRightToLeft ? -x : x, y: cardSize.height / 2 - layout.closeInset - side / 2)
+    button.zPosition = 3
+    button.isEnabled = !isInteractionPaused
+    button.action = { [weak self] in self?.closeTapped() }
+    card.addChild(button)
+    closeButton = button
+  }
+
+  private func slide(to position: CGPoint, washAlpha: CGFloat, timing: SKActionTimingMode, completion: (() -> Void)?) {
+    card.removeAction(forKey: "slide")
+    washHolder.removeAction(forKey: "slide")
+    let pending = slideCompletion
+    slideCompletion = nil
+    pending?()
+    if washAlpha > 0 { washHolder.isHidden = false }
+    guard scene?.view != nil, !UIAccessibility.isReduceMotionEnabled else {
+      card.position = position
+      washHolder.alpha = washAlpha
+      washHolder.isHidden = washAlpha == 0
+      isSliding = false
+      completion?()
+      return
+    }
+    isSliding = true
+    slideCompletion = completion
+    let move = SKAction.move(to: position, duration: Self.slideDuration)
+    move.timingMode = timing
+    washHolder.run(.fadeAlpha(to: washAlpha, duration: Self.slideDuration), withKey: "slide")
+    card.run(.sequence([move, .run { [weak self] in
+      guard let self else { return }
+      self.isSliding = false
+      self.washHolder.isHidden = washAlpha == 0
+      let completion = self.slideCompletion
+      self.slideCompletion = nil
+      completion?()
+    }]), withKey: "slide")
+  }
+}
+
+/// A sprite that takes every touch on it, so nothing under it hears one, and reports where each
+/// touch ended.
+final class TouchSwallowingSprite: SKSpriteNode {
+
+  var onTouchEnded: ((CGPoint) -> Void)?
+
+  init() {
+    super.init(texture: nil, color: .clear, size: .zero)
+    isUserInteractionEnabled = true
+  }
+
+  @available(*, unavailable)
+  required init?(coder aDecoder: NSCoder) {
+    fatalError("init(coder:) has not been implemented")
+  }
+
+  override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
+    guard let parent, let touch = touches.first else { return }
+    onTouchEnded?(touch.location(in: parent))
+  }
+}

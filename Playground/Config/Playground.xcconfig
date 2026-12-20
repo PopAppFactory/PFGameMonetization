@@ -1,0 +1,26 @@
+// Copyright (c) 2026 FabFun KVK 92807224. All rights reserved.
+// Proprietary; see LICENSE in the repository root.
+
+// The playground's build settings. Every ID here is invented: the playground builds and runs on a
+// simulator with no team and no App Store record. A local Private.xcconfig, which git ignores,
+// may set the real ones; it is read last, so its settings win.
+
+// The name under the icon. The product keeps the target's name, so the tests find their host.
+PLAYGROUND_DISPLAY_NAME = Monetization Playground
+PRODUCT_NAME = Playground
+PRODUCT_BUNDLE_IDENTIFIER = com.example.pfgamemonetization.playground
+DEVELOPMENT_TEAM =
+CODE_SIGN_STYLE = Automatic
+MARKETING_VERSION = 0.1.0
+CURRENT_PROJECT_VERSION = 1
+
+// project.yml reads these into Info.plist, under the keys the package reads.
+PREMIUM_MONTHLY_PRODUCT_ID = com.example.pfgamemonetization.monthly
+PREMIUM_LIFETIME_PRODUCT_ID = com.example.pfgamemonetization.lifetime
+// The moment the playground went free, in UTC: a download before it counts as an earlier buyer.
+PREMIUM_CUT_OFF_DATE = 2026-12-01T00:00:00Z
+// `/$()/` keeps the URLs' double slash, which an xcconfig would read as a comment.
+PREMIUM_PRIVACY_LINK = https:/$()/example.com/privacy
+PREMIUM_TERMS_LINK = https:/$()/example.com/terms
+
+#include? "Private.xcconfig"

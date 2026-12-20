@@ -1,0 +1,132 @@
+# The playground's Xcode project, for XcodeGen. Write it with scripts/generate-project.sh, which
+# also pins it to the package's Package.resolved. The generated project is not committed.
+name: Playground
+options:
+  developmentLanguage: en
+  createIntermediateGroups: true
+  deploymentTarget:
+    iOS: '18.0'
+  knownRegions: [en, de, ar]
+configs:
+  Debug: debug
+  Release: release
+packages:
+  PFGameMonetization:
+    path: ..
+  CombineRIBs:
+    url: https://github.com/modaal-agent/CombineRIBs.git
+    from: 2.2.0
+  modaal-foundation-core:
+    url: https://github.com/modaal-agent/modaal-foundation-core.git
+    minorVersion: 0.1.1
+  modaal-foundation-spritekit:
+    url: https://github.com/modaal-agent/modaal-foundation-spritekit.git
+    minorVersion: 0.1.0
+targets:
+  Playground:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+      - path: Resources
+    configFiles:
+      Debug: Config/Playground.xcconfig
+      Release: Config/Playground.xcconfig
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: 1,2
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SWIFT_VERSION: '5.0'
+    info:
+      path: Generated/Info.plist
+      properties:
+        CFBundleDisplayName: $(PLAYGROUND_DISPLAY_NAME)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        # The three languages Settings offers; the package's own texts follow the one shown.
+        CFBundleLocalizations: [en, de, ar]
+        ITSAppUsesNonExemptEncryption: false
+        LSRequiresIPhoneOS: true
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - UISceneConfigurationName: Default Configuration
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).SceneDelegate
+        UIRequiresFullScreen: true
+        UIStatusBarHidden: true
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        IN_APP_PURCHASE_PRODUCT_ID_SUBSCRIPTION_MONTHLY: $(PREMIUM_MONTHLY_PRODUCT_ID)
+        IN_APP_PURCHASE_PRODUCT_ID_LIFETIME: $(PREMIUM_LIFETIME_PRODUCT_ID)
+        PREMIUM_LEGACY_DATE: $(PREMIUM_CUT_OFF_DATE)
+        PRIVACY_LINK: $(PREMIUM_PRIVACY_LINK)
+        TERMS_LINK: $(PREMIUM_TERMS_LINK)
+    dependencies:
+      - package: PFGameMonetization
+        product: PFGameMonetizationSpriteKitRIBs
+      - package: CombineRIBs
+      - package: modaal-foundation-core
+        product: ModaalAppServices
+      - package: modaal-foundation-core
+        product: ModaalSupport
+      - package: modaal-foundation-spritekit
+        product: ModaalSpriteKitRIBs
+      - package: modaal-foundation-spritekit
+        product: ModaalSpriteKitSupport
+      - package: modaal-foundation-spritekit
+        product: ModaalSpriteKitUtils
+      # The tests' doubles link into the app, and PlaygroundTests links no package product: when a
+      # second target links one, Xcode 27.2 builds the package as frameworks and then skips the
+      # strings plugin, so a clean build fails. The tests reach the doubles through their host.
+      - package: PFGameMonetization
+        product: PFGameMonetizationTesting
+  PlaygroundTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests
+      - path: Premium.storekit
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.pfgamemonetization.playground.tests
+        GENERATE_INFOPLIST_FILE: true
+        SWIFT_VERSION: '5.0'
+        # StoreKitTest's own header uses a type it marks deprecated, which warns on each import.
+        OTHER_SWIFT_FLAGS: $(inherited) -Xcc -Wno-deprecated-declarations
+    dependencies:
+      - target: Playground
+  PlaygroundUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.pfgamemonetization.playground.uitests
+        GENERATE_INFOPLIST_FILE: true
+        SWIFT_VERSION: '5.0'
+    dependencies:
+      - target: Playground
+schemes:
+  Playground:
+    build:
+      targets:
+        Playground: all
+        PlaygroundTests: [test]
+        PlaygroundUITests: [test]
+    run:
+      config: Debug
+      storeKitConfiguration: Premium.storekit
+    test:
+      config: Debug
+      gatherCoverageData: false
+      targets:
+        - PlaygroundTests
+        - PlaygroundUITests

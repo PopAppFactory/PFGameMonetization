@@ -20,7 +20,7 @@ jobs:
   build:
     name: Build and test
     runs-on: xcode-27
-    timeout-minutes: 30
+    timeout-minutes: 60
     env:
       # The apps build with Xcode 27.2. The xcode-27 image carries it at this path; its default is 27.1.
       DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
@@ -34,13 +34,40 @@ jobs:
           xcodebuild -version
           swift --version
 
-      # The commit that adds Package.swift replaces this step with the build and the tests,
-      # resolving only from Package.resolved: xcodebuild ... -onlyUsePackageVersionsFromResolvedFile
-      - name: Build and test
+      - name: License headers
+        run: bash scripts/check-headers.sh
+
+      # Resolves only the versions Package.resolved holds, and runs the strings plugin without a
+      # prompt to trust it (CONTRIBUTING.md, "CI").
+      - name: Package tests
+        run: >-
+          xcodebuild test
+          -scheme PFGameMonetization-Package
+          -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2'
+          -onlyUsePackageVersionsFromResolvedFile
+          -skipPackagePluginValidation
+
+      # XcodeGen writes the playground's Xcode project. The release zip is pinned by its SHA-256,
+      # the digest GitHub records for the asset (CONTRIBUTING.md, "CI").
+      - name: XcodeGen
+        env:
+          XCODEGEN_URL: https://github.com/yonaskolb/XcodeGen/releases/download/2.45.4/xcodegen.zip
+          XCODEGEN_SHA256: 090ec29491aad50aec10631bf6e62253fed733c50f3aab0f5ffc86bc170bdbef
         run: |
-          if [ ! -f Package.swift ]; then
-            echo "No Package.swift yet: nothing to build."
-            exit 0
-          fi
-          echo "::error title=ci.yml::Package.swift exists: replace this step with the package's build and tests."
-          exit 1
+          curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" "$XCODEGEN_URL"
+          echo "$XCODEGEN_SHA256  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          echo "XCODEGEN=$RUNNER_TEMP/xcodegen/bin/xcodegen" >> "$GITHUB_ENV"
+
+      - name: Playground project
+        run: bash Playground/scripts/generate-project.sh
+
+      # The project is pinned to the package's Package.resolved, so the same flags apply.
+      - name: Playground tests
+        run: >-
+          xcodebuild test
+          -project Playground/Playground.xcodeproj
+          -scheme Playground
+          -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2'
+          -onlyUsePackageVersionsFromResolvedFile
+          -skipPackagePluginValidation

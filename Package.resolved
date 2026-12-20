@@ -1,0 +1,68 @@
+{
+  "pins" : [
+    {
+      "identity" : "combine-schedulers",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/pointfreeco/combine-schedulers",
+      "state" : {
+        "revision" : "114354e8c1667a2edc4993700fb9fa4f90157b56",
+        "version" : "1.2.2"
+      }
+    },
+    {
+      "identity" : "combineribs",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/modaal-agent/CombineRIBs.git",
+      "state" : {
+        "revision" : "043622e5eea50d5fecb4e723196830a5d45d0084",
+        "version" : "2.2.0"
+      }
+    },
+    {
+      "identity" : "modaal-foundation-core",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/modaal-agent/modaal-foundation-core.git",
+      "state" : {
+        "revision" : "7a73190790fb4a50bc84a25d11b7f973ec8d2c4d",
+        "version" : "0.1.1"
+      }
+    },
+    {
+      "identity" : "modaal-foundation-spritekit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/modaal-agent/modaal-foundation-spritekit.git",
+      "state" : {
+        "revision" : "561ada6d74fdc85466e007e1cda77def0875f54c",
+        "version" : "0.1.3"
+      }
+    },
+    {
+      "identity" : "swift-concurrency-extras",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/pointfreeco/swift-concurrency-extras",
+      "state" : {
+        "revision" : "8a4260f7373493435bd21194585c95b72bfdd401",
+        "version" : "1.4.3"
+      }
+    },
+    {
+      "identity" : "swift-issue-reporting",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/pointfreeco/swift-issue-reporting",
+      "state" : {
+        "revision" : "b23bb4493c439d3e05152bc167014235ba3d47fc",
+        "version" : "2.1.2"
+      }
+    },
+    {
+      "identity" : "xcstrings-tool-plugin",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/liamnichols/xcstrings-tool-plugin.git",
+      "state" : {
+        "revision" : "bebb29f791e92f6ee5d9b6200f89c45249149957",
+        "version" : "1.2.0"
+      }
+    }
+  ],
+  "version" : 2
+}

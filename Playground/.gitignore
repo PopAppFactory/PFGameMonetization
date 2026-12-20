@@ -1,0 +1,5 @@
+# scripts/generate-project.sh writes these.
+/Playground.xcodeproj/
+/Generated/
+# The real bundle ID, team and product IDs, kept outside this repository.
+/Config/Private.xcconfig
