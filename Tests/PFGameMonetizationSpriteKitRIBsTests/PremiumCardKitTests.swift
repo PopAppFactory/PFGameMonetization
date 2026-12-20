@@ -194,6 +194,25 @@ final class PremiumCardKitTests: XCTestCase {
     XCTAssertTrue(card.controls.values.allSatisfy { !$0.isEnabled })
   }
 
+  func testASkinWithItsOwnSizesLaysTheCardOutOnThem() {
+    let skin = SizedSkin()
+    for screen in TestScreen.allCases {
+      let scene = SKScene(size: screen.metrics.sceneSize)
+      let node = PremiumCardNode(card: card(.premium), skin: skin, isRightToLeft: false)
+      scene.addChild(node)
+      node.layout(with: screen.metrics)
+      let layout = try! XCTUnwrap(node.layout)
+      XCTAssertEqual(layout.cardWidth, skin.layout(for: screen.metrics).cardWidth, "\(screen)")
+      XCTAssertTrue(
+        screen.metrics.safeArea.insetBy(dx: -0.5, dy: -0.5).contains(cardFrame(node)),
+        "\(screen): \(cardFrame(node))")
+      for button in node.controls.values where button.name?.hasPrefix("premium.button") == true {
+        XCTAssertEqual(button.size.height, layout.buttonHeight, "\(screen)")
+        XCTAssertGreaterThanOrEqual(button.size.height, 44, "\(screen)")
+      }
+    }
+  }
+
   func testFollowingTheSceneWatchesItsSizeAndSafeArea() {
     let node = PremiumCardNode(card: card(.start), skin: PlainPremiumSkin(), isRightToLeft: false)
     XCTAssertNil(node.action(forKey: "premium.watchScene"))
@@ -269,5 +288,18 @@ final class PremiumCardKitTests: XCTestCase {
     CGRect(
       x: card.cardCentre.x - card.cardSize.width / 2, y: card.cardCentre.y - card.cardSize.height / 2,
       width: card.cardSize.width, height: card.cardSize.height)
+  }
+}
+
+/// A skin with narrower cards and taller buttons than the standard ones.
+private final class SizedSkin: PlainPremiumSkin {
+  override func layout(for metrics: PremiumSceneMetrics) -> PremiumCardLayout {
+    var layout = PremiumCardLayout.standard(for: metrics)
+    layout.cardWidth = min(560, layout.cardWidth)
+    layout.buttonsWidth = min(layout.buttonsWidth, layout.cardWidth - layout.padding * 2)
+    layout.buttonHeight = layout.buttonHeight + 10
+    layout.titleSize *= 0.8
+    layout.titleLineHeight *= 0.8
+    return layout
   }
 }
