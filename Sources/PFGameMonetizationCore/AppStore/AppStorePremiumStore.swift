@@ -36,7 +36,7 @@ public final class AppStorePremiumStore: PremiumStoring, @unchecked Sendable {
     earlierBuyerStore: EarlierBuyerStoring,
     appTransactionReader: AppTransactionReading,
     client: StoreKitClient,
-    now: @escaping @Sendable () -> Date = Date.init
+    now: @escaping @Sendable () -> Date = { Date() }
   ) {
     self.configuration = configuration
     self.earlierBuyerStore = earlierBuyerStore
