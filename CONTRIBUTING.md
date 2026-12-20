@@ -22,8 +22,7 @@ runs are never approved. Report a vulnerability as [SECURITY.md](SECURITY.md) sa
   `git worktree remove .claude/worktrees/<branch>` and `git branch -d <branch>`.
 - Describe the change in its own words in its commit message and pull request. Everything here
   is public: name no private repository, path, document or plan.
-- Run `bash scripts/check-agent-rules.sh` before the pull request is opened. The commit that adds
-  `Package.swift` adds the build and test commands here.
+- Run the checks below before the pull request is opened.
 - Change a dependency, or its version, with `Package.resolved` in the same commit. CI resolves
   from that file alone.
 
@@ -40,9 +39,12 @@ runs are never approved. Report a vulnerability as [SECURITY.md](SECURITY.md) sa
 - `bash scripts/check-agent-rules.sh` fails when `CLAUDE.md` differs from `AGENTS.md`. Fix a failure
   with `cp AGENTS.md CLAUDE.md`. CI runs it as the job "Agent rules files are byte-identical", in
   `agent-rules.yml`, on `ubuntu-latest`.
-- `ci.yml`'s job "Build and test" runs on GitHub's `xcode-27` runner, with the Xcode its
-  `DEVELOPER_DIR` names. Until `Package.swift` lands, it prints the toolchain. It fails once
-  `Package.swift` exists and its build step is unchanged.
+- `bash scripts/check-headers.sh` fails when a Swift file lacks the FabFun header that
+  `AGENTS.md` ("Licence") gives.
+- `xcodebuild test -scheme PFGameMonetization-Package -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2' -onlyUsePackageVersionsFromResolvedFile`
+  builds the package and runs its tests.
+- `ci.yml`'s job "Build and test" runs the two above on GitHub's `xcode-27` runner, with the Xcode
+  its `DEVELOPER_DIR` names.
 
 ## CI
 

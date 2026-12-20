@@ -20,10 +20,13 @@ Run from the repository root:
 
 ```bash
 bash scripts/check-agent-rules.sh   # CLAUDE.md is byte-identical to AGENTS.md; agent-rules.yml runs it
+bash scripts/check-headers.sh       # every Swift file starts with the FabFun header; ci.yml runs it
+xcodebuild test -scheme PFGameMonetization-Package \
+  -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2' \
+  -onlyUsePackageVersionsFromResolvedFile   # the package's tests; ci.yml runs them
 ```
 
-The repository has no `Package.swift` yet. The commit that adds it adds its build and test
-commands here and to `ci.yml`.
+A change to a command here changes `ci.yml` in the same commit, and the reverse.
 
 ## State a rule once
 

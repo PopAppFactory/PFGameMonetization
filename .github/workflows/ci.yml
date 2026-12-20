@@ -34,13 +34,13 @@ jobs:
           xcodebuild -version
           swift --version
 
-      # The commit that adds Package.swift replaces this step with the build and the tests,
-      # resolving only from Package.resolved: xcodebuild ... -onlyUsePackageVersionsFromResolvedFile
-      - name: Build and test
-        run: |
-          if [ ! -f Package.swift ]; then
-            echo "No Package.swift yet: nothing to build."
-            exit 0
-          fi
-          echo "::error title=ci.yml::Package.swift exists: replace this step with the package's build and tests."
-          exit 1
+      - name: License headers
+        run: bash scripts/check-headers.sh
+
+      # Resolves only the versions Package.resolved holds (CONTRIBUTING.md, "CI").
+      - name: Package tests
+        run: >-
+          xcodebuild test
+          -scheme PFGameMonetization-Package
+          -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2'
+          -onlyUsePackageVersionsFromResolvedFile

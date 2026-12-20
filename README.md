@@ -5,18 +5,21 @@ week, then a monthly subscription or a lifetime purchase through StoreKit 2. It 
 that decides whether a game can be played, and the cards that offer the purchase, with a layer
 for apps built on CombineRIBs and SpriteKit.
 
-**Status, 2026-12-19:** placeholder. The repository holds its rules, and no code or
-`Package.swift` yet.
+**Status, 2026-12-20:** in development. No version is tagged yet.
 
 Public so that apps and their CI resolve it without credentials. The code is proprietary: see
 [LICENSE](LICENSE).
 
-## Build and run
+## Build and test
 
-Nothing builds yet. The one check:
+With Xcode 27.2 and its iOS 27.2 simulator, from the repository root:
 
 ```bash
 bash scripts/check-agent-rules.sh   # CLAUDE.md is byte-identical to AGENTS.md
+bash scripts/check-headers.sh       # every Swift file starts with the FabFun header
+xcodebuild test -scheme PFGameMonetization-Package \
+  -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2' \
+  -onlyUsePackageVersionsFromResolvedFile
 ```
 
 ## Using it from an app
@@ -44,9 +47,15 @@ package's lockfile, so each app pins this package's dependencies in its own.
 | `CLAUDE.md` | a byte-identical copy of `AGENTS.md`, the file Claude Code reads |
 | `LICENSE` | the terms: proprietary, all rights reserved |
 | `CHANGELOG.md` | what each tagged version changes |
+| `Package.swift`, `Package.resolved` | the package's three products, and the versions its own CI resolves |
+| `Sources/PFGameMonetizationCore` | the core: the access rule, the stores, the model, the flow's rules and the texts |
+| `Sources/PFGameMonetizationSpriteKitRIBs` | the layer for apps on CombineRIBs and SpriteKit |
+| `Sources/PFGameMonetizationTesting` | test doubles for the apps' tests |
+| `Tests/` | the package's tests |
 | `scripts/check-agent-rules.sh` | compares `CLAUDE.md` with `AGENTS.md` |
-| `.github/workflows/agent-rules.yml` | runs that check on GitHub's `ubuntu-latest` |
-| `.github/workflows/ci.yml` | the build and the tests on GitHub's `xcode-27` runner; prints the toolchain until `Package.swift` lands |
+| `scripts/check-headers.sh` | checks that every Swift file starts with the FabFun header |
+| `.github/workflows/agent-rules.yml` | runs `check-agent-rules.sh` on GitHub's `ubuntu-latest` |
+| `.github/workflows/ci.yml` | the header check, the build and the tests on GitHub's `xcode-27` runner |
 | `CONTRIBUTING.md` | how a change is made and checked, what CI runs, the GitHub settings and rulesets, and why the repository is public |
 | `SECURITY.md` | how to report a vulnerability, what counts as one, and who can run code on CI |
 
