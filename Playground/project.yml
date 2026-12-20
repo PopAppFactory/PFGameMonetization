@@ -81,11 +81,35 @@ targets:
         product: ModaalSpriteKitSupport
       - package: modaal-foundation-spritekit
         product: ModaalSpriteKitUtils
+  PlaygroundTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests
+      - path: Premium.storekit
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.pfgamemonetization.playground.tests
+        GENERATE_INFOPLIST_FILE: true
+        SWIFT_VERSION: '5.0'
+        # StoreKitTest's own header uses a type it marks deprecated, which warns on each import.
+        OTHER_SWIFT_FLAGS: $(inherited) -Xcc -Wno-deprecated-declarations
+    dependencies:
+      - target: Playground
+      - package: PFGameMonetization
+        product: PFGameMonetizationTesting
 schemes:
   Playground:
     build:
       targets:
         Playground: all
+        PlaygroundTests: [test]
     run:
       config: Debug
       storeKitConfiguration: Premium.storekit
+    test:
+      config: Debug
+      gatherCoverageData: false
+      targets:
+        - PlaygroundTests
