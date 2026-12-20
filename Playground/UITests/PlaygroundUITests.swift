@@ -81,16 +81,24 @@ final class PlaygroundUITests: XCTestCase {
 
   // MARK: - The free week
 
-  func testLifetimeFromTheStartCardStartsTheWeekAndATouchAfterItBringsTheEndedCard() {
-    // A 20-second week: long enough to play the second level, short enough to wait out.
-    launch("-PilotOwns", "nothing", "-PilotWeek", "20")
+  func testLifetimeFromTheStartCardStartsTheWeekAndTheSecondLevelPlays() {
+    launch("-PilotOwns", "nothing")
     tap("premium.button.lifetime", within: 5)
     enterYear("1980")
     waitForValue("trial", of: "playground.label.access")
+    waitForGone("premium.flow")
 
     tap("playground.button.play")
     playTheSecondLevel()
-    waitForValue("locked", of: "playground.label.round", within: 25)
+  }
+
+  func testATouchOnTheSecondLevelOnceTheWeekHasEndedBringsTheEndedCard() {
+    // A 40-second week from launch: long enough to reach the second level on a slow simulator.
+    launch("-PilotPremium", "trial", "-PilotWeek", "40")
+    waitForValue("trial", of: "playground.label.access")
+    tap("playground.button.play")
+    playTheSecondLevel()
+    waitForValue("locked", of: "playground.label.round", within: 45)
     tap("playground.tile.2")
     waitFor("premium.card.ended")
   }
