@@ -1,0 +1,80 @@
+// Copyright (c) 2026 FabFun KVK 92807224. All rights reserved.
+// Proprietary; see LICENSE in the repository root.
+
+import CombineRIBs
+import Foundation
+import ModaalAppServices
+import UIKit
+
+/// What the flow needs from its parent.
+public protocol PremiumFlowDependency: Dependency {
+  var premiumAccess: PremiumAccessing { get }
+  /// This launch's policy; the flow tells it when the start card closes.
+  var premiumPromptPolicy: PremiumPromptPolicy { get }
+  var premiumGateBuilder: PremiumGateBuildable { get }
+  /// The cards' pictures, fonts, colours and sound, and their layout.
+  var premiumSkin: PremiumSkin { get }
+  /// The app's four texts and its language.
+  var premiumTextProvider: PremiumTextProviding { get }
+  var premiumClock: PremiumClock { get }
+  /// The privacy policy and the terms, usually `PremiumLinks(configuration:)`.
+  var premiumLinks: PremiumLinks { get }
+  var urlOpener: URLOpening { get }
+  /// The scene Manage subscription opens in.
+  var premiumWindowScene: UIWindowScene? { get }
+}
+
+public protocol PremiumFlowBuildable: Buildable {
+  /// The flow on the card kit's `PremiumFlowNode`, opening on `entry`.
+  @MainActor
+  func build(withListener listener: PremiumFlowListener, entry: PremiumFlowEntry) -> PremiumFlowRouting
+  /// The flow on the app's own presenter, for a look the card kit cannot take.
+  @MainActor
+  func build(
+    withListener listener: PremiumFlowListener,
+    entry: PremiumFlowEntry,
+    presenter: PremiumFlowPresentable & PremiumFlowViewControllable
+  ) -> PremiumFlowRouting
+}
+
+/// Builds the flow: the free week's and Premium's cards and the parents' gate between them.
+public final class PremiumFlowBuilder: Builder<PremiumFlowDependency>, PremiumFlowBuildable {
+
+  public override init(dependency: PremiumFlowDependency) {
+    super.init(dependency: dependency)
+  }
+
+  @MainActor
+  public func build(withListener listener: PremiumFlowListener, entry: PremiumFlowEntry) -> PremiumFlowRouting {
+    let node = PremiumFlowNode(
+      skin: dependency.premiumSkin,
+      isRightToLeft: dependency.premiumTextProvider.isRightToLeft)
+    return build(withListener: listener, entry: entry, presenter: node)
+  }
+
+  @MainActor
+  public func build(
+    withListener listener: PremiumFlowListener,
+    entry: PremiumFlowEntry,
+    presenter: PremiumFlowPresentable & PremiumFlowViewControllable
+  ) -> PremiumFlowRouting {
+    let dependency = dependency
+    let access = dependency.premiumAccess
+    let machine = PremiumFlowMachine(
+      entry: entry,
+      texts: PremiumTexts(provider: dependency.premiumTextProvider),
+      links: dependency.premiumLinks,
+      prices: access.currentPrices)
+    let interactor = PremiumFlowInteractor(
+      presenter: presenter,
+      machine: machine,
+      access: access,
+      policy: dependency.premiumPromptPolicy,
+      skin: dependency.premiumSkin,
+      clock: dependency.premiumClock,
+      urlOpener: dependency.urlOpener,
+      windowScene: { [weak dependency] in dependency?.premiumWindowScene })
+    interactor.listener = listener
+    return PremiumFlowRouter(interactor: interactor, view: presenter, gateBuilder: dependency.premiumGateBuilder)
+  }
+}

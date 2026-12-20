@@ -1,0 +1,205 @@
+// Copyright (c) 2026 FabFun KVK 92807224. All rights reserved.
+// Proprietary; see LICENSE in the repository root.
+
+import CombineRIBs
+import PFGameMonetizationSpriteKitRIBs
+import PFGameMonetizationTesting
+import SpriteKit
+import XCTest
+
+@MainActor
+final class PremiumFlowRIBTests: XCTestCase {
+
+  private var dependency: FlowDependencyStub!
+  private var listener: FlowListenerSpy!
+  private var router: PremiumFlowRouting!
+  private var flow: PremiumFlowNode!
+  private var scene: SKScene!
+
+  override func tearDown() async throws {
+    if router?.interactable.isActive == true { router.interactable.deactivate() }
+    dependency = nil
+    listener = nil
+    router = nil
+    flow = nil
+    scene = nil
+    try await super.tearDown()
+  }
+
+  // MARK: - Opening and closing
+
+  func testActivatingPreparesTheSkinAndShowsTheEntrysCard() {
+    open(.start)
+    XCTAssertEqual(dependency.skin.prepares, 1)
+    XCTAssertEqual(flow.cardNode?.content.kind, .start)
+    XCTAssertEqual(flow.cardNode?.name, "premium.card.start")
+    XCTAssertTrue(flow.cardNode?.isShown == true)
+  }
+
+  func testClosingTheStartCardRecordsItAndTellsTheParent() {
+    open(.start)
+    tap(.close)
+    XCTAssertEqual(dependency.skin.sounds, 1)
+    XCTAssertTrue(dependency.promptStore.startCardClosed)
+    XCTAssertEqual(listener.closes, 1)
+    XCTAssertNil(flow.cardNode)
+  }
+
+  func testATouchOutsideTheCardClosesIt() {
+    open(.ended)
+    flow.cardNode?.touchEnded(at: CGPoint(x: 2, y: 2))
+    XCTAssertEqual(listener.closes, 1)
+  }
+
+  func testDeactivatingReleasesTheSkin() {
+    open(.start)
+    router.interactable.deactivate()
+    XCTAssertEqual(dependency.skin.releases, 1)
+  }
+
+  // MARK: - The gate
+
+  func testMonthlyGoesThroughTheGateThenBuysAndClosesAfterTheDelay() {
+    open(.start)
+    tap(.choose(.monthly))
+    XCTAssertNil(flow.cardNode, "the card slides away under the gate")
+    XCTAssertEqual(dependency.gate.builds, 1)
+    let gate = dependency.gate.router?.node.skNode
+    XCTAssertTrue(gate?.parent === flow)
+    XCTAssertEqual(gate?.zPosition, PremiumFlowNode.gateZPosition)
+    XCTAssertEqual(router.children.count, 1)
+
+    dependency.gate.pass()
+    XCTAssertNil(gate?.parent)
+    XCTAssertTrue(router.children.isEmpty)
+    XCTAssertEqual(dependency.access.calls, [.purchase(.monthly)])
+    XCTAssertEqual(flow.cardNode?.content.kind, .start)
+    XCTAssertEqual(flow.cardNode?.isBusy, true, "the purchase landed; the card waits out the delay")
+    XCTAssertEqual(listener.closes, 0)
+
+    dependency.clock.advance(by: PremiumFlowMachine.closeDelay)
+    XCTAssertEqual(listener.closes, 1)
+    XCTAssertTrue(dependency.promptStore.startCardClosed)
+  }
+
+  func testAFailedOrClosedGateBringsTheCardBackAndBuysNothing() {
+    for answer in [PremiumGateBuilderStub.fail, PremiumGateBuilderStub.close] {
+      open(.start)
+      tap(.choose(.lifetime))
+      answer(dependency.gate)()
+      XCTAssertEqual(flow.cardNode?.content.kind, .start)
+      XCTAssertEqual(flow.cardNode?.isBusy, false)
+      XCTAssertTrue(router.children.isEmpty)
+      XCTAssertTrue(dependency.access.calls.isEmpty)
+      router.interactable.deactivate()
+    }
+  }
+
+  func testLifetimeStartsTheFreeWeek() {
+    open(.start)
+    tap(.choose(.lifetime))
+    dependency.gate.pass()
+    XCTAssertEqual(dependency.access.calls, [.startTrial])
+  }
+
+  func testARoutedGateIsBuiltOnceAndDismissingTakesItAway() {
+    open(.start)
+    router.routeToGate()
+    router.routeToGate()
+    XCTAssertEqual(dependency.gate.builds, 1)
+    router.dismissGate()
+    router.dismissGate()
+    XCTAssertTrue(router.children.isEmpty)
+    XCTAssertNil(dependency.gate.router?.node.skNode.parent)
+  }
+
+  // MARK: - Purchases, links and prices
+
+  func testAPendingPurchaseShowsThePendingCard() {
+    open(.premium, access: PremiumAccessStub(access: .ended, purchaseOutcome: .pending))
+    tap(.buy(.lifetime))
+    XCTAssertEqual(dependency.access.calls, [.purchase(.lifetime)])
+    XCTAssertEqual(flow.cardNode?.content.kind, .pending)
+    tap(.ok)
+    XCTAssertEqual(listener.closes, 1)
+  }
+
+  func testWhileAPurchaseRunsTheCardWaitsAndTakesNoTouch() {
+    open(.premium, access: PremiumAccessStub(access: .ended, purchaseOutcome: nil))
+    tap(.buy(.monthly))
+    XCTAssertEqual(flow.cardNode?.isBusy, true)
+    tap(.close)
+    XCTAssertEqual(listener.closes, 0)
+    dependency.access.endPurchase(.cancelled)
+    XCTAssertEqual(flow.cardNode?.isBusy, false)
+  }
+
+  func testALinkOnThePremiumCardOpensItsPage() {
+    open(.premium, access: PremiumAccessStub(access: .ended))
+    tap(.privacy)
+    tap(.terms)
+    XCTAssertEqual(dependency.opener.opened, [dependency.links.privacy, dependency.links.terms].compactMap { $0 })
+  }
+
+  func testNewPricesUpdateTheCardInPlace() {
+    open(.start, access: PremiumAccessStub(access: .checking, prices: nil))
+    let card = flow.cardNode
+    XCTAssertTrue(card?.content.buttons[0].title.contains(PremiumCard.pendingPrice) == true)
+    dependency.access.pricesSubject.send(PremiumPrices(monthly: "$2.49", lifetime: "$14.99", monthlyOfferOpen: true))
+    XCTAssertTrue(flow.cardNode === card)
+    XCTAssertTrue(card?.content.buttons[0].title.contains("$2.49") == true)
+    XCTAssertTrue(card?.content.buttons[1].title.contains("$14.99") == true)
+  }
+
+  // MARK: - Worker
+
+  func testTheWorkerRunsTheModelWithItsScope() {
+    let store = PremiumStoreFake()
+    let lifecycle = LifecycleStub()
+    let worker = PremiumAccessWorker(
+      store: store,
+      trialStore: InMemoryPremiumStore(),
+      promptStore: InMemoryPremiumStore(),
+      clock: PremiumClockFake(),
+      lifecycle: lifecycle)
+    let scope = Interactor()
+    worker.start(scope)
+    XCTAssertTrue(store.calls.isEmpty, "the scope is not active yet")
+    scope.activate()
+    XCTAssertEqual(store.calls, [.validate])
+    lifecycle.subject.send(.willEnterForeground)
+    lifecycle.subject.send(.didBecomeActive)
+    XCTAssertEqual(store.calls, [.validate, .validate])
+    scope.deactivate()
+    lifecycle.subject.send(.didBecomeActive)
+    XCTAssertEqual(store.calls, [.validate, .validate])
+  }
+
+  // MARK: - Private
+
+  private func open(_ entry: PremiumFlowEntry, access: PremiumAccessStub = PremiumAccessStub(access: .checking)) {
+    dependency = FlowDependencyStub(access: access)
+    listener = FlowListenerSpy()
+    router = PremiumFlowBuilder(dependency: dependency).build(withListener: listener, entry: entry)
+    flow = router.node.skNode as? PremiumFlowNode
+    let metrics = TestScreen.iPhone.metrics
+    scene = SKScene(size: metrics.sceneSize)
+    scene.addChild(flow)
+    flow.layout(with: metrics)
+    router.load()
+    router.interactable.activate()
+  }
+
+  private func tap(_ action: PremiumCardAction, file: StaticString = #filePath, line: UInt = #line) {
+    guard let card = flow.cardNode else {
+      return XCTFail("no card is up", file: file, line: line)
+    }
+    if action == .close {
+      card.closeButton?.action?()
+    } else if let button = card.controls[action] {
+      button.action?()
+    } else {
+      XCTFail("no control sends \(action)", file: file, line: line)
+    }
+  }
+}
