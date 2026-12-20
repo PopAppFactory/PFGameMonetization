@@ -1,6 +1,7 @@
 // Copyright (c) 2026 FabFun KVK 92807224. All rights reserved.
 // Proprietary; see LICENSE in the repository root.
 
+#if DEBUG
 import Foundation
 
 /// Answers each `PremiumAppText` with its case's name, in the language the test sets, with the
@@ -28,3 +29,4 @@ public final class PremiumTextProviderStub: PremiumTextProviding {
     rightToLeft ?? PremiumTexts.isRightToLeft(language)
   }
 }
+#endif

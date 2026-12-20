@@ -1,6 +1,7 @@
 // Copyright (c) 2026 FabFun KVK 92807224. All rights reserved.
 // Proprietary; see LICENSE in the repository root.
 
+#if DEBUG
 import Combine
 import Foundation
 
@@ -48,3 +49,4 @@ public final class PremiumClockFake: PremiumClock {
   private var scheduled: [Entry] = []
   private var nextID = 0
 }
+#endif

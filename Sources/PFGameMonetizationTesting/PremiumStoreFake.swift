@@ -1,6 +1,7 @@
 // Copyright (c) 2026 FabFun KVK 92807224. All rights reserved.
 // Proprietary; see LICENSE in the repository root.
 
+#if DEBUG
 import Combine
 import UIKit
 
@@ -73,3 +74,4 @@ public final class PremiumStoreFake: PremiumStoring {
   private let purchaseSubject = PassthroughSubject<PurchaseOutcome, Never>()
   private let restoreSubject = PassthroughSubject<Void, Never>()
 }
+#endif

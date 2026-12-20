@@ -1,6 +1,7 @@
 // Copyright (c) 2026 FabFun KVK 92807224. All rights reserved.
 // Proprietary; see LICENSE in the repository root.
 
+#if DEBUG
 import CombineRIBs
 import ModaalSpriteKitRIBs
 import SpriteKit
@@ -54,3 +55,4 @@ private final class GateRouter: Router<Interactable>, NodeRouting {
     super.init(interactor: interactor)
   }
 }
+#endif

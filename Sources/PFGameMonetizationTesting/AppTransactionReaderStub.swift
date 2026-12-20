@@ -1,6 +1,7 @@
 // Copyright (c) 2026 FabFun KVK 92807224. All rights reserved.
 // Proprietary; see LICENSE in the repository root.
 
+#if DEBUG
 import Foundation
 
 /// Answers what the test sets: a verified record from an environment, a network error, or a
@@ -35,3 +36,4 @@ public final class AppTransactionReaderStub: AppTransactionReading, @unchecked S
   private var storedAnswer: AppTransactionAnswer
   private var storedReads = 0
 }
+#endif

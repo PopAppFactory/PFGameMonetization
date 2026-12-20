@@ -81,6 +81,11 @@ targets:
         product: ModaalSpriteKitSupport
       - package: modaal-foundation-spritekit
         product: ModaalSpriteKitUtils
+      # The tests' doubles link into the app, and PlaygroundTests links no package product: when a
+      # second target links one, Xcode 27.2 builds the package as frameworks and then skips the
+      # strings plugin, so a clean build fails. The tests reach the doubles through their host.
+      - package: PFGameMonetization
+        product: PFGameMonetizationTesting
   PlaygroundTests:
     type: bundle.unit-test
     platform: iOS
@@ -97,8 +102,6 @@ targets:
         OTHER_SWIFT_FLAGS: $(inherited) -Xcc -Wno-deprecated-declarations
     dependencies:
       - target: Playground
-      - package: PFGameMonetization
-        product: PFGameMonetizationTesting
 schemes:
   Playground:
     build:

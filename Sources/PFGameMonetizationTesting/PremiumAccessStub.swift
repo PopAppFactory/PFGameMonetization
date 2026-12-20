@@ -1,6 +1,7 @@
 // Copyright (c) 2026 FabFun KVK 92807224. All rights reserved.
 // Proprietary; see LICENSE in the repository root.
 
+#if DEBUG
 import Combine
 import Foundation
 import UIKit
@@ -93,3 +94,4 @@ public final class PremiumAccessStub: PremiumAccessing {
   private let purchaseEnds = PassthroughSubject<PurchaseOutcome, Never>()
   private let restoreEnds = PassthroughSubject<Void, Never>()
 }
+#endif
