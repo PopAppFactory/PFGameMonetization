@@ -25,11 +25,10 @@ public protocol PremiumFlowDependency: Dependency {
 }
 
 public protocol PremiumFlowBuildable: Buildable {
-  /// The flow on the card kit's `PremiumFlowNode`, opening on `entry`.
-  @MainActor
+  /// The flow on the card kit's `PremiumFlowNode`, opening on `entry`. Call it on the main thread,
+  /// as a RIB's router runs.
   func build(withListener listener: PremiumFlowListener, entry: PremiumFlowEntry) -> PremiumFlowRouting
   /// The flow on the app's own presenter, for a look the card kit cannot take.
-  @MainActor
   func build(
     withListener listener: PremiumFlowListener,
     entry: PremiumFlowEntry,
@@ -44,15 +43,13 @@ public final class PremiumFlowBuilder: Builder<PremiumFlowDependency>, PremiumFl
     super.init(dependency: dependency)
   }
 
-  @MainActor
   public func build(withListener listener: PremiumFlowListener, entry: PremiumFlowEntry) -> PremiumFlowRouting {
-    let node = PremiumFlowNode(
-      skin: dependency.premiumSkin,
-      isRightToLeft: dependency.premiumTextProvider.isRightToLeft)
+    nonisolated(unsafe) let skin = dependency.premiumSkin
+    let isRightToLeft = dependency.premiumTextProvider.isRightToLeft
+    let node = onMain { PremiumFlowNode(skin: skin, isRightToLeft: isRightToLeft) }
     return build(withListener: listener, entry: entry, presenter: node)
   }
 
-  @MainActor
   public func build(
     withListener listener: PremiumFlowListener,
     entry: PremiumFlowEntry,
