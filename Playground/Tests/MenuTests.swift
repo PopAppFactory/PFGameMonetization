@@ -76,6 +76,24 @@ final class MenuTests: XCTestCase {
     XCTAssertEqual(listener.plays, 0)
   }
 
+  func testACardThatPlayOpenedLeadsIntoTheGameOnceItCloses() {
+    launch(.ended)
+    scene.handler?.playTapped()
+    XCTAssertEqual(card?.name, "premium.card.ended")
+    closeFlow()
+    XCTAssertNil(card)
+    XCTAssertEqual(listener.plays, 1)
+  }
+
+  func testTheCardTheMenuOpensOnItsOwnLeavesTheMenuUp() {
+    launch(.notStarted)
+    dependency.clock.advance(by: 1)
+    XCTAssertEqual(card?.name, "premium.card.start")
+    closeFlow()
+    XCTAssertNil(card)
+    XCTAssertEqual(listener.plays, 0)
+  }
+
   func testPlayWhileCheckingWaitsThenStartsTheGameOnPlayableAccess() {
     launch(.checking, startCardClosed: true)
     scene.handler?.playTapped()
@@ -93,7 +111,7 @@ final class MenuTests: XCTestCase {
   func testPlayWhileTheFreeWeekHasEndedOpensTheEndedCard() {
     launch(.ended)
     dependency.clock.advance(by: 1)
-    router.dismissFlow()
+    closeFlow()
     scene.handler?.playTapped()
     XCTAssertEqual(card?.name, "premium.card.ended")
     XCTAssertEqual(listener.plays, 0)
@@ -122,6 +140,10 @@ final class MenuTests: XCTestCase {
   private var scene: MenuScene { router.scene as! MenuScene }
   private var card: SKNode? { (scene.popupLayer.childNode(withName: "premium.flow") as? PremiumFlowNode)?.cardNode }
   private var wait: SKNode? { scene.popupLayer.childNode(withName: "premium.wait") }
+
+  private func closeFlow() {
+    (router.interactable as? PremiumFlowListener)?.premiumFlowDidClose()
+  }
 
   private func launch(_ access: PremiumAccess, startCardClosed: Bool = false, popup: PlaygroundPopup? = nil) {
     dependency = PlaygroundDependencyStub(access: access, pilotPopup: popup)

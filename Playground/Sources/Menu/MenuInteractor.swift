@@ -32,7 +32,8 @@ protocol MenuPresentableListener: AnyObject {
 }
 
 /// The menu: it asks the prompt policy 1 s after it appears and again when access changes while
-/// it is up, asks it again on Play, and opens Settings.
+/// it is up, asks it again on Play, and opens Settings. A card that Play opens leads into the game
+/// once it closes, whatever the access: the first level is left free.
 final class MenuInteractor: PresentableInteractor<MenuPresentable>, MenuInteractable, MenuPresentableListener {
 
   /// How long after the menu appears the policy is asked.
@@ -94,10 +95,16 @@ final class MenuInteractor: PresentableInteractor<MenuPresentable>, MenuInteract
   func playTapped() {
     guard !isBusy else { return }
     let policy = policy
+    var actions = actions(then: { [weak self] in self?.listener?.menuWantsToPlay() })
+    let openFlow = actions.openFlow
+    actions.openFlow = { [weak self] entry in
+      self?.playsAfterFlow = true
+      openFlow(entry)
+    }
     runner.run(
       policy.playPressed(access: access.currentAccess),
       question: { policy.playPressed(access: $0) },
-      actions: actions(then: { [weak self] in self?.listener?.menuWantsToPlay() }))
+      actions: actions)
   }
 
   func settingsTapped() {
@@ -109,6 +116,9 @@ final class MenuInteractor: PresentableInteractor<MenuPresentable>, MenuInteract
 
   func premiumFlowDidClose() {
     router?.dismissFlow()
+    guard playsAfterFlow else { return }
+    playsAfterFlow = false
+    listener?.menuWantsToPlay()
   }
 
   // MARK: - SettingsListener
@@ -131,6 +141,8 @@ final class MenuInteractor: PresentableInteractor<MenuPresentable>, MenuInteract
   private let runner: PremiumPromptRunner
   private var appearance: AnyCancellable?
   private var appeared = false
+  /// Play opened the flow: the game opens when it closes.
+  private var playsAfterFlow = false
 
   private var isBusy: Bool {
     runner.isWaiting || router?.isShowingPopup == true
