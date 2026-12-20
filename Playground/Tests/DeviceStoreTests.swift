@@ -48,13 +48,15 @@ final class DeviceStoreTests: XCTestCase {
     XCTAssertEqual(ownership, .nothing)
   }
 
-  func testBuyingLifetimeThroughTheStoreKitFileOwnsIt() async throws {
+  /// The session buys, not the store: on a simulator that has never signed in, the first
+  /// `Product.purchase()` asks to sign in to an Apple Account, dialogs off or not, and a unit test
+  /// cannot answer. The package's tests cover each purchase result through its StoreKit seam.
+  func testALifetimeBoughtInTheStoreKitFileIsOwned() async throws {
     let session = try makeSession()
     defer { session.clearTransactions() }
     let store = makeStore()
 
-    let outcome = await first(of: store.purchase(.lifetime)) {}
-    XCTAssertEqual(outcome, .purchased)
+    _ = try await session.buyProduct(identifier: "com.example.pfgamemonetization.lifetime")
     let owned = await first(of: store.ownership.compactMap { $0 }.filter { $0 == .lifetime }) { store.validate() }
     XCTAssertEqual(owned, .lifetime)
   }
