@@ -21,6 +21,8 @@ final class RootComponent: Component<EmptyDependency> {
   let accessWorker: PremiumAccessWorker
   let pilotPopup: PlaygroundPopup?
   let textures: PlaygroundTextures
+  /// `-PilotUITest`: the root lists the named nodes for UI tests.
+  let exposesNodesToUITests: Bool
   /// The root view, for the window scene Manage subscription opens in.
   weak var viewController: UIViewController?
 
@@ -38,9 +40,11 @@ final class RootComponent: Component<EmptyDependency> {
     var earlierBuyerStore: EarlierBuyerStoring = keychain
     var trialLength = PremiumAccessModel.trialLength
     var store: PremiumStoring?
+    var exposesNodesToUITests = false
 
     #if DEBUG
     let pilot = PremiumPilot(arguments: arguments)
+    exposesNodesToUITests = pilot.exposesNodesToUITests
     pilot.resetDeviceIfAsked(keychain: keychain, prompts: prompts)
     if pilot.resetsDevice { settings.removeAll() }
     if let forced = pilot.forcedDeviceStore(now: Date()) {
@@ -54,6 +58,7 @@ final class RootComponent: Component<EmptyDependency> {
     }
     #endif
 
+    self.exposesNodesToUITests = exposesNodesToUITests
     self.store = store ?? AppStorePremiumStore(configuration: configuration, earlierBuyerStore: earlierBuyerStore)
     accessWorker = PremiumAccessWorker(
       store: self.store,

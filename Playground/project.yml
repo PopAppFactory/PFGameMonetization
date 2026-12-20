@@ -102,12 +102,25 @@ targets:
         OTHER_SWIFT_FLAGS: $(inherited) -Xcc -Wno-deprecated-declarations
     dependencies:
       - target: Playground
+  PlaygroundUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.pfgamemonetization.playground.uitests
+        GENERATE_INFOPLIST_FILE: true
+        SWIFT_VERSION: '5.0'
+    dependencies:
+      - target: Playground
 schemes:
   Playground:
     build:
       targets:
         Playground: all
         PlaygroundTests: [test]
+        PlaygroundUITests: [test]
     run:
       config: Debug
       storeKitConfiguration: Premium.storekit
@@ -116,3 +129,4 @@ schemes:
       gatherCoverageData: false
       targets:
         - PlaygroundTests
+        - PlaygroundUITests

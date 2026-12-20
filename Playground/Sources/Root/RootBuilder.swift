@@ -9,6 +9,9 @@ import UIKit
 /// The SpriteKit view every screen is a scene of.
 final class RootViewController: SceneNavigator, RootViewControllable {
 
+  /// Lists the named nodes for UI tests, under `-PilotUITest`. Set it before the view loads.
+  var exposesNodesToUITests = false
+
   override var prefersStatusBarHidden: Bool { true }
   override var prefersHomeIndicatorAutoHidden: Bool { true }
 
@@ -18,6 +21,22 @@ final class RootViewController: SceneNavigator, RootViewControllable {
     skView.isAccessibilityElement = true
     skView.accessibilityTraits = .allowsDirectInteraction
   }
+
+  override func viewDidAppear(_ animated: Bool) {
+    super.viewDidAppear(animated)
+    #if DEBUG
+    // The SpriteKit view is the root view, so the list lies on the window, over it.
+    if exposesNodesToUITests, accessibilityBridge == nil, let window = view.window {
+      skView.isAccessibilityElement = false
+      accessibilityBridge = PremiumAccessibilityBridge(
+        view: skView, container: window, prefixes: [PremiumAccessibilityBridge.packagePrefix, "playground."])
+    }
+    #endif
+  }
+
+  #if DEBUG
+  private var accessibilityBridge: PremiumAccessibilityBridge?
+  #endif
 }
 
 final class RootBuilder {
@@ -26,6 +45,7 @@ final class RootBuilder {
   func build() -> RootRouting {
     let component = RootComponent()
     let viewController = RootViewController()
+    viewController.exposesNodesToUITests = component.exposesNodesToUITests
     component.viewController = viewController
     if let store = component.store as? SimulatedPremiumStore {
       store.onManageSubscriptions = { [weak viewController] in
