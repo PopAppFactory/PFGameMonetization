@@ -71,6 +71,9 @@ Both workflows run on GitHub's runners, and on no PopAppFactory machine.
   which runs its prebuilt `xcstrings-tool` binary at build time. `Package.resolved` pins the
   plugin's commit, and the plugin's manifest pins the binary by its checksum. Each `xcodebuild`
   passes `-skipPackagePluginValidation`, so the plugin runs without a prompt to trust it.
+- **XcodeGen:** the playground's project is written by XcodeGen 2.45.4. CI downloads the release's
+  zip and checks it against the SHA-256 in `ci.yml` before it runs; a new version changes only by
+  a writer's commit.
 - `agent-rules.yml` runs on `ubuntu-latest`: its `cmp` needs no Mac, and the job starts faster.
 
 [SECURITY.md](SECURITY.md) shows who can run code on CI, and with what rights.
