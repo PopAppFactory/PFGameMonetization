@@ -24,6 +24,10 @@ bash scripts/check-headers.sh       # every Swift file starts with the FabFun he
 xcodebuild test -scheme PFGameMonetization-Package \
   -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2' \
   -onlyUsePackageVersionsFromResolvedFile -skipPackagePluginValidation   # the package's tests; ci.yml runs them
+bash Playground/scripts/generate-project.sh   # writes the playground's project with XcodeGen; ci.yml runs it
+xcodebuild test -project Playground/Playground.xcodeproj -scheme Playground \
+  -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2' \
+  -onlyUsePackageVersionsFromResolvedFile -skipPackagePluginValidation   # the playground's unit and UI tests; ci.yml runs them
 ```
 
 A change to a command here changes `ci.yml` in the same commit, and the reverse.
@@ -129,6 +133,14 @@ In this repository:
 - **A version is a tag `MAJOR.MINOR.PATCH`, with no `v`**, on a commit on `main` whose
   `CHANGELOG.md` holds that version's entry. Push a tag only when the user confirms it in the
   current turn. The `versions` ruleset makes a pushed tag permanent (CONTRIBUTING.md, "Rulesets").
+
+## The playground
+
+- **Edit `Playground/project.yml`, never the generated `Playground.xcodeproj`.** `.gitignore`
+  ignores the project. Run `bash Playground/scripts/generate-project.sh` after each change to
+  `project.yml`.
+- **Link no product of this package into a test target.** With Xcode 27.2 a clean build then
+  fails (README.md, "A test target must not link a package product"). Link it into the app.
 
 ## Plans
 

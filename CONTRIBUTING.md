@@ -43,8 +43,11 @@ runs are never approved. Report a vulnerability as [SECURITY.md](SECURITY.md) sa
   `AGENTS.md` ("Licence") gives.
 - `xcodebuild test -scheme PFGameMonetization-Package -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2' -onlyUsePackageVersionsFromResolvedFile -skipPackagePluginValidation`
   builds the package and runs its tests.
-- `ci.yml`'s job "Build and test" runs the two above on GitHub's `xcode-27` runner, with the Xcode
-  its `DEVELOPER_DIR` names.
+- `bash Playground/scripts/generate-project.sh`, then
+  `xcodebuild test -project Playground/Playground.xcodeproj -scheme Playground -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2' -onlyUsePackageVersionsFromResolvedFile -skipPackagePluginValidation`
+  builds the playground app and runs its unit and UI tests.
+- `ci.yml`'s job "Build and test" runs the three above on GitHub's `xcode-27` runner, with the
+  Xcode its `DEVELOPER_DIR` names.
 
 ## CI
 
