@@ -115,6 +115,18 @@ open class PremiumPopoverHost: SKNode {
     }
   }
 
+  /// Lays the card out on its scene as soon as it is in one and slides it up, then lays it out
+  /// again whenever the scene's size or safe area changes. For an app's own popup; the flow lays
+  /// out its cards itself.
+  public func followScene() {
+    watchScene(skin: skin) { [weak self] metrics in
+      guard let self else { return }
+      let first = self.metrics == nil
+      self.layout(with: metrics)
+      if first { self.slideIn() }
+    }
+  }
+
   /// Lays the card out again on the last metrics.
   public func relayout() {
     guard let metrics else { return }

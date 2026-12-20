@@ -194,6 +194,13 @@ final class PremiumCardKitTests: XCTestCase {
     XCTAssertTrue(card.controls.values.allSatisfy { !$0.isEnabled })
   }
 
+  func testFollowingTheSceneWatchesItsSizeAndSafeArea() {
+    let node = PremiumCardNode(card: card(.start), skin: PlainPremiumSkin(), isRightToLeft: false)
+    XCTAssertNil(node.action(forKey: "premium.watchScene"))
+    node.followScene()
+    XCTAssertNotNil(node.action(forKey: "premium.watchScene"))
+  }
+
   // MARK: - Names
 
   func testTheNodesCarryTheirNames() {
