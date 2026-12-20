@@ -1,0 +1,151 @@
+// Copyright (c) 2026 FabFun KVK 92807224. All rights reserved.
+// Proprietary; see LICENSE in the repository root.
+
+import CoreGraphics
+
+/// The cards' sizes on a scene, picked by the scene's shorter side. An app's skin returns an
+/// adjusted copy for a screen it lays out its own way.
+///
+/// | shorter side | card | title (size / line) | paragraph | terms and links |
+/// | --- | --- | --- | --- | --- |
+/// | 1024 or more | 954 | 52 / 62 | 28 / 36 | 20 |
+/// | 820 or more | 826 | 46 / 54 | 24 / 32 | 18 |
+/// | above 700 | 794 | 44 / 52 | 24 / 28 | 18 |
+/// | above 520 | 760 | 40 / 46 | 22 / 28 | 16 |
+/// | 520 or less | 620 | 27 / 31 | 15 / 19 | 13 |
+///
+/// No card is wider than the safe area less 17 points a side, and every control is at least 44
+/// points tall. A card taller than the safe area allows is laid out again on `scaled(by:)`.
+public struct PremiumCardLayout: Equatable {
+
+  public enum SizeClass: CaseIterable, Sendable {
+    /// A shorter side of 1024 points or more: the 13-inch iPad.
+    case large
+    /// 820 or more: the 11-inch iPad.
+    case medium
+    /// Above 700: the iPad mini.
+    case mini
+    /// Above 520: a short tablet screen, such as the iPhone Duo open.
+    case short
+    /// 520 or less: every iPhone.
+    case compact
+
+    public init(shorterSide: CGFloat) {
+      switch shorterSide {
+      case 1024...: self = .large
+      case 820...: self = .medium
+      case 700.000_001...: self = .mini
+      case 520.000_001...: self = .short
+      default: self = .compact
+      }
+    }
+  }
+
+  /// A control's least height, and a link's least target.
+  public static let minimumTarget: CGFloat = 44
+  /// The card's least distance from the safe area's sides.
+  public static let sideMargin: CGFloat = 17
+
+  public var sizeClass: SizeClass
+  public var cardWidth: CGFloat
+  /// The card's greatest height: the safe area's, less a margin above and below.
+  public var maximumHeight: CGFloat
+  public var cornerRadius: CGFloat
+  public var padding: CGFloat
+  public var closeSide: CGFloat
+  public var closeInset: CGFloat
+  public var artHeight: CGFloat
+  public var artToTitle: CGFloat
+  public var titleSize: CGFloat
+  public var titleLineHeight: CGFloat
+  public var titleToText: CGFloat
+  public var textSize: CGFloat
+  public var textLineHeight: CGFloat
+  public var textToButtons: CGFloat
+  public var buttonHeight: CGFloat
+  public var buttonTitleSize: CGFloat
+  public var buttonGap: CGFloat
+  public var buttonsWidth: CGFloat
+  public var buttonCornerRadius: CGFloat
+  /// Between a button and its terms.
+  public var termsGap: CGFloat
+  /// The terms' and the links' size.
+  public var termsSize: CGFloat
+  public var buttonsToLinks: CGFloat
+  /// Whether a column of buttons, the Premium card's, stands side by side instead.
+  public var columnStandsInARow: Bool
+
+  /// The standard layout for a scene.
+  public static func standard(for metrics: PremiumSceneMetrics) -> PremiumCardLayout {
+    standard(shorterSide: metrics.shorterSide, safeArea: metrics.safeArea.size)
+  }
+
+  /// The standard layout for a scene whose shorter side is `shorterSide`, in a safe area of
+  /// `safeArea`.
+  public static func standard(shorterSide: CGFloat, safeArea: CGSize) -> PremiumCardLayout {
+    let sizeClass = SizeClass(shorterSide: shorterSide)
+    func pick(_ large: CGFloat, _ medium: CGFloat, _ mini: CGFloat, _ short: CGFloat, _ compact: CGFloat) -> CGFloat {
+      switch sizeClass {
+      case .large: large
+      case .medium: medium
+      case .mini: mini
+      case .short: short
+      case .compact: compact
+      }
+    }
+    let cardWidth = min(pick(954, 826, 794, 760, 620), safeArea.width - sideMargin * 2)
+    let padding = pick(48, 40, 36, 28, 18)
+    return PremiumCardLayout(
+      sizeClass: sizeClass,
+      cardWidth: cardWidth,
+      maximumHeight: safeArea.height - pick(24, 24, 16, 16, 8) * 2,
+      cornerRadius: 16,
+      padding: padding,
+      closeSide: max(minimumTarget, pick(60, 56, 56, 56, 44)),
+      closeInset: pick(24, 20, 20, 16, 6),
+      artHeight: pick(104, 96, 88, 72, 52),
+      artToTitle: pick(12, 8, 9, 6, 4),
+      titleSize: pick(52, 46, 44, 40, 27),
+      titleLineHeight: pick(62, 54, 52, 46, 31),
+      titleToText: pick(20, 20, 20, 12, 6),
+      textSize: pick(28, 24, 24, 22, 15),
+      textLineHeight: pick(36, 32, 28, 28, 19),
+      textToButtons: pick(40, 36, 32, 24, 12),
+      buttonHeight: max(minimumTarget, pick(76, 68, 68, 60, 46)),
+      buttonTitleSize: pick(28, 24, 24, 22, 17),
+      buttonGap: pick(24, 20, 20, 14, 10),
+      buttonsWidth: min(pick(736, 660, 628, 600, 572), cardWidth - padding * 2),
+      buttonCornerRadius: pick(12, 12, 12, 10, 8),
+      termsGap: pick(6, 6, 6, 4, 3),
+      termsSize: pick(20, 18, 18, 16, 13),
+      buttonsToLinks: pick(40, 32, 32, 20, 8),
+      columnStandsInARow: shorterSide <= 700)
+  }
+
+  /// The same card with its type and gaps multiplied by `factor`, its width kept, and no control
+  /// under 44 points.
+  public func scaled(by factor: CGFloat) -> PremiumCardLayout {
+    var layout = self
+    for keyPath: WritableKeyPath<PremiumCardLayout, CGFloat> in [
+      \.padding, \.artHeight, \.artToTitle, \.titleSize, \.titleLineHeight, \.titleToText, \.textSize,
+      \.textLineHeight, \.textToButtons, \.buttonTitleSize, \.buttonGap, \.termsGap, \.termsSize,
+      \.buttonsToLinks,
+    ] {
+      layout[keyPath: keyPath] *= factor
+    }
+    layout.buttonHeight = max(Self.minimumTarget, buttonHeight * factor)
+    return layout
+  }
+
+  /// The title's width: clear of the close icon on either side.
+  public var titleWidth: CGFloat { cardWidth - padding * 2 - closeSide * 2 }
+  /// The paragraph's width.
+  public var textWidth: CGFloat { cardWidth - padding * 2 }
+  public var termsLineHeight: CGFloat { (termsSize * 1.3).rounded(.up) }
+  /// Between two links, either side of the dot.
+  public var linkGap: CGFloat { termsSize * 0.9 }
+  /// A line of links, and each link's target.
+  public var linkLineHeight: CGFloat { max(Self.minimumTarget, termsSize * 1.4) }
+  /// The room either side of a button's title.
+  public var buttonSidePadding: CGFloat { buttonHeight * 0.32 }
+}

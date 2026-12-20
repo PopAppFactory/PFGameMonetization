@@ -1,0 +1,74 @@
+// Copyright (c) 2026 FabFun KVK 92807224. All rights reserved.
+// Proprietary; see LICENSE in the repository root.
+
+import Combine
+import SpriteKit
+
+/// What Play shows while the download's record is read: it takes every touch at once, and after
+/// 0.3 seconds dims the scene and shows the skin's activity indicator. The app removes it when
+/// `settledAccess()` answers.
+public final class PremiumWaitNode: SKNode {
+
+  public static let identifier = "premium.wait"
+  public static let indicatorIdentifier = "premium.wait.indicator"
+  /// How long the wait stays plain before the indicator shows.
+  public static let indicatorDelay: TimeInterval = 0.3
+  /// The indicator's side.
+  public static let indicatorSide: CGFloat = 56
+
+  /// The indicator, from the skin; hidden for the first 0.3 seconds.
+  public let indicator: SKNode
+  public var isIndicatorShown: Bool { !indicator.isHidden }
+
+  public init(skin: PremiumSkin, clock: PremiumClock) {
+    self.skin = skin
+    indicator = skin.activityIndicator(side: Self.indicatorSide)
+    super.init()
+    name = Self.identifier
+    zPosition = 10
+    addChild(touches)
+    indicator.name = Self.indicatorIdentifier
+    indicator.isHidden = true
+    indicator.zPosition = 2
+    addChild(indicator)
+    timer = clock.schedule(after: Self.indicatorDelay) { [weak self] in self?.showIndicator() }
+    watchScene(skin: skin) { [weak self] in self?.layout(with: $0) }
+  }
+
+  @available(*, unavailable)
+  public required init?(coder aDecoder: NSCoder) {
+    fatalError("init(coder:) has not been implemented")
+  }
+
+  /// Covers the scene and centres the indicator in its safe area.
+  public func layout(with metrics: PremiumSceneMetrics) {
+    touches.size = metrics.frame.size
+    touches.position = CGPoint(x: metrics.frame.midX, y: metrics.frame.midY)
+    wash?.removeFromParent()
+    let wash = skin.wash(size: metrics.frame.size)
+    wash.position = touches.position
+    wash.zPosition = 1
+    wash.isHidden = indicator.isHidden
+    addChild(wash)
+    self.wash = wash
+    indicator.position = CGPoint(x: metrics.safeArea.midX, y: metrics.safeArea.midY)
+  }
+
+  /// Whether a touch at `point`, in this node's coordinates, is taken.
+  public func takesTouch(at point: CGPoint) -> Bool {
+    touches.isUserInteractionEnabled && touches.frame.contains(point)
+  }
+
+  // MARK: - Private
+
+  private let skin: PremiumSkin
+  private let touches = TouchSwallowingSprite()
+  private var wash: SKNode?
+  private var timer: AnyCancellable?
+
+  private func showIndicator() {
+    timer = nil
+    indicator.isHidden = false
+    wash?.isHidden = false
+  }
+}

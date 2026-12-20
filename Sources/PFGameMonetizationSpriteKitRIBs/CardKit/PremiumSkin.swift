@@ -1,0 +1,211 @@
+// Copyright (c) 2026 FabFun KVK 92807224. All rights reserved.
+// Proprietary; see LICENSE in the repository root.
+
+import ModaalSpriteKitSupport
+import SpriteKit
+import UIKit
+
+/// The kinds of text on a card.
+public enum PremiumTextRole: CaseIterable, Sendable {
+  case title
+  /// The card's paragraph.
+  case text
+  /// The line of terms under a button.
+  case terms
+  /// The privacy policy, the terms and Restore.
+  case link
+  /// A button's title.
+  case button
+}
+
+/// The cards' look and sound, which each app gives: the card, the buttons, the close icon, the
+/// art over the title, the fonts and colours, the wash behind the card, the activity indicator,
+/// the buttons' sound, and the layout. `PlainPremiumSkin` draws a plain one; an app subclasses it,
+/// or writes its own from its textures. SpriteKit calls it on the main thread.
+public protocol PremiumSkin: AnyObject {
+  /// The card's sizes on a scene. The default is `PremiumCardLayout.standard(for:)`.
+  func layout(for metrics: PremiumSceneMetrics) -> PremiumCardLayout
+  /// Regions of `scene` the cards keep off, in the scene's coordinates. The default is none.
+  func coveredRegions(in scene: SKScene) -> [CGRect]
+  /// The card behind the texts, centred on its origin.
+  func cardBackground(size: CGSize, cornerRadius: CGFloat) -> SKNode
+  func buttonTexture(size: CGSize, cornerRadius: CGFloat, pressed: Bool) -> SKTexture
+  func closeIconTexture(side: CGFloat, pressed: Bool) -> SKTexture
+  /// The app's art over the title, `height` tall and centred on its origin; nil for none.
+  func art(height: CGFloat) -> SKNode?
+  func font(for role: PremiumTextRole, size: CGFloat) -> UIFont
+  func color(for role: PremiumTextRole) -> UIColor
+  /// What dims the scene behind a card, centred on its origin.
+  func wash(size: CGSize) -> SKNode
+  /// What turns while Play waits for the download's record, centred on its origin.
+  func activityIndicator(side: CGFloat) -> SKNode
+  /// A button's or a link's sound.
+  func playButtonSound()
+  /// The flow opens: load what the cards need.
+  func prepare()
+  /// The flow closes: drop what `prepare()` loaded.
+  func release()
+}
+
+public extension PremiumSkin {
+  func layout(for metrics: PremiumSceneMetrics) -> PremiumCardLayout { .standard(for: metrics) }
+  func coveredRegions(in scene: SKScene) -> [CGRect] { [] }
+  func art(height: CGFloat) -> SKNode? { nil }
+  func playButtonSound() {}
+  func prepare() {}
+  func release() {}
+}
+
+/// A plain skin drawn in code: a white card, blue buttons with white titles, the system's rounded
+/// font, and no art or sound. Subclass it to change any part.
+@MainActor
+open class PlainPremiumSkin: @preconcurrency PremiumSkin {
+
+  public var cardColor: UIColor
+  public var accentColor: UIColor
+  public var textColor: UIColor
+  public var washColor: UIColor
+
+  public init(
+    cardColor: UIColor = .white,
+    accentColor: UIColor = UIColor(red: 0.12, green: 0.42, blue: 0.95, alpha: 1),
+    textColor: UIColor = UIColor(white: 0.12, alpha: 1),
+    washColor: UIColor = UIColor(white: 0, alpha: 0.45)
+  ) {
+    self.cardColor = cardColor
+    self.accentColor = accentColor
+    self.textColor = textColor
+    self.washColor = washColor
+  }
+
+  open func layout(for metrics: PremiumSceneMetrics) -> PremiumCardLayout {
+    .standard(for: metrics)
+  }
+
+  open func coveredRegions(in scene: SKScene) -> [CGRect] {
+    []
+  }
+
+  open func cardBackground(size: CGSize, cornerRadius: CGFloat) -> SKNode {
+    let side = cornerRadius * 2 + 2
+    let texture = cached("card-\(cornerRadius)") {
+      Self.texture(size: CGSize(width: side, height: side)) { rect in
+        self.cardColor.setFill()
+        UIBezierPath(roundedRect: rect, cornerRadius: cornerRadius).fill()
+      }
+    }
+    let insets = UIEdgeInsets(top: cornerRadius, left: cornerRadius, bottom: cornerRadius, right: cornerRadius)
+    return NineSliceNode(texture: texture, capInsets: insets, size: size)
+  }
+
+  open func buttonTexture(size: CGSize, cornerRadius: CGFloat, pressed: Bool) -> SKTexture {
+    cached("button-\(size.width)x\(size.height)-\(cornerRadius)-\(pressed)") {
+      Self.texture(size: size) { rect in
+        let colour = pressed ? self.accentColor.withAlphaComponent(0.75) : self.accentColor
+        colour.setFill()
+        UIBezierPath(roundedRect: rect, cornerRadius: cornerRadius).fill()
+      }
+    }
+  }
+
+  open func closeIconTexture(side: CGFloat, pressed: Bool) -> SKTexture {
+    cached("close-\(side)-\(pressed)") {
+      Self.texture(size: CGSize(width: side, height: side)) { rect in
+        let circle = rect.insetBy(dx: side * 0.12, dy: side * 0.12)
+        UIColor(white: pressed ? 0.8 : 0.9, alpha: 1).setFill()
+        UIBezierPath(ovalIn: circle).fill()
+        let cross = UIBezierPath()
+        let inset = side * 0.36
+        cross.move(to: CGPoint(x: inset, y: inset))
+        cross.addLine(to: CGPoint(x: side - inset, y: side - inset))
+        cross.move(to: CGPoint(x: side - inset, y: inset))
+        cross.addLine(to: CGPoint(x: inset, y: side - inset))
+        cross.lineWidth = max(2, side * 0.06)
+        cross.lineCapStyle = .round
+        UIColor(white: 0.35, alpha: 1).setStroke()
+        cross.stroke()
+      }
+    }
+  }
+
+  open func art(height: CGFloat) -> SKNode? {
+    nil
+  }
+
+  open func font(for role: PremiumTextRole, size: CGFloat) -> UIFont {
+    let weight: UIFont.Weight = switch role {
+    case .title: .bold
+    case .button: .semibold
+    case .text, .terms: .regular
+    case .link: .medium
+    }
+    let font = UIFont.systemFont(ofSize: size, weight: weight)
+    guard let rounded = font.fontDescriptor.withDesign(.rounded) else { return font }
+    return UIFont(descriptor: rounded, size: size)
+  }
+
+  open func color(for role: PremiumTextRole) -> UIColor {
+    switch role {
+    case .title, .text: textColor
+    case .terms: textColor.withAlphaComponent(0.65)
+    case .link: accentColor
+    case .button: .white
+    }
+  }
+
+  open func wash(size: CGSize) -> SKNode {
+    SKSpriteNode(color: washColor, size: size)
+  }
+
+  open func activityIndicator(side: CGFloat) -> SKNode {
+    let texture = cached("indicator-\(side)") {
+      Self.texture(size: CGSize(width: side, height: side)) { rect in
+        let path = UIBezierPath(
+          arcCenter: CGPoint(x: rect.midX, y: rect.midY),
+          radius: side * 0.4,
+          startAngle: 0,
+          endAngle: .pi * 1.5,
+          clockwise: true)
+        path.lineWidth = side * 0.1
+        path.lineCapStyle = .round
+        UIColor.white.setStroke()
+        path.stroke()
+      }
+    }
+    let node = SKSpriteNode(texture: texture, size: CGSize(width: side, height: side))
+    node.run(.repeatForever(.rotate(byAngle: -.pi * 2, duration: 1)))
+    return node
+  }
+
+  open func playButtonSound() {}
+
+  open func prepare() {}
+
+  /// Drops the drawn textures.
+  open func release() {
+    textures = [:]
+  }
+
+  // MARK: - Drawing
+
+  /// A texture drawn with UIKit at the screen's scale, in a top-left origin.
+  public static func texture(size: CGSize, draw: (CGRect) -> Void) -> SKTexture {
+    let format = UIGraphicsImageRendererFormat.preferred()
+    format.opaque = false
+    let image = UIGraphicsImageRenderer(size: size, format: format).image { _ in
+      draw(CGRect(origin: .zero, size: size))
+    }
+    return SKTexture(image: image)
+  }
+
+  // MARK: - Private
+
+  private var textures: [String: SKTexture] = [:]
+
+  private func cached(_ key: String, make: () -> SKTexture) -> SKTexture {
+    if let texture = textures[key] { return texture }
+    let texture = make()
+    textures[key] = texture
+    return texture
+  }
+}

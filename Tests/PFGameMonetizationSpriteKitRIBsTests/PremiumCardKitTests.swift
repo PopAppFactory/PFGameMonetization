@@ -1,0 +1,266 @@
+// Copyright (c) 2026 FabFun KVK 92807224. All rights reserved.
+// Proprietary; see LICENSE in the repository root.
+
+import ModaalSpriteKitSupport
+import PFGameMonetizationSpriteKitRIBs
+import PFGameMonetizationTesting
+import SpriteKit
+import XCTest
+
+@MainActor
+final class PremiumCardKitTests: XCTestCase {
+
+  private let prices = PremiumPrices(monthly: "$1.99", lifetime: "$12.99", monthlyOfferOpen: true)
+  private let links = PremiumLinks(privacy: URL(string: "https://example.com/p"), terms: URL(string: "https://example.com/t"))
+
+  // MARK: - Layout
+
+  func testTheShorterSidePicksTheSizes() {
+    let cases: [(CGFloat, PremiumCardLayout.SizeClass, CGFloat)] = [
+      (1032, .large, 954), (1024, .large, 954), (834, .medium, 826), (820, .medium, 826),
+      (744, .mini, 794), (700.5, .mini, 794), (700, .short, 760), (600, .short, 760),
+      (520, .compact, 620), (402, .compact, 620),
+    ]
+    for (side, sizeClass, width) in cases {
+      let layout = PremiumCardLayout.standard(shorterSide: side, safeArea: CGSize(width: 2000, height: 2000))
+      XCTAssertEqual(layout.sizeClass, sizeClass, "\(side)")
+      XCTAssertEqual(layout.cardWidth, width, "\(side)")
+      XCTAssertEqual(layout.columnStandsInARow, side <= 700, "\(side)")
+    }
+  }
+
+  func testNoCardIsWiderThanTheSafeAreaLessItsMargins() {
+    let layout = PremiumCardLayout.standard(shorterSide: 375, safeArea: CGSize(width: 360, height: 600))
+    XCTAssertEqual(layout.cardWidth, 360 - 34)
+    XCTAssertLessThanOrEqual(layout.buttonsWidth, layout.cardWidth - layout.padding * 2)
+  }
+
+  func testShrinkingKeepsEveryControlAtLeast44PointsTall() {
+    let layout = PremiumCardLayout.standard(shorterSide: 375, safeArea: CGSize(width: 667, height: 375))
+      .scaled(by: 0.5)
+    XCTAssertGreaterThanOrEqual(layout.buttonHeight, 44)
+    XCTAssertGreaterThanOrEqual(layout.closeSide, 44)
+    XCTAssertGreaterThanOrEqual(layout.linkLineHeight, 44)
+  }
+
+  func testEveryCardFitsTheSafeAreaWithItsControlsOnItOnEveryScreen() {
+    for language in ["en", "de", "ar"] {
+      for screen in TestScreen.allCases {
+        for kind in PremiumCard.Kind.allCases {
+          let (card, scene) = laidOut(kind, on: screen, language: language)
+          let tag = "\(kind) on \(screen) in \(language)"
+          let frame = cardFrame(card)
+          let safe = screen.metrics.safeArea
+          XCTAssertTrue(safe.insetBy(dx: -0.5, dy: -0.5).contains(frame), "\(tag): \(frame) outside \(safe)")
+          let layout = try! XCTUnwrap(card.layout)
+          for (action, button) in card.controls {
+            let rect = button.rect(size: button.size, in: scene)
+            XCTAssertTrue(frame.insetBy(dx: -0.5, dy: -0.5).contains(rect), "\(tag): \(action) off the card")
+            XCTAssertGreaterThanOrEqual(button.size.height, 44, "\(tag): \(action)")
+          }
+          if let close = card.closeButton {
+            XCTAssertTrue(frame.contains(close.rect(size: close.size, in: scene)), "\(tag): close off the card")
+            XCTAssertGreaterThanOrEqual(close.size.width, 44, "\(tag)")
+          }
+          for label in [card.titleLabel, card.textLabel].compactMap({ $0 }) {
+            let rect = label.calculateAccumulatedFrame()
+            XCTAssertLessThanOrEqual(rect.width, layout.cardWidth, "\(tag): \(label.name ?? "")")
+          }
+        }
+      }
+    }
+  }
+
+  func testTheTermsStandUnderTheirButtons() {
+    for screen in TestScreen.allCases {
+      let (card, scene) = laidOut(.start, on: screen)
+      for action in [PremiumCardAction.choose(.monthly), .choose(.lifetime)] {
+        let button = try! XCTUnwrap(card.controls[action])
+        let terms = try! XCTUnwrap(card.termsLabels[action])
+        let buttonCentre = button.convert(CGPoint.zero, to: scene)
+        let termsCentre = terms.convert(CGPoint.zero, to: scene)
+        XCTAssertEqual(termsCentre.x, buttonCentre.x, accuracy: 0.5, "\(screen)")
+        XCTAssertLessThan(termsCentre.y, buttonCentre.y - button.size.height / 2, "\(screen)")
+      }
+    }
+  }
+
+  func testTheStartCardsButtonsStandInARowEverywhere() {
+    for screen in TestScreen.allCases {
+      let (card, scene) = laidOut(.start, on: screen)
+      let monthly = card.controls[.choose(.monthly)]!.convert(CGPoint.zero, to: scene)
+      let lifetime = card.controls[.choose(.lifetime)]!.convert(CGPoint.zero, to: scene)
+      XCTAssertEqual(monthly.y, lifetime.y, accuracy: 0.5, "\(screen)")
+      XCTAssertLessThan(monthly.x, lifetime.x, "\(screen)")
+    }
+  }
+
+  func testThePremiumCardsColumnStandsInARowOnShortScreens() {
+    for screen in TestScreen.allCases {
+      let (card, scene) = laidOut(.premium, on: screen)
+      let monthly = card.controls[.buy(.monthly)]!.convert(CGPoint.zero, to: scene)
+      let lifetime = card.controls[.buy(.lifetime)]!.convert(CGPoint.zero, to: scene)
+      if screen.metrics.shorterSide <= 700 {
+        XCTAssertEqual(monthly.y, lifetime.y, accuracy: 0.5, "\(screen)")
+      } else {
+        XCTAssertEqual(monthly.x, lifetime.x, accuracy: 0.5, "\(screen)")
+        XCTAssertGreaterThan(monthly.y, lifetime.y, "\(screen)")
+      }
+    }
+  }
+
+  func testACardMovesOffACoveredRegion() {
+    var metrics = TestScreen.iPad13.metrics
+    let banner = CGRect(x: 0, y: metrics.safeArea.midY + 120, width: metrics.sceneSize.width, height: 400)
+    metrics.coveredRegions = [banner]
+    let card = PremiumCardNode(card: card(.ended), skin: PlainPremiumSkin(), isRightToLeft: false)
+    card.layout(with: metrics)
+    XCTAssertFalse(cardFrame(card).intersects(banner))
+    XCTAssertTrue(metrics.safeArea.contains(cardFrame(card)))
+  }
+
+  func testWhereNothingClearsTheRegionsTheCardStaysCentred() {
+    let safe = CGRect(x: 0, y: 0, width: 800, height: 400)
+    let centre = PremiumPopoverHost.cardCentre(
+      size: CGSize(width: 700, height: 300), safeArea: safe, coveredRegions: [safe.insetBy(dx: 100, dy: 100)])
+    XCTAssertEqual(centre, CGPoint(x: 400, y: 200))
+  }
+
+  // MARK: - Right to left
+
+  func testARightToLeftCardMirrors() {
+    let (card, scene) = laidOut(.start, on: .iPhone, language: "ar")
+    let monthly = card.controls[.choose(.monthly)]!.convert(CGPoint.zero, to: scene)
+    let lifetime = card.controls[.choose(.lifetime)]!.convert(CGPoint.zero, to: scene)
+    XCTAssertGreaterThan(monthly.x, lifetime.x, "the first plan stands on the right")
+    XCTAssertLessThan(card.closeButton!.position.x, 0, "the close icon sits top left")
+    let ltr = laidOut(.start, on: .iPhone).card
+    XCTAssertGreaterThan(ltr.closeButton!.position.x, 0)
+  }
+
+  // MARK: - Actions and busy
+
+  func testEachControlSendsItsAction() {
+    let card = PremiumCardNode(card: card(.start), skin: PlainPremiumSkin(), isRightToLeft: false)
+    card.layout(with: TestScreen.iPhone.metrics)
+    var sent: [PremiumCardAction] = []
+    card.onAction = { sent.append($0) }
+    for action in [PremiumCardAction.choose(.monthly), .choose(.lifetime), .privacy, .terms, .restore] {
+      card.controls[action]?.action?()
+    }
+    card.closeButton?.action?()
+    XCTAssertEqual(sent, [.choose(.monthly), .choose(.lifetime), .privacy, .terms, .restore, .close])
+  }
+
+  func testATouchOutsideTheCardClosesItAndOneOnItDoesNot() {
+    let card = PremiumCardNode(card: card(.start), skin: PlainPremiumSkin(), isRightToLeft: false)
+    card.layout(with: TestScreen.iPhone.metrics)
+    card.slideIn()
+    var sent: [PremiumCardAction] = []
+    card.onAction = { sent.append($0) }
+    card.touchEnded(at: card.cardCentre)
+    XCTAssertEqual(sent, [])
+    card.touchEnded(at: CGPoint(x: 1, y: 1))
+    XCTAssertEqual(sent, [.close])
+  }
+
+  func testABusyCardDimsAndTakesNoTouch() {
+    let card = PremiumCardNode(card: card(.premium), skin: PlainPremiumSkin(), isRightToLeft: false)
+    card.layout(with: TestScreen.iPhone.metrics)
+    card.slideIn()
+    var sent: [PremiumCardAction] = []
+    card.onAction = { sent.append($0) }
+    card.setBusy(true)
+    for button in card.controls.values {
+      XCTAssertEqual(button.alpha, PremiumCardNode.busyAlpha, accuracy: 0.001)
+      XCTAssertFalse(button.isEnabled)
+    }
+    XCTAssertEqual(card.closeButton?.isEnabled, false)
+    card.controls[.buy(.monthly)]?.action?()
+    card.touchEnded(at: CGPoint(x: 1, y: 1))
+    XCTAssertEqual(sent, [])
+
+    card.setBusy(false)
+    XCTAssertTrue(card.controls.values.allSatisfy { $0.isEnabled && $0.alpha == 1 })
+    card.update(self.card(.premium))
+    XCTAssertTrue(card.controls.values.allSatisfy(\.isEnabled))
+  }
+
+  func testAnUpdateKeepsTheBusyState() {
+    let card = PremiumCardNode(card: card(.premium), skin: PlainPremiumSkin(), isRightToLeft: false)
+    card.layout(with: TestScreen.iPhone.metrics)
+    card.setBusy(true)
+    card.update(self.card(.premium))
+    XCTAssertTrue(card.controls.values.allSatisfy { !$0.isEnabled })
+  }
+
+  // MARK: - Names
+
+  func testTheNodesCarryTheirNames() {
+    let expected: [PremiumCard.Kind: [String]] = [
+      .start: ["premium.button.monthly", "premium.button.lifetime", "premium.link.privacy", "premium.link.terms", "premium.link.restore"],
+      .ended: ["premium.button.getPremium"],
+      .premium: ["premium.button.buyMonthly", "premium.button.buyLifetime", "premium.link.privacy", "premium.link.terms", "premium.link.restore"],
+      .pending: ["premium.button.ok"],
+      .offline: ["premium.button.ok"],
+    ]
+    for (kind, names) in expected {
+      let (card, _) = laidOut(kind, on: .iPhone)
+      XCTAssertEqual(card.name, "premium.card.\(kind.rawValue)")
+      XCTAssertEqual(Set(card.controls.values.compactMap(\.name)), Set(names), "\(kind)")
+      XCTAssertTrue(card.controls.values.allSatisfy { $0.accessibilityIdentifier == $0.name })
+      XCTAssertEqual(card.closeButton?.name, "premium.button.close")
+    }
+  }
+
+  // MARK: - The wait
+
+  func testTheWaitTakesEveryTouchAndShowsItsIndicatorAfterAThirdOfASecond() {
+    let clock = PremiumClockFake()
+    let wait = PremiumWaitNode(skin: PlainPremiumSkin(), clock: clock)
+    let metrics = TestScreen.iPhone.metrics
+    wait.layout(with: metrics)
+    XCTAssertEqual(wait.name, "premium.wait")
+    XCTAssertEqual(wait.indicator.name, "premium.wait.indicator")
+    XCTAssertTrue(wait.takesTouch(at: CGPoint(x: 1, y: 1)))
+    XCTAssertTrue(wait.takesTouch(at: CGPoint(x: metrics.frame.maxX - 1, y: metrics.frame.maxY - 1)))
+    XCTAssertFalse(wait.isIndicatorShown)
+    clock.advance(by: 0.299)
+    XCTAssertFalse(wait.isIndicatorShown)
+    clock.advance(by: 0.002)
+    XCTAssertTrue(wait.isIndicatorShown)
+    XCTAssertEqual(wait.indicator.position, CGPoint(x: metrics.safeArea.midX, y: metrics.safeArea.midY))
+  }
+
+  func testTheIndicatorShowsAtAThirdOfASecond() {
+    let clock = PremiumClockFake()
+    let wait = PremiumWaitNode(skin: PlainPremiumSkin(), clock: clock)
+    clock.advance(by: PremiumWaitNode.indicatorDelay)
+    XCTAssertTrue(wait.isIndicatorShown)
+  }
+
+  // MARK: - Private
+
+  private func card(_ kind: PremiumCard.Kind, language: String = "en") -> PremiumCard {
+    PremiumCard.make(kind, texts: PremiumTexts(provider: PremiumTextProviderStub(language: language)), prices: prices, links: links)
+  }
+
+  private func laidOut(
+    _ kind: PremiumCard.Kind, on screen: TestScreen, language: String = "en"
+  ) -> (card: PremiumCardNode, scene: SKScene) {
+    let metrics = screen.metrics
+    let scene = SKScene(size: metrics.sceneSize)
+    let node = PremiumCardNode(
+      card: card(kind, language: language), skin: SkinSpy(), isRightToLeft: PremiumTexts.isRightToLeft(language))
+    scene.addChild(node)
+    node.layout(with: metrics)
+    node.slideIn()
+    return (node, scene)
+  }
+
+  private func cardFrame(_ card: PremiumCardNode) -> CGRect {
+    CGRect(
+      x: card.cardCentre.x - card.cardSize.width / 2, y: card.cardCentre.y - card.cardSize.height / 2,
+      width: card.cardSize.width, height: card.cardSize.height)
+  }
+}
