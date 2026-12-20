@@ -41,7 +41,7 @@ runs are never approved. Report a vulnerability as [SECURITY.md](SECURITY.md) sa
   `agent-rules.yml`, on `ubuntu-latest`.
 - `bash scripts/check-headers.sh` fails when a Swift file lacks the FabFun header that
   `AGENTS.md` ("Licence") gives.
-- `xcodebuild test -scheme PFGameMonetization-Package -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2' -onlyUsePackageVersionsFromResolvedFile`
+- `xcodebuild test -scheme PFGameMonetization-Package -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2' -onlyUsePackageVersionsFromResolvedFile -skipPackagePluginValidation`
   builds the package and runs its tests.
 - `ci.yml`'s job "Build and test" runs the two above on GitHub's `xcode-27` runner, with the Xcode
   its `DEVELOPER_DIR` names.
@@ -67,6 +67,10 @@ Both workflows run on GitHub's runners, and on no PopAppFactory machine.
 - **Dependencies:** CI resolves only the versions `Package.resolved` holds, with
   `xcodebuild -onlyUsePackageVersionsFromResolvedFile`. A dependency changes only by a writer's
   commit. Dependabot alerts are on, and Dependabot pull requests off.
+- **Build plugin:** the core's texts are compiled by xcstrings-tool-plugin's `XCStringsToolPlugin`,
+  which runs its prebuilt `xcstrings-tool` binary at build time. `Package.resolved` pins the
+  plugin's commit, and the plugin's manifest pins the binary by its checksum. Each `xcodebuild`
+  passes `-skipPackagePluginValidation`, so the plugin runs without a prompt to trust it.
 - `agent-rules.yml` runs on `ubuntu-latest`: its `cmp` needs no Mac, and the job starts faster.
 
 [SECURITY.md](SECURITY.md) shows who can run code on CI, and with what rights.

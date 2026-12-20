@@ -39,9 +39,13 @@ let package = Package(
         .product(name: "CombineSchedulers", package: "combine-schedulers"),
       ],
       resources: [
+        .process("Resources/Premium.xcstrings"),
         .copy("Resources/PrivacyInfo.xcprivacy"),
       ],
-      swiftSettings: strictConcurrency
+      swiftSettings: strictConcurrency,
+      plugins: [
+        .plugin(name: "XCStringsToolPlugin", package: "xcstrings-tool-plugin"),
+      ]
     ),
     .target(
       name: "PFGameMonetizationSpriteKitRIBs",

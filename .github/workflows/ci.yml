@@ -37,10 +37,12 @@ jobs:
       - name: License headers
         run: bash scripts/check-headers.sh
 
-      # Resolves only the versions Package.resolved holds (CONTRIBUTING.md, "CI").
+      # Resolves only the versions Package.resolved holds, and runs the strings plugin without a
+      # prompt to trust it (CONTRIBUTING.md, "CI").
       - name: Package tests
         run: >-
           xcodebuild test
           -scheme PFGameMonetization-Package
           -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2'
           -onlyUsePackageVersionsFromResolvedFile
+          -skipPackagePluginValidation

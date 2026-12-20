@@ -23,7 +23,7 @@ bash scripts/check-agent-rules.sh   # CLAUDE.md is byte-identical to AGENTS.md; 
 bash scripts/check-headers.sh       # every Swift file starts with the FabFun header; ci.yml runs it
 xcodebuild test -scheme PFGameMonetization-Package \
   -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2' \
-  -onlyUsePackageVersionsFromResolvedFile   # the package's tests; ci.yml runs them
+  -onlyUsePackageVersionsFromResolvedFile -skipPackagePluginValidation   # the package's tests; ci.yml runs them
 ```
 
 A change to a command here changes `ci.yml` in the same commit, and the reverse.

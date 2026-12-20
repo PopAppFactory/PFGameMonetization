@@ -19,7 +19,7 @@ bash scripts/check-agent-rules.sh   # CLAUDE.md is byte-identical to AGENTS.md
 bash scripts/check-headers.sh       # every Swift file starts with the FabFun header
 xcodebuild test -scheme PFGameMonetization-Package \
   -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2' \
-  -onlyUsePackageVersionsFromResolvedFile
+  -onlyUsePackageVersionsFromResolvedFile -skipPackagePluginValidation
 ```
 
 ## Using it from an app
