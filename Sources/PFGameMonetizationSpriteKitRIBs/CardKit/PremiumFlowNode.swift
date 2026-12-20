@@ -42,7 +42,7 @@ public final class PremiumFlowNode: SKNode, @preconcurrency PremiumFlowPresentab
   // MARK: - PremiumFlowViewControllable
 
   /// The gate's `zPosition`: over the card.
-  public static let gateZPosition: CGFloat = 10
+  public static let gateZPosition: CGFloat = 100
 
   public var gateParent: SKNode { self }
 

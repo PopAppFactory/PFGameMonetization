@@ -13,6 +13,8 @@ open class PremiumPopoverHost: SKNode {
 
   /// The slide's length.
   public nonisolated static let slideDuration: TimeInterval = 0.3
+  /// The card's zPosition over the wash, which stands at 0.
+  public nonisolated static let cardZPosition: CGFloat = 10
   /// The close icon's name.
   public nonisolated static let closeName = PremiumCardAction.close.identifier
 
@@ -49,7 +51,9 @@ open class PremiumPopoverHost: SKNode {
     washHolder.isHidden = true
     addChild(washHolder)
     washHolder.onTouchEnded = { [weak self] point in self?.touchEnded(at: point) }
-    card.zPosition = 1
+    // SpriteKit adds a node's zPosition to its parent's: the card's background, at -2 in the card,
+    // must still stand over the wash.
+    card.zPosition = Self.cardZPosition
     addChild(card)
     cardTouches.zPosition = -1
     card.addChild(cardTouches)
