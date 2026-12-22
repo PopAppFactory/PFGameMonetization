@@ -45,8 +45,8 @@ public final class AppStorePremiumStore: PremiumStoring, @unchecked Sendable {
     self.now = now
     let updates = client.updates()
     updatesTask = Task { @MainActor [weak self] in
-      for await _ in updates {
-        await self?.readOwnership()
+      for await transaction in updates {
+        await self?.take(transaction)
       }
     }
   }
@@ -151,6 +151,19 @@ public final class AppStorePremiumStore: PremiumStoring, @unchecked Sendable {
   private let pricesSubject = CurrentValueSubject<PremiumPrices?, Never>(nil)
   private var updatesTask: Task<Void, Never>?
   @MainActor private var isValidating = false
+  /// The transactions StoreKit has delivered since the app started, refunded products left out.
+  @MainActor private var delivered: [StoreEntitlement] = []
+
+  /// Keeps a transaction that a purchase or an update delivered, then reads the ownership with it:
+  /// `Transaction.currentEntitlements` can trail the purchase that changed it.
+  @MainActor private func take(_ transaction: StoreEntitlement) async {
+    if transaction.revoked {
+      delivered.removeAll { $0.productID == transaction.productID }
+    } else {
+      delivered.append(transaction)
+    }
+    await readOwnership()
+  }
 
   @MainActor private func readOwnership() async {
     let entitlements = await client.entitlements()
@@ -159,7 +172,10 @@ public final class AppStorePremiumStore: PremiumStoring, @unchecked Sendable {
       latestMonthly = await client.latestTransaction(for: monthly)
     }
     ownershipSubject.send(Self.ownership(
-      entitlements: entitlements, latestMonthly: latestMonthly, configuration: configuration, now: now()))
+      entitlements: entitlements + delivered,
+      latestMonthly: latestMonthly,
+      configuration: configuration,
+      now: now()))
   }
 
   @MainActor private func readRecord() async {
@@ -190,8 +206,8 @@ public final class AppStorePremiumStore: PremiumStoring, @unchecked Sendable {
   @MainActor private func buy(_ plan: PremiumPlan) async -> PurchaseOutcome {
     guard let id = configuration.productID(for: plan) else { return .failed }
     switch await client.purchase(id) {
-    case .verified:
-      await readOwnership()
+    case let .verified(transaction):
+      await take(transaction)
       return .purchased
     case .unverified, .failed:
       return .failed
