@@ -74,14 +74,22 @@ public struct OriginalDownload: Equatable, Sendable {
 
 /// Decides whether a first download counts as a purchase of the app, made while it was paid.
 public struct EarlierBuyerRule: Sendable {
-  private let decide: @Sendable (OriginalDownload) -> Bool
+  /// `nil` in `nobody`.
+  private let decide: (@Sendable (OriginalDownload) -> Bool)?
 
   public init(_ decide: @escaping @Sendable (OriginalDownload) -> Bool) {
     self.decide = decide
   }
 
+  private init() {
+    decide = nil
+  }
+
+  /// Whether the app has set a rule, so that its answer holds for good.
+  var isSet: Bool { decide != nil }
+
   public func isEarlierBuyer(_ download: OriginalDownload) -> Bool {
-    decide(download)
+    decide?(download) ?? false
   }
 
   /// A first download before `cutOff`, the moment the app went free, is an earlier buyer.
@@ -89,6 +97,7 @@ public struct EarlierBuyerRule: Sendable {
     EarlierBuyerRule { $0.purchaseDate < cutOff }
   }
 
-  /// Nobody is an earlier buyer: the rule of an app that has no cut-off date.
-  public static let nobody = EarlierBuyerRule { _ in false }
+  /// Nobody is an earlier buyer: the rule of an app that has no cut-off date yet. The store keeps
+  /// no answer under it, so an update that sets the date still finds the earlier buyers.
+  public static let nobody = EarlierBuyerRule()
 }

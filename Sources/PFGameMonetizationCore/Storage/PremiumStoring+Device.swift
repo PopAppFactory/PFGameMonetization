@@ -10,9 +10,10 @@ public protocol TrialStoring: AnyObject {
   func setTrialEnd(_ end: Date)
 }
 
-/// Keeps the verified answer of the download's record, so it is read once.
+/// Keeps the answer of the download's record once it holds for good: read in production, under a
+/// rule the app has set.
 public protocol EarlierBuyerStoring: AnyObject {
-  /// `nil` until a verified record has been read.
+  /// `nil` until such an answer has been read.
   var isEarlierBuyer: Bool? { get }
   func setEarlierBuyer(_ isEarlierBuyer: Bool)
 }

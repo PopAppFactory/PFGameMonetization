@@ -160,11 +160,43 @@ final class AppStorePremiumStoreTests: XCTestCase {
   }
 
   func testANotEarlierBuyerIsStoredToo() async throws {
-    let env = makeEnv(reader: AppTransactionReaderStub())
+    let env = makeEnv(reader: .production(build: "26121501", date: cutOff.addingTimeInterval(1)))
     env.store.validate()
     let recordEnv = try await first(env.store.record) { $0 != .notRead }
     XCTAssertEqual(recordEnv, .notEarlierBuyer)
     XCTAssertEqual(env.device.isEarlierBuyer, false)
+  }
+
+  func testAnAppThatSetsItsCutOffLaterStillFindsItsEarlierBuyers() async throws {
+    let reader = AppTransactionReaderStub.production(build: "2017.7.16", date: cutOff.addingTimeInterval(-1))
+    let without = makeEnv(
+      configuration: PremiumConfiguration(monthlyProductID: monthly, lifetimeProductID: lifetime), reader: reader)
+    without.store.validate()
+    let before = try await first(without.store.record) { $0 != .notRead }
+    XCTAssertEqual(before, .notEarlierBuyer)
+    XCTAssertNil(without.device.isEarlierBuyer)
+
+    let updated = makeEnv(reader: reader, device: without.device)
+    updated.store.validate()
+    let after = try await first(updated.store.record) { $0 != .notRead }
+    XCTAssertEqual(after, .earlierBuyer)
+    XCTAssertEqual(updated.device.isEarlierBuyer, true)
+  }
+
+  func testATestFlightAnswerIsNotStoredForTheAppStoreBuild() async throws {
+    let old = OriginalDownload(build: "2017.7.16", purchaseDate: cutOff.addingTimeInterval(-1))
+    let testFlight = makeEnv(reader: AppTransactionReaderStub(answer: .verified(environment: .sandbox, download: old)))
+    testFlight.store.validate()
+    let tested = try await first(testFlight.store.record) { $0 != .notRead }
+    XCTAssertEqual(tested, .notEarlierBuyer)
+    XCTAssertNil(testFlight.device.isEarlierBuyer)
+
+    let released = makeEnv(
+      reader: AppTransactionReaderStub(answer: .verified(environment: .production, download: old)),
+      device: testFlight.device)
+    released.store.validate()
+    let bought = try await first(released.store.record) { $0 != .notRead }
+    XCTAssertEqual(bought, .earlierBuyer)
   }
 
   func testAnAnswerThatIsNotVerifiedIsNotStored() async throws {

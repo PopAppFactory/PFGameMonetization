@@ -16,8 +16,8 @@ public final class AppStorePremiumStore: PremiumStoring, @unchecked Sendable {
 
   /// - Parameters:
   ///   - configuration: The product IDs and the rule for earlier buyers.
-  ///   - earlierBuyerStore: Keeps a verified answer of the download's record, which is then never
-  ///     read again.
+  ///   - earlierBuyerStore: Keeps the answer of the download's record once it holds for good,
+  ///     which is then never read again.
   ///   - appTransactionReader: Reads the download's record.
   public convenience init(
     configuration: PremiumConfiguration,
@@ -139,6 +139,14 @@ public final class AppStorePremiumStore: PremiumStoring, @unchecked Sendable {
     }
   }
 
+  /// Whether what the record says holds for good, so the device keeps it: a verified download in
+  /// production, under a rule the app has set. TestFlight shares the App Store build's Keychain, so
+  /// an answer kept from it would lock a tester out of what they bought.
+  static func holdsForGood(_ answer: AppTransactionAnswer, rule: EarlierBuyerRule) -> Bool {
+    guard case .verified(.production, _) = answer else { return false }
+    return rule.isSet
+  }
+
   // MARK: - Private
 
   private let configuration: PremiumConfiguration
@@ -183,11 +191,11 @@ public final class AppStorePremiumStore: PremiumStoring, @unchecked Sendable {
       recordSubject.send(stored ? .earlierBuyer : .notEarlierBuyer)
       return
     }
-    let record = Self.record(for: await reader.read(), rule: configuration.earlierBuyerRule)
-    switch record {
-    case .earlierBuyer: earlierBuyerStore.setEarlierBuyer(true)
-    case .notEarlierBuyer: earlierBuyerStore.setEarlierBuyer(false)
-    case .notRead, .offline, .unverified: break
+    let rule = configuration.earlierBuyerRule
+    let answer = await reader.read()
+    let record = Self.record(for: answer, rule: rule)
+    if Self.holdsForGood(answer, rule: rule) {
+      earlierBuyerStore.setEarlierBuyer(record == .earlierBuyer)
     }
     recordSubject.send(record)
   }
