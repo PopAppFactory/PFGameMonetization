@@ -265,6 +265,29 @@ final class PremiumCardKitTests: XCTestCase {
     XCTAssertTrue(wait.isIndicatorShown)
   }
 
+  func testTheWaitCoversItsParentOnceAndGoes() {
+    let scene = SKScene(size: TestScreen.iPhone.metrics.sceneSize)
+    let clock = PremiumClockFake()
+    let first = PremiumWaitNode.show(on: scene, skin: PlainPremiumSkin(), clock: clock, zPosition: 50)
+    let second = PremiumWaitNode.show(on: scene, skin: PlainPremiumSkin(), clock: clock, zPosition: 50)
+    XCTAssertTrue(first === second)
+    XCTAssertEqual(scene.children.count, 1)
+    XCTAssertEqual(first.zPosition, 50)
+
+    PremiumWaitNode.hide(from: scene)
+    XCTAssertTrue(scene.children.isEmpty)
+    PremiumWaitNode.hide(from: scene)
+  }
+
+  func testLayingTheWaitOutAgainReplacesItsWash() {
+    let wait = PremiumWaitNode(skin: PlainPremiumSkin(), clock: PremiumClockFake())
+    wait.layout(with: TestScreen.iPhone.metrics)
+    let count = wait.children.count
+    wait.layout(with: TestScreen.iPhone.metrics)
+    wait.layout(with: TestScreen.iPhone.metrics)
+    XCTAssertEqual(wait.children.count, count)
+  }
+
   // MARK: - Private
 
   private func card(_ kind: PremiumCard.Kind, language: String = "en") -> PremiumCard {
