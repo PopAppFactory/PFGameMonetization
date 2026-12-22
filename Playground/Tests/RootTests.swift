@@ -11,29 +11,29 @@ final class RootTests: XCTestCase {
 
   func testWithoutPilotArgumentsTheAppUsesTheAppStore() {
     let component = RootComponent(arguments: [], defaults: .forTest())
-    XCTAssertTrue(component.store is AppStorePremiumStore)
-    XCTAssertNil(component.pilotPopup)
-    XCTAssertEqual(component.configuration.problems, [])
-    XCTAssertEqual(component.configuration.monthlyProductID, "com.example.pfgamemonetization.monthly")
-    XCTAssertEqual(component.configuration.lifetimeProductID, "com.example.pfgamemonetization.lifetime")
+    XCTAssertTrue(component.premium.store is AppStorePremiumStore)
+    XCTAssertNil(component.pilotPrompt)
+    XCTAssertEqual(component.premium.configuration.problems, [])
+    XCTAssertEqual(component.premium.configuration.monthlyProductID, "com.example.pfgamemonetization.monthly")
+    XCTAssertEqual(component.premium.configuration.lifetimeProductID, "com.example.pfgamemonetization.lifetime")
   }
 
   func testAPilotArgumentSimulatesTheStore() {
     let component = RootComponent(arguments: ["-PilotPurchase", "pending"], defaults: .forTest())
-    XCTAssertTrue(component.store is SimulatedPremiumStore)
+    XCTAssertTrue(component.premium.store is SimulatedPremiumStore)
   }
 
   func testAPilotPopupSimulatesTheStore() {
     let component = RootComponent(arguments: ["-PilotPopup", "offline"], defaults: .forTest())
-    XCTAssertEqual(component.pilotPopup, .offline)
-    XCTAssertTrue(component.store is SimulatedPremiumStore)
+    XCTAssertEqual(component.pilotPrompt, .card(.offline))
+    XCTAssertTrue(component.premium.store is SimulatedPremiumStore)
   }
 
   func testTheModelSettlesOnTheSimulatedStoresAnswer() {
     let component = RootComponent(
       arguments: ["-PilotReset", "-PilotPremium", "lifetime"], defaults: .forTest())
     let scope = Interactor()
-    component.accessWorker.start(scope)
+    component.premium.worker.start(scope)
     scope.activate()
     let settled = expectation(description: "settled")
     let watch = component.premiumAccess.settledAccess()

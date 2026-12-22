@@ -47,7 +47,7 @@ final class GameInteractor: PresentableInteractor<GamePresentable>, GameInteract
     self.access = access
     self.policy = policy
     self.clock = clock
-    runner = PremiumPromptRunner(access: access)
+    prompter = PremiumPrompter(access: access)
     super.init(presenter: presenter)
     presenter.handler = self
   }
@@ -64,23 +64,21 @@ final class GameInteractor: PresentableInteractor<GamePresentable>, GameInteract
   override func willResignActive() {
     super.willResignActive()
     nextRound = nil
-    runner.cancel()
+    prompter.cancel()
   }
 
   // MARK: - GamePresentableListener
 
   func tileTapped(_ number: Int) {
-    guard !runner.isWaiting, router?.isShowingFlow != true else { return }
+    guard !prompter.isWaiting, router?.isShowingFlow != true else { return }
     guard isPlayable else {
       let policy = policy
-      runner.run(
-        policy.playPressed(access: access.currentAccess),
-        question: { policy.playPressed(access: $0) },
-        actions: PremiumPromptRunner.Actions(
+      prompter.ask(
+        { policy.playPressed(access: $0) },
+        actions: PremiumPrompter.Actions(
           showWait: { [weak self] in self?.presenter.showWait() },
           hideWait: { [weak self] in self?.presenter.hideWait() },
-          openFlow: { [weak self] in self?.router?.routeToFlow($0) },
-          proceed: {}))
+          openCard: { [weak self] in self?.router?.routeToFlow($0) }))
       return
     }
     guard round.tap(number) else { return }
@@ -117,7 +115,7 @@ final class GameInteractor: PresentableInteractor<GamePresentable>, GameInteract
   private let access: PremiumAccessing
   private let policy: PremiumPromptPolicy
   private let clock: PremiumClock
-  private let runner: PremiumPromptRunner
+  private let prompter: PremiumPrompter
   private var nextRound: AnyCancellable?
 
   /// The free level always plays; the Premium level while access is playable.

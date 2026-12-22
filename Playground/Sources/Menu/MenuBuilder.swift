@@ -8,7 +8,7 @@ import PFGameMonetizationSpriteKitRIBs
 protocol MenuDependency: PremiumFlowDependency, SettingsDependency {
   var textures: PlaygroundTextures { get }
   /// The card `-PilotPopup` opens at once, for screenshots.
-  var pilotPopup: PlaygroundPopup? { get }
+  var pilotPrompt: PremiumPrompt? { get }
 }
 
 protocol MenuBuildable: Buildable {
@@ -26,7 +26,7 @@ final class MenuBuilder: Builder<MenuDependency>, MenuBuildable {
       access: dependency.premiumAccess,
       policy: dependency.premiumPromptPolicy,
       clock: dependency.premiumClock,
-      pilotPopup: dependency.pilotPopup)
+      pilotPrompt: dependency.pilotPrompt)
     interactor.listener = listener
     return MenuRouter(
       interactor: interactor,
