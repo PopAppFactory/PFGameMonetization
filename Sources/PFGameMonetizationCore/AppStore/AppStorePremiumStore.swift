@@ -16,8 +16,8 @@ public final class AppStorePremiumStore: PremiumStoring, @unchecked Sendable {
 
   /// - Parameters:
   ///   - configuration: The product IDs and the rule for earlier buyers.
-  ///   - earlierBuyerStore: Keeps a verified answer of the download's record, which is then never
-  ///     read again.
+  ///   - earlierBuyerStore: Keeps the answer of the download's record once it holds for good,
+  ///     which is then never read again.
   ///   - appTransactionReader: Reads the download's record.
   public convenience init(
     configuration: PremiumConfiguration,
@@ -45,8 +45,8 @@ public final class AppStorePremiumStore: PremiumStoring, @unchecked Sendable {
     self.now = now
     let updates = client.updates()
     updatesTask = Task { @MainActor [weak self] in
-      for await _ in updates {
-        await self?.readOwnership()
+      for await transaction in updates {
+        await self?.take(transaction)
       }
     }
   }
@@ -139,6 +139,14 @@ public final class AppStorePremiumStore: PremiumStoring, @unchecked Sendable {
     }
   }
 
+  /// Whether what the record says holds for good, so the device keeps it: a verified download in
+  /// production, under a rule the app has set. TestFlight shares the App Store build's Keychain, so
+  /// an answer kept from it would lock a tester out of what they bought.
+  static func holdsForGood(_ answer: AppTransactionAnswer, rule: EarlierBuyerRule) -> Bool {
+    guard case .verified(.production, _) = answer else { return false }
+    return rule.isSet
+  }
+
   // MARK: - Private
 
   private let configuration: PremiumConfiguration
@@ -151,6 +159,19 @@ public final class AppStorePremiumStore: PremiumStoring, @unchecked Sendable {
   private let pricesSubject = CurrentValueSubject<PremiumPrices?, Never>(nil)
   private var updatesTask: Task<Void, Never>?
   @MainActor private var isValidating = false
+  /// The transactions StoreKit has delivered since the app started, refunded products left out.
+  @MainActor private var delivered: [StoreEntitlement] = []
+
+  /// Keeps a transaction that a purchase or an update delivered, then reads the ownership with it:
+  /// `Transaction.currentEntitlements` can trail the purchase that changed it.
+  @MainActor private func take(_ transaction: StoreEntitlement) async {
+    if transaction.revoked {
+      delivered.removeAll { $0.productID == transaction.productID }
+    } else {
+      delivered.append(transaction)
+    }
+    await readOwnership()
+  }
 
   @MainActor private func readOwnership() async {
     let entitlements = await client.entitlements()
@@ -159,7 +180,10 @@ public final class AppStorePremiumStore: PremiumStoring, @unchecked Sendable {
       latestMonthly = await client.latestTransaction(for: monthly)
     }
     ownershipSubject.send(Self.ownership(
-      entitlements: entitlements, latestMonthly: latestMonthly, configuration: configuration, now: now()))
+      entitlements: entitlements + delivered,
+      latestMonthly: latestMonthly,
+      configuration: configuration,
+      now: now()))
   }
 
   @MainActor private func readRecord() async {
@@ -167,11 +191,11 @@ public final class AppStorePremiumStore: PremiumStoring, @unchecked Sendable {
       recordSubject.send(stored ? .earlierBuyer : .notEarlierBuyer)
       return
     }
-    let record = Self.record(for: await reader.read(), rule: configuration.earlierBuyerRule)
-    switch record {
-    case .earlierBuyer: earlierBuyerStore.setEarlierBuyer(true)
-    case .notEarlierBuyer: earlierBuyerStore.setEarlierBuyer(false)
-    case .notRead, .offline, .unverified: break
+    let rule = configuration.earlierBuyerRule
+    let answer = await reader.read()
+    let record = Self.record(for: answer, rule: rule)
+    if Self.holdsForGood(answer, rule: rule) {
+      earlierBuyerStore.setEarlierBuyer(record == .earlierBuyer)
     }
     recordSubject.send(record)
   }
@@ -190,8 +214,8 @@ public final class AppStorePremiumStore: PremiumStoring, @unchecked Sendable {
   @MainActor private func buy(_ plan: PremiumPlan) async -> PurchaseOutcome {
     guard let id = configuration.productID(for: plan) else { return .failed }
     switch await client.purchase(id) {
-    case .verified:
-      await readOwnership()
+    case let .verified(transaction):
+      await take(transaction)
       return .purchased
     case .unverified, .failed:
       return .failed

@@ -39,20 +39,12 @@ class PlaygroundScene: BaseScene {
 
   /// Covers the screen while access settles.
   func showWait(skin: PremiumSkin, clock: PremiumClock) {
-    guard wait == nil else { return }
-    let wait = PremiumWaitNode(skin: skin, clock: clock)
-    popupLayer.addChild(wait)
-    self.wait = wait
+    PremiumWaitNode.show(on: popupLayer, skin: skin, clock: clock, zPosition: 10)
   }
 
   func hideWait() {
-    wait?.removeFromParent()
-    wait = nil
+    PremiumWaitNode.hide(from: popupLayer)
   }
-
-  // MARK: - Private
-
-  private var wait: PremiumWaitNode?
 }
 
 /// A button from the playground's textures with a title, named for UI tests.

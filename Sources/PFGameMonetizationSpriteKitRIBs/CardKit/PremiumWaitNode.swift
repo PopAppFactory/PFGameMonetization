@@ -40,6 +40,23 @@ public final class PremiumWaitNode: SKNode {
     fatalError("init(coder:) has not been implemented")
   }
 
+  /// Covers `parent`, usually a scene, with a wait at `zPosition`, unless one covers it already.
+  @discardableResult
+  public static func show(
+    on parent: SKNode, skin: PremiumSkin, clock: PremiumClock, zPosition: CGFloat
+  ) -> PremiumWaitNode {
+    if let shown = shown(on: parent) { return shown }
+    let wait = PremiumWaitNode(skin: skin, clock: clock)
+    wait.zPosition = zPosition
+    parent.addChild(wait)
+    return wait
+  }
+
+  /// Takes the wait off `parent`, if one covers it.
+  public static func hide(from parent: SKNode) {
+    shown(on: parent)?.removeFromParent()
+  }
+
   /// Covers the scene and centres the indicator in its safe area.
   public func layout(with metrics: PremiumSceneMetrics) {
     touches.size = metrics.frame.size
@@ -65,6 +82,10 @@ public final class PremiumWaitNode: SKNode {
   private let touches = TouchSwallowingSprite()
   private var wash: SKNode?
   private var timer: AnyCancellable?
+
+  private static func shown(on parent: SKNode) -> PremiumWaitNode? {
+    parent.children.lazy.compactMap { $0 as? PremiumWaitNode }.first
+  }
 
   private func showIndicator() {
     timer = nil

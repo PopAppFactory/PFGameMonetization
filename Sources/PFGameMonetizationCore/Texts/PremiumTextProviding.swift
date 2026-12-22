@@ -13,7 +13,7 @@ public protocol PremiumTextProviding: AnyObject {
   /// the choice.
   var language: String { get }
   /// The app's own wording of a generic text, or `nil` for the catalogue's. An app that shows a
-  /// language the catalogue lacks words all 19 here.
+  /// language the catalogue lacks words all 20 here.
   func override(_ text: PremiumText) -> String?
   /// Whether `language` is written right to left. By default its character direction says.
   var isRightToLeft: Bool { get }

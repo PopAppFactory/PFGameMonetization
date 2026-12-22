@@ -16,6 +16,8 @@ import Foundation
 /// - `-PilotAnswerAfter <seconds>` holds the store's first answers back;
 /// - `-PilotWeek <seconds>` makes the free week that long;
 /// - `-PilotOffer used` says the account has had the monthly product's free week;
+/// - `-PilotPopup trialStart|trialEnded|premium|pending|offline|wait` opens a card, or the wait, on
+///   the menu at once, for screenshots; an app's own values of it are left to the app;
 /// - `-PilotUITest` asks the app to expose its named nodes to UI tests.
 public struct PremiumPilot: Equatable {
 
@@ -32,6 +34,8 @@ public struct PremiumPilot: Equatable {
   public var answerAfter: TimeInterval?
   public var trialLength: TimeInterval?
   public var offerUsed: Bool
+  /// What `-PilotPopup` opens.
+  public var popup: PremiumPrompt?
   public var exposesNodesToUITests: Bool
 
   public init(arguments: [String] = ProcessInfo.processInfo.arguments) {
@@ -47,13 +51,14 @@ public struct PremiumPilot: Equatable {
     answerAfter = value("-PilotAnswerAfter").flatMap(TimeInterval.init)
     trialLength = value("-PilotWeek").flatMap(TimeInterval.init)
     offerUsed = value("-PilotOffer") == "used"
+    popup = value("-PilotPopup").flatMap(Self.popup(_:))
     exposesNodesToUITests = arguments.contains("-PilotUITest")
   }
 
   /// Whether an argument sets the store's answers, so the app builds `SimulatedPremiumStore`.
   public var simulatesStore: Bool {
     forcedAccess != nil || purchaseOutcome != nil || record != nil || ownership != nil
-      || answerAfter != nil || offerUsed
+      || answerAfter != nil || offerUsed || popup != nil
   }
 
   /// The simulated store's answers.
@@ -97,6 +102,18 @@ public struct PremiumPilot: Equatable {
   }
 
   // MARK: - Private
+
+  private static func popup(_ text: String) -> PremiumPrompt? {
+    switch text {
+    case "trialStart": .card(.start)
+    case "trialEnded": .card(.ended)
+    case "premium": .card(.premium)
+    case "pending": .card(.pending)
+    case "offline": .card(.offline)
+    case "wait": .wait
+    default: nil
+    }
+  }
 
   private static func outcome(_ text: String) -> PurchaseOutcome? {
     switch text {

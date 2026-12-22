@@ -139,8 +139,9 @@ In this repository:
 - **Edit `Playground/project.yml`, never the generated `Playground.xcodeproj`.** `.gitignore`
   ignores the project. Run `bash Playground/scripts/generate-project.sh` after each change to
   `project.yml`.
-- **Link no product of this package into a test target.** With Xcode 27.2 a clean build then
-  fails (README.md, "A test target must not link a package product"). Link it into the app.
+- **Link no product of this package into a test target of an Xcode project**, such as the
+  playground's. With Xcode 27.2 a clean build then fails (README.md, "Linking the test doubles").
+  Link it into the app.
 
 ## Plans
 

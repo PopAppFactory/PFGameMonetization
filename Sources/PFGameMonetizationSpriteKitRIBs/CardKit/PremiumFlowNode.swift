@@ -41,6 +41,10 @@ public final class PremiumFlowNode: SKNode, @preconcurrency PremiumFlowPresentab
 
   // MARK: - PremiumFlowViewControllable
 
+  /// The `zPosition` of the card that is up. A card reaches about 20 above its own `zPosition`, so
+  /// one that slides out under the next, at `leavingCardZPosition`, stays under all of it.
+  static let cardZPosition: CGFloat = 50
+  static let leavingCardZPosition: CGFloat = 1
   /// The gate's `zPosition`: over the card.
   public static let gateZPosition: CGFloat = 100
 
@@ -55,10 +59,11 @@ public final class PremiumFlowNode: SKNode, @preconcurrency PremiumFlowPresentab
   public func show(_ card: PremiumCard) {
     if let old = cardNode {
       old.onAction = nil
+      old.zPosition = Self.leavingCardZPosition
       old.slideOut { [weak old] in old?.removeFromParent() }
     }
     let node = PremiumCardNode(card: card, skin: skin, isRightToLeft: isRightToLeft)
-    node.zPosition = 1
+    node.zPosition = Self.cardZPosition
     node.onAction = { [weak self] action in
       guard let self else { return }
       self.actionHandler?.invoke(action)

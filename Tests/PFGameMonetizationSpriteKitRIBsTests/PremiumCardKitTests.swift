@@ -239,6 +239,16 @@ final class PremiumCardKitTests: XCTestCase {
     }
   }
 
+  func testTheCloseIconSpeaksTheAppsLanguage() {
+    let texts = PremiumTexts(provider: PremiumTextProviderStub(language: "de"))
+    for kind in PremiumCard.Kind.allCases {
+      let content = PremiumCard.make(kind, texts: texts, prices: nil, links: PremiumLinks(privacy: nil, terms: nil))
+      let node = PremiumCardNode(card: content, skin: PlainPremiumSkin(), isRightToLeft: false)
+      node.layout(with: TestScreen.iPhone.metrics)
+      XCTAssertEqual(node.closeButton?.accessibilityLabel, "Schließen", "\(kind)")
+    }
+  }
+
   // MARK: - The wait
 
   func testTheWaitTakesEveryTouchAndShowsItsIndicatorAfterAThirdOfASecond() {
@@ -263,6 +273,29 @@ final class PremiumCardKitTests: XCTestCase {
     let wait = PremiumWaitNode(skin: PlainPremiumSkin(), clock: clock)
     clock.advance(by: PremiumWaitNode.indicatorDelay)
     XCTAssertTrue(wait.isIndicatorShown)
+  }
+
+  func testTheWaitCoversItsParentOnceAndGoes() {
+    let scene = SKScene(size: TestScreen.iPhone.metrics.sceneSize)
+    let clock = PremiumClockFake()
+    let first = PremiumWaitNode.show(on: scene, skin: PlainPremiumSkin(), clock: clock, zPosition: 50)
+    let second = PremiumWaitNode.show(on: scene, skin: PlainPremiumSkin(), clock: clock, zPosition: 50)
+    XCTAssertTrue(first === second)
+    XCTAssertEqual(scene.children.count, 1)
+    XCTAssertEqual(first.zPosition, 50)
+
+    PremiumWaitNode.hide(from: scene)
+    XCTAssertTrue(scene.children.isEmpty)
+    PremiumWaitNode.hide(from: scene)
+  }
+
+  func testLayingTheWaitOutAgainReplacesItsWash() {
+    let wait = PremiumWaitNode(skin: PlainPremiumSkin(), clock: PremiumClockFake())
+    wait.layout(with: TestScreen.iPhone.metrics)
+    let count = wait.children.count
+    wait.layout(with: TestScreen.iPhone.metrics)
+    wait.layout(with: TestScreen.iPhone.metrics)
+    XCTAssertEqual(wait.children.count, count)
   }
 
   // MARK: - Private

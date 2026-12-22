@@ -136,6 +136,7 @@ public final class PremiumCardNode: PremiumPopoverHost {
   private func apply(_ card: PremiumCard) {
     name = card.kind.identifier
     isClosable = card.closable
+    closeLabel = card.closeLabel
     accessibilityLabel = card.title
   }
 

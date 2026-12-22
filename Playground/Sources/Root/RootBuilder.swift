@@ -45,9 +45,9 @@ final class RootBuilder {
   func build() -> RootRouting {
     let component = RootComponent()
     let viewController = RootViewController()
-    viewController.exposesNodesToUITests = component.exposesNodesToUITests
+    viewController.exposesNodesToUITests = component.premium.exposesNodesToUITests
     component.viewController = viewController
-    if let store = component.store as? SimulatedPremiumStore {
+    if let store = component.premium.store as? SimulatedPremiumStore {
       store.onManageSubscriptions = { [weak viewController] in
         let alert = UIAlertController(
           title: "Manage subscription", message: "The simulated store has no sheet to show.", preferredStyle: .alert)
@@ -58,7 +58,7 @@ final class RootBuilder {
     let interactor = RootInteractor(
       inboundAppServices: component.inboundAppServices,
       outboundAppServices: component.outboundAppServices,
-      accessWorker: component.accessWorker)
+      accessWorker: component.premium.worker)
     return RootRouter(
       interactor: interactor,
       viewController: viewController,

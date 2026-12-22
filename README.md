@@ -65,30 +65,39 @@ The playground in `Playground/` is a complete app that does each step below.
 1. **Info.plist.** Set `IN_APP_PURCHASE_PRODUCT_ID_SUBSCRIPTION_MONTHLY`,
    `IN_APP_PURCHASE_PRODUCT_ID_LIFETIME`, `PREMIUM_LEGACY_DATE` (the moment the app went free,
    such as `2017-09-01T00:00:00Z`), `PRIVACY_LINK` and `TERMS_LINK`. `PremiumConfiguration()`
-   reads them, and logs each one it cannot use.
-2. **The store and the model.** Build `AppStorePremiumStore`, `KeychainPremiumStore`,
-   `UserDefaultsPromptStore` and a `PremiumAccessWorker` over them. The worker's `model` is the
-   `PremiumAccessing` the app's screens read.
-3. **The prompts.** Make one `PremiumPromptPolicy` per launch with `model.makePromptPolicy()`.
-   Ask it 1 s after the menu appears, and on Play. A `.card` answer opens the flow:
-   `PremiumFlowBuilder` builds it, and the menu's router attaches it on the menu's popup layer.
+   reads them, and logs each one it cannot use. While `PREMIUM_LEGACY_DATE` is empty nobody counts
+   as an earlier buyer, and an update that sets it finds them.
+2. **The services.** Build one `PremiumServices` at the root, with the app's lifecycle worker.
+   It builds the store, what the device keeps, the access model and this launch's prompt policy.
+   Start its `worker` with the root's interactor, after the lifecycle worker. The app's screens
+   read `access`.
+3. **The prompts.** Give each screen that asks a `PremiumPrompter`. Ask it 1 s after the menu
+   appears, and on Play: it carries out the policy's answer. For a wait, cover the scene with
+   `PremiumWaitNode.show`. For a card, `PremiumFlowBuilder` builds the flow, and the menu's router
+   attaches it on the menu's popup layer.
 4. **The app's parts.** The flow's dependency asks for the app's four texts
    (`PremiumTextProviding`), its parental gate (`PremiumGateBuildable`), and its look
    (`PremiumSkin`; `PlaygroundSkin` subclasses `PlainPremiumSkin`). The package words the other
-   19 texts in 22 languages.
-5. **The pilot.** In a DEBUG build, `PremiumPilot` reads launch arguments such as
-   `-PilotPremium ended` or `-PilotOwns subscribed`, and the app builds `SimulatedPremiumStore`
-   from them. `PremiumPilot`'s doc comment lists every argument.
-6. **UI tests.** Under `-PilotUITest`, install `PremiumAccessibilityBridge` on the window. It
-   lists each named node as an accessibility element, so XCUITest can find the cards and tap
-   their buttons. `Playground/UITests/PlaygroundUITests.swift` shows the queries.
+   20 texts in 22 languages.
+5. **The pilot.** In a DEBUG build, `PremiumServices` reads launch arguments such as
+   `-PilotPremium ended` or `-PilotOwns subscribed`, and stands `SimulatedPremiumStore` in for the
+   App Store. `-PilotPopup premium` asks the menu to open that card at once: the menu opens
+   `pilotPrompt`. `PremiumPilot`'s doc comment lists every argument.
+6. **UI tests.** When `exposesNodesToUITests` is `true`, which `-PilotUITest` makes it, install
+   `PremiumAccessibilityBridge` on the window. It lists each named node as an accessibility
+   element, so XCUITest can find the cards and tap their buttons.
+   `Playground/UITests/PlaygroundUITests.swift` shows the queries.
 
-### A test target must not link a package product
+### Linking the test doubles
 
-With Xcode 27.2, when a test target links any product of this package, Xcode builds the package
-as frameworks and skips the strings plugin. A clean build then fails, with "Build input file cannot
-be found" for `Premium.swift`. Link `PFGameMonetizationTesting` into the app, as
-`Playground/project.yml` does, and let the tests reach it through their host app.
+Where the tests live decides how they link `PFGameMonetizationTesting`:
+
+- **A test target in a Swift package** links it like any other product:
+  `.product(name: "PFGameMonetizationTesting", package: "PFGameMonetization")`.
+- **A test target in an Xcode project must link no product of this package.** With Xcode 27.2,
+  Xcode then builds the package as frameworks and skips the strings plugin. A clean build fails,
+  with "Build input file cannot be found" for `Premium.swift`. Link the doubles into the app, as
+  `Playground/project.yml` does, and let the tests reach them through their host app.
 
 ## Layout
 

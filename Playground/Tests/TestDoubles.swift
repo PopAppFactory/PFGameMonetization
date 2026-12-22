@@ -35,15 +35,15 @@ final class PlaygroundDependencyStub: MenuDependency, GameDependency, GateDepend
   let opener = URLOpenerSpy()
   let settings: PlaygroundSettings
   let textures: PlaygroundTextures
-  let pilotPopup: PlaygroundPopup?
+  let pilotPrompt: PremiumPrompt?
   let skin: PlainPremiumSkin
   private(set) var revalidations = 0
   lazy var policy = PremiumPromptPolicy(promptStore: promptStore) { [weak self] in self?.revalidations += 1 }
 
   @MainActor
-  init(access: PremiumAccess, pilotPopup: PlaygroundPopup? = nil) {
+  init(access: PremiumAccess, pilotPrompt: PremiumPrompt? = nil) {
     self.access = PremiumAccessStub(access: access)
-    self.pilotPopup = pilotPopup
+    self.pilotPrompt = pilotPrompt
     gate = PremiumGateBuilderStub()
     skin = PlainPremiumSkin()
     textures = PlaygroundTextures()

@@ -47,13 +47,13 @@ final class MenuInteractor: PresentableInteractor<MenuPresentable>, MenuInteract
     access: PremiumAccessing,
     policy: PremiumPromptPolicy,
     clock: PremiumClock,
-    pilotPopup: PlaygroundPopup?
+    pilotPrompt: PremiumPrompt?
   ) {
     self.access = access
     self.policy = policy
     self.clock = clock
-    self.pilotPopup = pilotPopup
-    runner = PremiumPromptRunner(access: access)
+    self.pilotPrompt = pilotPrompt
+    prompter = PremiumPrompter(access: access)
     super.init(presenter: presenter)
     presenter.handler = self
   }
@@ -69,12 +69,11 @@ final class MenuInteractor: PresentableInteractor<MenuPresentable>, MenuInteract
       }
       .cancelOnDeactivate(interactor: self)
 
-    if let pilotPopup {
+    if let pilotPrompt {
       appeared = true
-      if pilotPopup == .wait {
-        presenter.showWait()
-      } else {
-        runner.run(pilotPopup.prompt, question: { _ in nil }, actions: actions(then: {}))
+      switch pilotPrompt {
+      case .wait: presenter.showWait()
+      case let .card(entry): router?.routeToFlow(entry)
       }
       return
     }
@@ -87,7 +86,7 @@ final class MenuInteractor: PresentableInteractor<MenuPresentable>, MenuInteract
   override func willResignActive() {
     super.willResignActive()
     appearance = nil
-    runner.cancel()
+    prompter.cancel()
   }
 
   // MARK: - MenuPresentableListener
@@ -96,15 +95,12 @@ final class MenuInteractor: PresentableInteractor<MenuPresentable>, MenuInteract
     guard !isBusy else { return }
     let policy = policy
     var actions = actions(then: { [weak self] in self?.listener?.menuWantsToPlay() })
-    let openFlow = actions.openFlow
-    actions.openFlow = { [weak self] entry in
+    let openCard = actions.openCard
+    actions.openCard = { [weak self] entry in
       self?.playsAfterFlow = true
-      openFlow(entry)
+      openCard(entry)
     }
-    runner.run(
-      policy.playPressed(access: access.currentAccess),
-      question: { policy.playPressed(access: $0) },
-      actions: actions)
+    prompter.ask({ policy.playPressed(access: $0) }, actions: actions)
   }
 
   func settingsTapped() {
@@ -137,31 +133,28 @@ final class MenuInteractor: PresentableInteractor<MenuPresentable>, MenuInteract
   private let access: PremiumAccessing
   private let policy: PremiumPromptPolicy
   private let clock: PremiumClock
-  private let pilotPopup: PlaygroundPopup?
-  private let runner: PremiumPromptRunner
+  private let pilotPrompt: PremiumPrompt?
+  private let prompter: PremiumPrompter
   private var appearance: AnyCancellable?
   private var appeared = false
   /// Play opened the flow: the game opens when it closes.
   private var playsAfterFlow = false
 
   private var isBusy: Bool {
-    runner.isWaiting || router?.isShowingPopup == true
+    prompter.isWaiting || router?.isShowingPopup == true
   }
 
   private func askOnAppearance() {
-    guard !isBusy, pilotPopup == nil else { return }
+    guard !isBusy, pilotPrompt == nil else { return }
     let policy = policy
-    runner.run(
-      policy.menuAppeared(access: access.currentAccess),
-      question: { policy.menuAppeared(access: $0) },
-      actions: actions(then: {}))
+    prompter.ask({ policy.menuAppeared(access: $0) }, actions: actions(then: {}))
   }
 
-  private func actions(then proceed: @escaping () -> Void) -> PremiumPromptRunner.Actions {
-    PremiumPromptRunner.Actions(
+  private func actions(then proceed: @escaping () -> Void) -> PremiumPrompter.Actions {
+    PremiumPrompter.Actions(
       showWait: { [weak self] in self?.presenter.showWait() },
       hideWait: { [weak self] in self?.presenter.hideWait() },
-      openFlow: { [weak self] in self?.router?.routeToFlow($0) },
+      openCard: { [weak self] in self?.router?.routeToFlow($0) },
       proceed: proceed)
   }
 }

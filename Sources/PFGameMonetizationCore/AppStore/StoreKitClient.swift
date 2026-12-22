@@ -23,7 +23,8 @@ struct StoreEntitlement: Equatable, Sendable {
 
 /// How a StoreKit purchase ended.
 enum StorePurchaseResult: Equatable, Sendable {
-  case verified
+  /// The transaction it made.
+  case verified(StoreEntitlement)
   case unverified
   case pending
   case cancelled
@@ -42,8 +43,8 @@ protocol StoreKitClient: Sendable {
   func latestTransaction(for id: String) async -> StoreEntitlement?
   /// `AppStore.sync()`.
   func sync() async throws
-  /// Sends once for each transaction that `Transaction.updates` delivers, after finishing it.
-  func updates() -> AsyncStream<Void>
+  /// Each verified transaction that `Transaction.updates` delivers, after finishing it.
+  func updates() -> AsyncStream<StoreEntitlement>
   @MainActor func showManageSubscriptions(in scene: UIWindowScene) async
 }
 
@@ -68,7 +69,7 @@ final class LiveStoreKitClient: StoreKitClient {
       switch try await product.purchase() {
       case let .success(.verified(transaction)):
         await transaction.finish()
-        return .verified
+        return .verified(Self.entitlement(transaction))
       case .success(.unverified):
         return .unverified
       case .pending:
@@ -102,14 +103,13 @@ final class LiveStoreKitClient: StoreKitClient {
     try await AppStore.sync()
   }
 
-  func updates() -> AsyncStream<Void> {
+  func updates() -> AsyncStream<StoreEntitlement> {
     AsyncStream { continuation in
       let task = Task.detached {
         for await result in Transaction.updates {
-          if case let .verified(transaction) = result {
-            await transaction.finish()
-          }
-          continuation.yield()
+          guard case let .verified(transaction) = result else { continue }
+          await transaction.finish()
+          continuation.yield(Self.entitlement(transaction))
         }
         continuation.finish()
       }

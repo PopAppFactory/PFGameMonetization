@@ -44,7 +44,8 @@ final class AppStorePremiumStoreTests: XCTestCase {
 
   func testEachPurchaseResultGivesItsOutcome() async throws {
     let results: [(StorePurchaseResult, PurchaseOutcome)] = [
-      (.verified, .purchased), (.unverified, .failed), (.pending, .pending), (.cancelled, .cancelled), (.failed, .failed),
+      (.verified(StoreEntitlement(productID: monthly, revoked: false, expirationDate: nil)), .purchased),
+      (.unverified, .failed), (.pending, .pending), (.cancelled, .cancelled), (.failed, .failed),
     ]
     for (result, outcome) in results {
       let env = makeEnv()
@@ -55,14 +56,16 @@ final class AppStorePremiumStoreTests: XCTestCase {
     }
   }
 
-  func testAPurchaseThatLandsReadsTheOwnershipAgain() async throws {
+  func testAPurchaseIsOwnedBeforeTheEntitlementsListIt() async throws {
     let env = makeEnv()
-    env.client.purchaseResult = .verified
-    env.client.entitlements = [StoreEntitlement(productID: lifetime, revoked: false, expirationDate: nil)]
+    env.client.purchaseResult = .verified(StoreEntitlement(productID: lifetime, revoked: false, expirationDate: nil))
+    env.client.entitlements = []
     _ = try await first(env.store.purchase(.lifetime)) { _ in true }
     XCTAssertEqual(env.client.purchases, [lifetime])
-    let ownership = try await first(env.store.ownership) { $0 != nil }
-    XCTAssertEqual(ownership, .lifetime)
+    XCTAssertEqual(env.store.ownershipSubjectValue, .lifetime)
+
+    _ = try await first(env.store.restore()) { _ in true }
+    XCTAssertEqual(env.store.ownershipSubjectValue, .lifetime, "read again while the list is still empty")
   }
 
   func testAPlanWithoutAProductIDFails() async throws {
@@ -80,12 +83,15 @@ final class AppStorePremiumStoreTests: XCTestCase {
     XCTAssertEqual(env.store.ownershipSubjectValue, .subscribed)
   }
 
-  func testAnUpdateReadsTheOwnershipAgain() async throws {
+  func testAnUpdateIsOwnedBeforeTheEntitlementsListItAndARefundEndsIt() async throws {
     let env = makeEnv()
-    env.client.entitlements = [StoreEntitlement(productID: lifetime, revoked: false, expirationDate: nil)]
-    env.client.sendUpdate()
+    env.client.sendUpdate(StoreEntitlement(productID: lifetime, revoked: false, expirationDate: nil))
     let ownership = try await first(env.store.ownership) { $0 != nil }
     XCTAssertEqual(ownership, .lifetime)
+
+    env.client.sendUpdate(StoreEntitlement(productID: lifetime, revoked: true, expirationDate: nil))
+    let refunded = try await first(env.store.ownership) { $0 != .lifetime }
+    XCTAssertEqual(refunded, .nothing)
   }
 
   // MARK: - Ownership
@@ -154,11 +160,43 @@ final class AppStorePremiumStoreTests: XCTestCase {
   }
 
   func testANotEarlierBuyerIsStoredToo() async throws {
-    let env = makeEnv(reader: AppTransactionReaderStub())
+    let env = makeEnv(reader: .production(build: "26121501", date: cutOff.addingTimeInterval(1)))
     env.store.validate()
     let recordEnv = try await first(env.store.record) { $0 != .notRead }
     XCTAssertEqual(recordEnv, .notEarlierBuyer)
     XCTAssertEqual(env.device.isEarlierBuyer, false)
+  }
+
+  func testAnAppThatSetsItsCutOffLaterStillFindsItsEarlierBuyers() async throws {
+    let reader = AppTransactionReaderStub.production(build: "2017.7.16", date: cutOff.addingTimeInterval(-1))
+    let without = makeEnv(
+      configuration: PremiumConfiguration(monthlyProductID: monthly, lifetimeProductID: lifetime), reader: reader)
+    without.store.validate()
+    let before = try await first(without.store.record) { $0 != .notRead }
+    XCTAssertEqual(before, .notEarlierBuyer)
+    XCTAssertNil(without.device.isEarlierBuyer)
+
+    let updated = makeEnv(reader: reader, device: without.device)
+    updated.store.validate()
+    let after = try await first(updated.store.record) { $0 != .notRead }
+    XCTAssertEqual(after, .earlierBuyer)
+    XCTAssertEqual(updated.device.isEarlierBuyer, true)
+  }
+
+  func testATestFlightAnswerIsNotStoredForTheAppStoreBuild() async throws {
+    let old = OriginalDownload(build: "2017.7.16", purchaseDate: cutOff.addingTimeInterval(-1))
+    let testFlight = makeEnv(reader: AppTransactionReaderStub(answer: .verified(environment: .sandbox, download: old)))
+    testFlight.store.validate()
+    let tested = try await first(testFlight.store.record) { $0 != .notRead }
+    XCTAssertEqual(tested, .notEarlierBuyer)
+    XCTAssertNil(testFlight.device.isEarlierBuyer)
+
+    let released = makeEnv(
+      reader: AppTransactionReaderStub(answer: .verified(environment: .production, download: old)),
+      device: testFlight.device)
+    released.store.validate()
+    let bought = try await first(released.store.record) { $0 != .notRead }
+    XCTAssertEqual(bought, .earlierBuyer)
   }
 
   func testAnAnswerThatIsNotVerifiedIsNotStored() async throws {
@@ -221,16 +259,16 @@ private extension AppStorePremiumStore {
 
 private final class StoreKitClientFake: StoreKitClient, @unchecked Sendable {
   var products: [StoreProduct] = []
-  var purchaseResult: StorePurchaseResult = .verified
+  var purchaseResult: StorePurchaseResult = .cancelled
   var entitlements: [StoreEntitlement] = []
   var latest: [String: StoreEntitlement] = [:]
   private(set) var productRequests: [[String]] = []
   private(set) var purchases: [String] = []
   private(set) var syncs = 0
-  private var continuation: AsyncStream<Void>.Continuation?
+  private var continuation: AsyncStream<StoreEntitlement>.Continuation?
 
-  func sendUpdate() {
-    continuation?.yield()
+  func sendUpdate(_ transaction: StoreEntitlement) {
+    continuation?.yield(transaction)
   }
 
   func products(for ids: [String]) async throws -> [StoreProduct] {
@@ -249,7 +287,7 @@ private final class StoreKitClientFake: StoreKitClient, @unchecked Sendable {
 
   func sync() async throws { syncs += 1 }
 
-  func updates() -> AsyncStream<Void> {
+  func updates() -> AsyncStream<StoreEntitlement> {
     AsyncStream { continuation = $0 }
   }
 

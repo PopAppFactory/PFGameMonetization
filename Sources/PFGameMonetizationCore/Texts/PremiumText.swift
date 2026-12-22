@@ -15,7 +15,7 @@ public enum PremiumAppText: String, CaseIterable, Sendable {
   case premiumText
 }
 
-/// The 19 generic texts the package ships in 22 languages, in `Premium.xcstrings`. A case that
+/// The 20 generic texts the package ships in 22 languages, in `Premium.xcstrings`. A case that
 /// holds a price carries it, as the store formats it.
 public enum PremiumText: Hashable, Sendable {
   case startMonthly(price: String)
@@ -37,6 +37,8 @@ public enum PremiumText: Hashable, Sendable {
   case offlineTitle
   case offlineText
   case manageSubscription
+  /// What VoiceOver says for a card's close icon.
+  case close
 
   /// Every text, with `price` in those that hold one.
   public static func all(price: String) -> [PremiumText] {
@@ -46,7 +48,7 @@ public enum PremiumText: Hashable, Sendable {
       .endedTitle, .endedText, .endedButton(price: price),
       .premiumMonthly(price: price), .premiumLifetime(price: price),
       .privacy, .terms, .restore, .pendingTitle, .pendingText, .ok,
-      .offlineTitle, .offlineText, .manageSubscription,
+      .offlineTitle, .offlineText, .manageSubscription, .close,
     ]
   }
 
@@ -75,6 +77,7 @@ public enum PremiumText: Hashable, Sendable {
     case .offlineTitle: .offlineTitle
     case .offlineText: .offlineText
     case .manageSubscription: .manageSubscription
+    case .close: .close
     }
   }
 }

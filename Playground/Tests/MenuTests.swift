@@ -55,7 +55,7 @@ final class MenuTests: XCTestCase {
   }
 
   func testAPilotPopupOpensAtOnce() {
-    launch(.lifetime, popup: .premium)
+    launch(.lifetime, popup: .card(.premium))
     XCTAssertEqual(card?.name, "premium.card.premium")
   }
 
@@ -145,8 +145,8 @@ final class MenuTests: XCTestCase {
     (router.interactable as? PremiumFlowListener)?.premiumFlowDidClose()
   }
 
-  private func launch(_ access: PremiumAccess, startCardClosed: Bool = false, popup: PlaygroundPopup? = nil) {
-    dependency = PlaygroundDependencyStub(access: access, pilotPopup: popup)
+  private func launch(_ access: PremiumAccess, startCardClosed: Bool = false, popup: PremiumPrompt? = nil) {
+    dependency = PlaygroundDependencyStub(access: access, pilotPrompt: popup)
     if startCardClosed { dependency.promptStore.setStartCardClosed() }
     listener = MenuListenerSpy()
     router = MenuBuilder(dependency: dependency).build(withListener: listener)
