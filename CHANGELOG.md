@@ -21,7 +21,7 @@ The first version. An app linking it has nothing earlier to change. It holds:
   call for, and `PremiumPrompter` carries its answer out for a screen.
 - **The services.** `PremiumServices` builds the stores, the model and the launch's policy once,
   at an app's root.
-- **The texts.** 19 generic texts in 22 languages, in `Premium.xcstrings`; each app gives four of
+- **The texts.** 20 generic texts in 22 languages, in `Premium.xcstrings`; each app gives four of
   its own.
 - **The flow and the cards**, for apps on CombineRIBs and SpriteKit: the start, Premium, ended,
   offline and pending cards, the wait behind Play, and the seam for the app's parental gate. A

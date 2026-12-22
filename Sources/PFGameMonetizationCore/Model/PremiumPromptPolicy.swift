@@ -21,6 +21,8 @@ public final class PremiumPromptPolicy {
 
   /// What the menu's appearance calls for.
   ///
+  /// Ask only when the menu can open a card: the ended card counts as shown once this answers it.
+  ///
   /// - `.card(.ended)` while access is `.ended`, once a launch;
   /// - on a first launch, until the start card has closed on this install: `.wait` while
   ///   `.checking`, and `.card(.start)` while `.offline`, `.unverified` or `.notStarted`.

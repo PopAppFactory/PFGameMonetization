@@ -65,7 +65,8 @@ The playground in `Playground/` is a complete app that does each step below.
 1. **Info.plist.** Set `IN_APP_PURCHASE_PRODUCT_ID_SUBSCRIPTION_MONTHLY`,
    `IN_APP_PURCHASE_PRODUCT_ID_LIFETIME`, `PREMIUM_LEGACY_DATE` (the moment the app went free,
    such as `2017-09-01T00:00:00Z`), `PRIVACY_LINK` and `TERMS_LINK`. `PremiumConfiguration()`
-   reads them, and logs each one it cannot use.
+   reads them, and logs each one it cannot use. While `PREMIUM_LEGACY_DATE` is empty nobody counts
+   as an earlier buyer, and an update that sets it finds them.
 2. **The services.** Build one `PremiumServices` at the root, with the app's lifecycle worker.
    It builds the store, what the device keeps, the access model and this launch's prompt policy.
    Start its `worker` with the root's interactor, after the lifecycle worker. The app's screens
@@ -77,7 +78,7 @@ The playground in `Playground/` is a complete app that does each step below.
 4. **The app's parts.** The flow's dependency asks for the app's four texts
    (`PremiumTextProviding`), its parental gate (`PremiumGateBuildable`), and its look
    (`PremiumSkin`; `PlaygroundSkin` subclasses `PlainPremiumSkin`). The package words the other
-   19 texts in 22 languages.
+   20 texts in 22 languages.
 5. **The pilot.** In a DEBUG build, `PremiumServices` reads launch arguments such as
    `-PilotPremium ended` or `-PilotOwns subscribed`, and stands `SimulatedPremiumStore` in for the
    App Store. `-PilotPopup premium` asks the menu to open that card at once: the menu opens
