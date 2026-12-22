@@ -46,6 +46,21 @@ final class PremiumPilotTests: XCTestCase {
     XCTAssertEqual(PremiumPilot(arguments: ["-PilotPurchase", "failed"]).storeAnswers.outcome, .failed)
   }
 
+  func testAPopupIsReadAndAnAppsOwnValueIsLeftToTheApp() {
+    let popups: [String: PremiumPrompt] = [
+      "trialStart": .card(.start), "trialEnded": .card(.ended), "premium": .card(.premium),
+      "pending": .card(.pending), "offline": .card(.offline), "wait": .wait,
+    ]
+    for (text, popup) in popups {
+      let pilot = PremiumPilot(arguments: ["-PilotPopup", text])
+      XCTAssertEqual(pilot.popup, popup, text)
+      XCTAssertTrue(pilot.simulatesStore, text)
+    }
+    let own = PremiumPilot(arguments: ["-PilotPopup", "settings"])
+    XCTAssertNil(own.popup)
+    XCTAssertFalse(own.simulatesStore)
+  }
+
   func testAForcedAccessComesOutOfTheModelAsForced() {
     let now = Date(timeIntervalSince1970: 1_800_000_000)
     for forced in PremiumPilot.ForcedAccess.allCases {
