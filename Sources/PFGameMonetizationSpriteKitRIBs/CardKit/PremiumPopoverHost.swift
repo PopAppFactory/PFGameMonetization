@@ -37,6 +37,12 @@ open class PremiumPopoverHost: SKNode {
     didSet { if oldValue != isClosable { relayout() } }
   }
 
+  /// What VoiceOver says for the close icon, in the app's language. An app's own popup sets it, from
+  /// `PremiumText.close` or a text of its own.
+  public var closeLabel = "Close" {
+    didSet { closeButton?.accessibilityLabel = closeLabel }
+  }
+
   /// While true the close icon is disabled and a touch outside the card does nothing.
   public var isInteractionPaused = false {
     didSet { closeButton?.isEnabled = !isInteractionPaused }
@@ -216,7 +222,7 @@ open class PremiumPopoverHost: SKNode {
     button.touchBounds = CGRect(x: -target / 2, y: -target / 2, width: target, height: target)
     button.name = Self.closeName
     button.accessibilityIdentifier = Self.closeName
-    button.accessibilityLabel = NSLocalizedString("Close", comment: "")
+    button.accessibilityLabel = closeLabel
     let x = cardSize.width / 2 - layout.closeInset - side / 2
     button.position = CGPoint(x: isRightToLeft ? -x : x, y: cardSize.height / 2 - layout.closeInset - side / 2)
     button.zPosition = 3

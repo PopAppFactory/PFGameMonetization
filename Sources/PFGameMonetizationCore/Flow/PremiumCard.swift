@@ -94,6 +94,8 @@ public struct PremiumCard: Equatable, Sendable {
   public var arrangement: Arrangement
   public var links: [Link]
   public var closable: Bool
+  /// What VoiceOver says for the close icon.
+  public var closeLabel: String
 
   public init(
     kind: Kind,
@@ -103,7 +105,8 @@ public struct PremiumCard: Equatable, Sendable {
     buttons: [Button],
     arrangement: Arrangement,
     links: [Link] = [],
-    closable: Bool = true
+    closable: Bool = true,
+    closeLabel: String = "Close"
   ) {
     self.kind = kind
     self.showsArt = showsArt
@@ -113,6 +116,7 @@ public struct PremiumCard: Equatable, Sendable {
     self.arrangement = arrangement
     self.links = links
     self.closable = closable
+    self.closeLabel = closeLabel
   }
 }
 
@@ -129,6 +133,7 @@ public extension PremiumCard {
     if links.privacy != nil { legal.append(Link(action: .privacy, title: texts.text(.privacy))) }
     if links.terms != nil { legal.append(Link(action: .terms, title: texts.text(.terms))) }
     legal.append(Link(action: .restore, title: texts.text(.restore)))
+    let closeLabel = texts.text(.close)
 
     switch kind {
     case .start:
@@ -140,13 +145,13 @@ public extension PremiumCard {
           Button(action: .choose(.monthly), title: texts.text(.startMonthly(price: monthly)), terms: texts.text(monthlyTerms)),
           Button(action: .choose(.lifetime), title: texts.text(.startLifetime(price: lifetime)), terms: texts.text(.startLifetimeTerms)),
         ],
-        arrangement: .row, links: legal)
+        arrangement: .row, links: legal, closeLabel: closeLabel)
     case .ended:
       return PremiumCard(
         kind: .ended, showsArt: true,
         title: texts.text(.endedTitle), text: texts.text(.endedText),
         buttons: [Button(action: .getPremium, title: texts.text(.endedButton(price: monthly)))],
-        arrangement: .single)
+        arrangement: .single, closeLabel: closeLabel)
     case .premium:
       return PremiumCard(
         kind: .premium, showsArt: true,
@@ -155,19 +160,19 @@ public extension PremiumCard {
           Button(action: .buy(.monthly), title: texts.text(.premiumMonthly(price: monthly))),
           Button(action: .buy(.lifetime), title: texts.text(.premiumLifetime(price: lifetime))),
         ],
-        arrangement: .column, links: legal)
+        arrangement: .column, links: legal, closeLabel: closeLabel)
     case .pending:
       return PremiumCard(
         kind: .pending, showsArt: false,
         title: texts.text(.pendingTitle), text: texts.text(.pendingText),
         buttons: [Button(action: .ok, title: texts.text(.ok))],
-        arrangement: .single)
+        arrangement: .single, closeLabel: closeLabel)
     case .offline:
       return PremiumCard(
         kind: .offline, showsArt: false,
         title: texts.text(.offlineTitle), text: texts.text(.offlineText),
         buttons: [Button(action: .ok, title: texts.text(.ok))],
-        arrangement: .single)
+        arrangement: .single, closeLabel: closeLabel)
     }
   }
 }

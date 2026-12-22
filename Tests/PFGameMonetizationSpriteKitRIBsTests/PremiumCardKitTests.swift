@@ -239,6 +239,16 @@ final class PremiumCardKitTests: XCTestCase {
     }
   }
 
+  func testTheCloseIconSpeaksTheAppsLanguage() {
+    let texts = PremiumTexts(provider: PremiumTextProviderStub(language: "de"))
+    for kind in PremiumCard.Kind.allCases {
+      let content = PremiumCard.make(kind, texts: texts, prices: nil, links: PremiumLinks(privacy: nil, terms: nil))
+      let node = PremiumCardNode(card: content, skin: PlainPremiumSkin(), isRightToLeft: false)
+      node.layout(with: TestScreen.iPhone.metrics)
+      XCTAssertEqual(node.closeButton?.accessibilityLabel, "Schließen", "\(kind)")
+    }
+  }
+
   // MARK: - The wait
 
   func testTheWaitTakesEveryTouchAndShowsItsIndicatorAfterAThirdOfASecond() {
