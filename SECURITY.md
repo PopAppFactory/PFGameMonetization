@@ -13,12 +13,11 @@ its own update.
 
 ## What counts as a vulnerability here
 
-- **A game playable without paying**: with no purchase, no active subscription, no running free
-  week and no earlier purchase of the app. Examples are an unverified StoreKit transaction or
-  `AppTransaction` that counts, a refunded purchase that still counts, and a free week that
-  restarts after a reinstall.
-- **The package's Keychain items readable by another app, or leaving the device in a backup.** The
-  package keeps the free week's end and the answer on an earlier purchase there.
+- **A game playable without paying**: with no purchase, no active subscription and no earlier
+  purchase of the app. Examples are an unverified StoreKit transaction or `AppTransaction` that
+  counts, and a refunded purchase that still counts.
+- **The package's Keychain item readable by another app, or leaving the device in a backup.** The
+  package keeps the answer on an earlier purchase there.
 - **A purchase, or a link out of the app, reachable without the app's parents' gate.** The apps are
   in the App Store's Kids category.
 - **Any data about play, or about the child, leaving the device.** The package collects none.
