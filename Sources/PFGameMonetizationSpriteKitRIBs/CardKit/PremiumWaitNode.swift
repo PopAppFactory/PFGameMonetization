@@ -57,7 +57,8 @@ public final class PremiumWaitNode: SKNode {
     shown(on: parent)?.removeFromParent()
   }
 
-  /// Covers the scene and centres the indicator in its safe area.
+  /// Covers the scene, and stands the indicator where a card would stand: in the middle of the
+  /// skin's `cardArea(on:)`, off any covered region.
   public func layout(with metrics: PremiumSceneMetrics) {
     touches.size = metrics.frame.size
     touches.position = CGPoint(x: metrics.frame.midX, y: metrics.frame.midY)
@@ -68,7 +69,9 @@ public final class PremiumWaitNode: SKNode {
     wash.isHidden = indicator.isHidden
     addChild(wash)
     self.wash = wash
-    indicator.position = CGPoint(x: metrics.safeArea.midX, y: metrics.safeArea.midY)
+    indicator.position = PremiumPopoverHost.cardCentre(
+      size: CGSize(width: Self.indicatorSide, height: Self.indicatorSide),
+      safeArea: skin.cardArea(on: metrics), coveredRegions: metrics.coveredRegions)
   }
 
   /// Whether a touch at `point`, in this node's coordinates, is taken.
