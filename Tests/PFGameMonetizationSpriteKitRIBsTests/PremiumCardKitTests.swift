@@ -126,6 +126,72 @@ final class PremiumCardKitTests: XCTestCase {
     XCTAssertEqual(centre, CGPoint(x: 400, y: 200))
   }
 
+  func testTheCardAndTheWaitStandInTheSkinsCardArea() {
+    let skin = FramedSkin()
+    for screen in TestScreen.allCases {
+      let metrics = screen.metrics
+      let area = skin.cardArea(on: metrics)
+      XCTAssertNotEqual(area.midX, metrics.safeArea.midX, "\(screen)")
+
+      let card = PremiumCardNode(card: card(.ended), skin: skin, isRightToLeft: false)
+      card.layout(with: metrics)
+      XCTAssertEqual(card.cardCentre, CGPoint(x: area.midX, y: area.midY), "\(screen)")
+      XCTAssertEqual(card.metrics, metrics, "\(screen)")
+
+      let wait = PremiumWaitNode(skin: skin, clock: PremiumClockFake())
+      wait.layout(with: metrics)
+      XCTAssertEqual(wait.indicator.position, card.cardCentre, "\(screen)")
+      XCTAssertTrue(wait.takesTouch(at: CGPoint(x: 1, y: 1)), "\(screen): the wait covers the whole scene")
+    }
+  }
+
+  func testLayingTheCardOutAgainTakesTheCardAreaOnce() {
+    let card = PremiumCardNode(card: card(.ended), skin: FramedSkin(), isRightToLeft: false)
+    card.layout(with: TestScreen.iPhone.metrics)
+    let centre = card.cardCentre
+    let size = card.cardSize
+    card.relayout()
+    card.update(self.card(.ended))
+    XCTAssertEqual(card.cardCentre, centre)
+    XCTAssertEqual(card.cardSize, size)
+  }
+
+  func testTheWaitsIndicatorKeepsOffACoveredRegion() {
+    var metrics = TestScreen.iPhone.metrics
+    let block = CGRect(x: metrics.safeArea.midX - 40, y: metrics.safeArea.midY - 10, width: 80, height: 80)
+    metrics.coveredRegions = [block]
+    let wait = PremiumWaitNode(skin: PlainPremiumSkin(), clock: PremiumClockFake())
+    wait.layout(with: metrics)
+    let side = PremiumWaitNode.indicatorSide
+    XCTAssertFalse(wait.indicator.rect(size: CGSize(width: side, height: side), in: wait).intersects(block))
+  }
+
+  func testACardsButtonsSetTheirTitlesInOneSize() throws {
+    let long = PremiumPrices(monthly: "$1.99", lifetime: "HUF 12,990.00", monthlyOfferOpen: true)
+    for language in ["en", "de", "hu", "ru", "ar"] {
+      let texts = PremiumTexts(provider: PremiumTextProviderStub(language: language))
+      for screen in TestScreen.allCases {
+        for kind in [PremiumCard.Kind.start, .premium] {
+          let node = PremiumCardNode(
+            card: PremiumCard.make(kind, texts: texts, prices: long, links: links), skin: PlainPremiumSkin(),
+            isRightToLeft: PremiumTexts.isRightToLeft(language))
+          node.layout(with: screen.metrics)
+          let tag = "\(kind) on \(screen) in \(language)"
+          XCTAssertEqual(node.buttonTitleLabels.count, 2, tag)
+          let sizes = try node.buttonTitleLabels.values.map { label in
+            try XCTUnwrap(label.attributedText?.attribute(.font, at: 0, effectiveRange: nil) as? UIFont).pointSize
+          }
+          XCTAssertEqual(Set(sizes).count, 1, "\(tag): \(sizes)")
+          // A phone held upright has no room for this price at the least size, 10 points.
+          for (action, label) in node.buttonTitleLabels where screen != .iPhonePortrait {
+            let button = try XCTUnwrap(node.controls[action])
+            XCTAssertLessThanOrEqual(label.frame.width, button.size.width, tag)
+          }
+        }
+      }
+    }
+  }
+
   // MARK: - Right to left
 
   func testARightToLeftCardMirrors() {
@@ -321,6 +387,15 @@ final class PremiumCardKitTests: XCTestCase {
     CGRect(
       x: card.cardCentre.x - card.cardSize.width / 2, y: card.cardCentre.y - card.cardSize.height / 2,
       width: card.cardSize.width, height: card.cardSize.height)
+  }
+}
+
+/// A skin whose app draws a frame at the left and the top of its scene.
+private final class FramedSkin: PlainPremiumSkin {
+  override func cardArea(on metrics: PremiumSceneMetrics) -> CGRect {
+    CGRect(
+      x: metrics.safeArea.minX + 24, y: metrics.safeArea.minY,
+      width: metrics.safeArea.width - 24, height: metrics.safeArea.height - 12)
   }
 }
 

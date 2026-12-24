@@ -5,7 +5,7 @@ week, then a monthly subscription or a lifetime purchase through StoreKit 2. It 
 that decides whether a game can be played, and the cards that offer the purchase, with a layer
 for apps built on CombineRIBs and SpriteKit.
 
-**Status, 2026-12-20:** version 0.1.0 is written and tested. No version is tagged yet.
+**Status, 2026-12-24:** version 0.1.0, the first.
 
 Public so that apps and their CI resolve it without credentials. The code is proprietary: see
 [LICENSE](LICENSE).
@@ -34,7 +34,7 @@ xcodebuild test -project Playground/Playground.xcodeproj -scheme Playground \
 
 ## Using it from an app
 
-Once a version is tagged, add it to the app's `Package.swift`:
+Add it to the app's `Package.swift`:
 
 ```swift
 .package(
@@ -82,7 +82,13 @@ The playground in `Playground/` is a complete app that does each step below.
 4. **The app's parts.** The flow's dependency asks for the app's four texts
    (`PremiumTextProviding`), its parental gate (`PremiumGateBuildable`), and its look
    (`PremiumSkin`; `PlaygroundSkin` subclasses `PlainPremiumSkin`). The package words the other
-   20 texts in 22 languages.
+   20 texts in 22 languages. Two parts of a skin are easy to miss:
+   - **A frame of the app's own.** The cards and the wait stand in the middle of the safe area.
+     Override `cardArea(on:)` when the app draws a frame inside it.
+   - **A font that lacks a script.** iOS sets the missing letters in another font. Where that font
+     has more leading, as Hiragino has for Japanese, the card kit takes the system font for them,
+     so a title of two lines stays off the text under it. To choose the font yourself, return it
+     from `font(for:size:)` for that language, or name it in the font's cascade list.
 5. **The pilot.** In a DEBUG build, `PremiumServices` reads launch arguments such as
    `-PilotPremium ended` or `-PilotOwns subscribed`, and stands `SimulatedPremiumStore` in for the
    App Store. `-PilotPopup premium` asks the menu to open that card at once: the menu opens

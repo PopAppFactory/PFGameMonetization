@@ -5,10 +5,10 @@ import ModaalSpriteKitSupport
 import SpriteKit
 import UIKit
 
-/// A card over a wash that dims the scene: it slides up into the safe area's centre, off any covered
-/// region, and slides down out of the scene. A touch outside the card, or on the close icon, calls
-/// `closeTapped()`. Subclasses put their content on `card` in `layoutCard(_:)`. The premium cards
-/// are one; an app's parents' gate can be another.
+/// A card over a wash that dims the scene: it slides up into the centre of the skin's
+/// `cardArea(on:)`, off any covered region, and slides down out of the scene. A touch outside the
+/// card, or on the close icon, calls `closeTapped()`. Subclasses put their content on `card` in
+/// `layoutCard(_:)`. The premium cards are one; an app's parents' gate can be another.
 open class PremiumPopoverHost: SKNode {
 
   /// The slide's length.
@@ -24,6 +24,7 @@ open class PremiumPopoverHost: SKNode {
   public let card = SKNode()
   /// The layout of the last `layout(with:)`.
   public private(set) var layout: PremiumCardLayout?
+  /// The scene's, as the last `layout(with:)` was given them.
   public private(set) var metrics: PremiumSceneMetrics?
   /// The card's size from the last `layoutCard(_:)`.
   public private(set) var cardSize: CGSize = .zero
@@ -83,9 +84,11 @@ open class PremiumPopoverHost: SKNode {
 
   // MARK: - Layout
 
-  /// Lays the card out on a scene. Run it again whenever the scene's size or safe area changes.
-  open func layout(with metrics: PremiumSceneMetrics) {
+  /// Lays the card out on a scene. Run it again whenever the scene's size or safe area changes. To
+  /// keep the card inside a frame of the app's own, override the skin's `cardArea(on:)`.
+  public final func layout(with metrics: PremiumSceneMetrics) {
     self.metrics = metrics
+    let metrics = metrics.placed(by: skin)
     var layout = skin.layout(for: metrics)
     var size = layoutCard(layout)
     var shrinks = 0
@@ -134,13 +137,14 @@ open class PremiumPopoverHost: SKNode {
   }
 
   /// Lays the card out again on the last metrics.
-  public func relayout() {
+  public final func relayout() {
     guard let metrics else { return }
     layout(with: metrics)
   }
 
-  /// Where a card of `size` rests: the safe area's centre, moved the least distance that clears
-  /// every covered region while it stays in the safe area. Where nothing clears them all, the centre.
+  /// Where a card of `size` rests: the centre of the area it stands in, moved the least distance
+  /// that clears every covered region while it stays in that area. Where nothing clears them all,
+  /// the centre.
   public static func cardCentre(size: CGSize, safeArea: CGRect, coveredRegions: [CGRect]) -> CGPoint {
     let centre = CGPoint(x: safeArea.midX, y: safeArea.midY)
     func rect(at point: CGPoint) -> CGRect {

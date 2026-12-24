@@ -34,6 +34,15 @@ public struct PremiumSceneMetrics: Equatable {
       coveredRegions: coveredRegions)
   }
 
+  /// The metrics with the skin's `cardArea(on:)` for their safe area: what the cards and the wait
+  /// are laid out on.
+  @MainActor
+  func placed(by skin: PremiumSkin) -> PremiumSceneMetrics {
+    var placed = self
+    placed.safeArea = skin.cardArea(on: self)
+    return placed
+  }
+
   /// The scene's shorter side, which picks the cards' sizes.
   public var shorterSide: CGFloat { min(sceneSize.width, sceneSize.height) }
 }

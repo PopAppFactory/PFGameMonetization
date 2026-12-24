@@ -23,8 +23,12 @@ public enum PremiumTextRole: CaseIterable, Sendable {
 /// the buttons' sound, and the layout. `PlainPremiumSkin` draws a plain one; an app subclasses it,
 /// or writes its own from its textures. SpriteKit calls it on the main thread.
 public protocol PremiumSkin: AnyObject {
-  /// The card's sizes on a scene. The default is `PremiumCardLayout.standard(for:)`.
+  /// The card's sizes on a scene, whose safe area is `cardArea(on:)`'s. The default is
+  /// `PremiumCardLayout.standard(for:)`.
   func layout(for metrics: PremiumSceneMetrics) -> PremiumCardLayout
+  /// The area of a scene the cards, an app's own popups and the wait stand in the middle of. The
+  /// default is the safe area; an app that draws a frame of its own returns what the frame leaves.
+  func cardArea(on metrics: PremiumSceneMetrics) -> CGRect
   /// Regions of `scene` the cards keep off, in the scene's coordinates. The default is none.
   func coveredRegions(in scene: SKScene) -> [CGRect]
   /// The card behind the texts, centred on its origin.
@@ -49,6 +53,7 @@ public protocol PremiumSkin: AnyObject {
 
 public extension PremiumSkin {
   func layout(for metrics: PremiumSceneMetrics) -> PremiumCardLayout { .standard(for: metrics) }
+  func cardArea(on metrics: PremiumSceneMetrics) -> CGRect { metrics.safeArea }
   func coveredRegions(in scene: SKScene) -> [CGRect] { [] }
   func art(height: CGFloat) -> SKNode? { nil }
   func playButtonSound() {}
@@ -80,6 +85,10 @@ open class PlainPremiumSkin: @preconcurrency PremiumSkin {
 
   open func layout(for metrics: PremiumSceneMetrics) -> PremiumCardLayout {
     .standard(for: metrics)
+  }
+
+  open func cardArea(on metrics: PremiumSceneMetrics) -> CGRect {
+    metrics.safeArea
   }
 
   open func coveredRegions(in scene: SKScene) -> [CGRect] {
