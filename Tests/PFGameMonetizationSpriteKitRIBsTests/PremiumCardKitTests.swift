@@ -166,6 +166,32 @@ final class PremiumCardKitTests: XCTestCase {
     XCTAssertFalse(wait.indicator.rect(size: CGSize(width: side, height: side), in: wait).intersects(block))
   }
 
+  func testACardsButtonsSetTheirTitlesInOneSize() throws {
+    let long = PremiumPrices(monthly: "$1.99", lifetime: "HUF 12,990.00", monthlyOfferOpen: true)
+    for language in ["en", "de", "hu", "ru", "ar"] {
+      let texts = PremiumTexts(provider: PremiumTextProviderStub(language: language))
+      for screen in TestScreen.allCases {
+        for kind in [PremiumCard.Kind.start, .premium] {
+          let node = PremiumCardNode(
+            card: PremiumCard.make(kind, texts: texts, prices: long, links: links), skin: PlainPremiumSkin(),
+            isRightToLeft: PremiumTexts.isRightToLeft(language))
+          node.layout(with: screen.metrics)
+          let tag = "\(kind) on \(screen) in \(language)"
+          XCTAssertEqual(node.buttonTitleLabels.count, 2, tag)
+          let sizes = try node.buttonTitleLabels.values.map { label in
+            try XCTUnwrap(label.attributedText?.attribute(.font, at: 0, effectiveRange: nil) as? UIFont).pointSize
+          }
+          XCTAssertEqual(Set(sizes).count, 1, "\(tag): \(sizes)")
+          // A phone held upright has no room for this price at the least size, 10 points.
+          for (action, label) in node.buttonTitleLabels where screen != .iPhonePortrait {
+            let button = try XCTUnwrap(node.controls[action])
+            XCTAssertLessThanOrEqual(label.frame.width, button.size.width, tag)
+          }
+        }
+      }
+    }
+  }
+
   // MARK: - Right to left
 
   func testARightToLeftCardMirrors() {

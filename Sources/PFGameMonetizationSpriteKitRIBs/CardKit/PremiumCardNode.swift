@@ -41,6 +41,8 @@ public final class PremiumCardNode: PremiumPopoverHost {
   public private(set) var controls: [PremiumCardAction: Button] = [:]
   /// The lines of terms, by the action of the button they stand under.
   public private(set) var termsLabels: [PremiumCardAction: SKLabelNode] = [:]
+  /// The buttons' titles, by the action of the button they stand on.
+  public private(set) var buttonTitleLabels: [PremiumCardAction: SKLabelNode] = [:]
   public private(set) var titleLabel: SKLabelNode?
   public private(set) var textLabel: SKLabelNode?
   public private(set) var artNode: SKNode?
@@ -87,6 +89,7 @@ public final class PremiumCardNode: PremiumPopoverHost {
     card.addChild(contentNode)
     controls = [:]
     termsLabels = [:]
+    buttonTitleLabels = [:]
 
     var pieces: [(node: SKNode, height: CGFloat, gapAfter: CGFloat)] = []
     artNode = nil
@@ -172,7 +175,7 @@ public final class PremiumCardNode: PremiumPopoverHost {
       let titleWidth = block(item.title, role: .button, size: layout.buttonTitleSize, lineHeight: layout.buttonTitleSize)
         .size(width: .greatestFiniteMagnitude).width
       let width = min(layout.buttonsWidth, max(layout.buttonsWidth * 0.45, titleWidth + layout.buttonSidePadding * 2))
-      let column = buttonColumn(item, width: width, layout: layout)
+      let column = buttonColumn(item, width: width, titleSize: titleSize(of: items, width: width, layout: layout), layout: layout)
       column.node.position = CGPoint(x: 0, y: 0)
       group.addChild(column.node)
       return (group, column.height)
@@ -180,7 +183,8 @@ public final class PremiumCardNode: PremiumPopoverHost {
 
     if inRow {
       let width = ((layout.buttonsWidth - layout.buttonGap * CGFloat(items.count - 1)) / CGFloat(items.count)).rounded(.down)
-      let columns = items.map { buttonColumn($0, width: width, layout: layout) }
+      let titleSize = titleSize(of: items, width: width, layout: layout)
+      let columns = items.map { buttonColumn($0, width: width, titleSize: titleSize, layout: layout) }
       let height = columns.map(\.height).max() ?? 0
       let step = width + layout.buttonGap
       let firstX = -step * CGFloat(items.count - 1) / 2
@@ -193,7 +197,8 @@ public final class PremiumCardNode: PremiumPopoverHost {
       return (group, height)
     }
 
-    let columns = items.map { buttonColumn($0, width: layout.buttonsWidth, layout: layout) }
+    let titleSize = titleSize(of: items, width: layout.buttonsWidth, layout: layout)
+    let columns = items.map { buttonColumn($0, width: layout.buttonsWidth, titleSize: titleSize, layout: layout) }
     let height = columns.reduce(0) { $0 + $1.height } + layout.buttonGap * CGFloat(columns.count - 1)
     var top = height / 2
     for column in columns {
@@ -204,8 +209,22 @@ public final class PremiumCardNode: PremiumPopoverHost {
     return (group, height)
   }
 
+  /// The one size the titles of a card's buttons are set in: the layout's, or the smaller one the
+  /// longest title needs to stay on its button of `width`.
+  private func titleSize(of items: [PremiumCard.Button], width: CGFloat, layout: PremiumCardLayout) -> CGFloat {
+    let size = layout.buttonTitleSize
+    let room = width - layout.buttonSidePadding * 2
+    let longest = items
+      .map { block($0.title, role: .button, size: size, lineHeight: size).size(width: .greatestFiniteMagnitude).width }
+      .max() ?? 0
+    guard longest > room else { return size }
+    return max(10, (size * room / longest).rounded(.down))
+  }
+
   /// A button with its terms under it, centred on the column's origin.
-  private func buttonColumn(_ item: PremiumCard.Button, width: CGFloat, layout: PremiumCardLayout) -> (node: SKNode, height: CGFloat) {
+  private func buttonColumn(
+    _ item: PremiumCard.Button, width: CGFloat, titleSize: CGFloat, layout: PremiumCardLayout
+  ) -> (node: SKNode, height: CGFloat) {
     let column = SKNode()
     let size = CGSize(width: width, height: layout.buttonHeight)
     let button = Button(
@@ -216,18 +235,12 @@ public final class PremiumCardNode: PremiumPopoverHost {
       forState: .highlighted)
     configure(button, action: item.action, label: item.title)
 
-    var fontSize = layout.buttonTitleSize
-    var title = block(item.title, role: .button, size: fontSize, lineHeight: fontSize)
-    let room = width - layout.buttonSidePadding * 2
-    let natural = title.size(width: .greatestFiniteMagnitude).width
-    if natural > room {
-      fontSize = max(10, (fontSize * room / natural).rounded(.down))
-      title = block(item.title, role: .button, size: fontSize, lineHeight: fontSize)
-    }
-    let label = title.label(width: room)
+    let label = block(item.title, role: .button, size: titleSize, lineHeight: titleSize)
+      .label(width: width - layout.buttonSidePadding * 2)
     label.numberOfLines = 1
     label.zPosition = 1
     button.addChild(label)
+    buttonTitleLabels[item.action] = label
 
     var height = layout.buttonHeight
     var termsLabel: SKLabelNode?
