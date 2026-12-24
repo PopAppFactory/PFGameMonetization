@@ -1,8 +1,8 @@
 // Copyright (c) 2026 FabFun KVK 92807224. All rights reserved.
 // Proprietary; see LICENSE in the repository root.
 
+import Combine
 import CombineRIBs
-import ModaalAppServices
 import PFGameMonetizationTesting
 import XCTest
 
@@ -49,7 +49,7 @@ final class PremiumServicesTests: XCTestCase {
       configuration: PremiumConfiguration(infoDictionary: [
         PremiumConfiguration.Key.privacyLink: "https://example.com/privacy"
       ]),
-      lifecycle: InboundAppServicesWorker(),
+      becameActive: Empty().eraseToAnyPublisher(),
       keychain: KeychainPremiumStore(service: name),
       defaults: UserDefaults(suiteName: name)!,
       arguments: arguments)

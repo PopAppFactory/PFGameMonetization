@@ -1,6 +1,7 @@
 // Copyright (c) 2026 FabFun KVK 92807224. All rights reserved.
 // Proprietary; see LICENSE in the repository root.
 
+import Combine
 import CombineRIBs
 import PFGameMonetizationSpriteKitRIBs
 import PFGameMonetizationTesting
@@ -138,7 +139,7 @@ final class PremiumFlowRIBTests: XCTestCase {
     open(.premium, access: PremiumAccessStub(access: .ended))
     tap(.privacy)
     tap(.terms)
-    XCTAssertEqual(dependency.opener.opened, [dependency.links.privacy, dependency.links.terms].compactMap { $0 })
+    XCTAssertEqual(dependency.opened, [dependency.links.privacy, dependency.links.terms].compactMap { $0 })
   }
 
   func testNewPricesUpdateTheCardInPlace() {
@@ -155,23 +156,22 @@ final class PremiumFlowRIBTests: XCTestCase {
 
   func testTheWorkerRunsTheModelWithItsScope() {
     let store = PremiumStoreFake()
-    let lifecycle = LifecycleStub()
-    let worker = PremiumAccessWorker(
+    let returns = PassthroughSubject<Void, Never>()
+    let worker = PremiumAccessWorker(model: PremiumAccessModel(
       store: store,
       trialStore: InMemoryPremiumStore(),
       promptStore: InMemoryPremiumStore(),
       clock: PremiumClockFake(),
-      lifecycle: lifecycle)
+      becameActive: returns.eraseToAnyPublisher()))
     let scope = Interactor()
     worker.start(scope)
     XCTAssertTrue(store.calls.isEmpty, "the scope is not active yet")
     scope.activate()
     XCTAssertEqual(store.calls, [.validate])
-    lifecycle.subject.send(.willEnterForeground)
-    lifecycle.subject.send(.didBecomeActive)
+    returns.send(())
     XCTAssertEqual(store.calls, [.validate, .validate])
     scope.deactivate()
-    lifecycle.subject.send(.didBecomeActive)
+    returns.send(())
     XCTAssertEqual(store.calls, [.validate, .validate])
   }
 

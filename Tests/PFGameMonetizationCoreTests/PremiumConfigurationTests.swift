@@ -28,6 +28,15 @@ final class PremiumConfigurationTests: XCTestCase {
     XCTAssertEqual(configuration.problems, [])
   }
 
+  func testThePurchasesAnOlderVersionSoldAreOptional() {
+    XCTAssertEqual(PremiumConfiguration(infoDictionary: full).earlierProductIDs, [])
+    var info = full
+    info["PREMIUM_EARLIER_PRODUCT_IDS"] = ["com.example.app.set_1", " ", " com.example.app.set_2 "]
+    let configuration = PremiumConfiguration(infoDictionary: info)
+    XCTAssertEqual(configuration.earlierProductIDs, ["com.example.app.set_1", "com.example.app.set_2"])
+    XCTAssertEqual(configuration.problems, [])
+  }
+
   func testTheCutOffDateDecidesWhoIsAnEarlierBuyer() {
     let rule = PremiumConfiguration(infoDictionary: full).earlierBuyerRule
     XCTAssertTrue(rule.isEarlierBuyer(OriginalDownload(build: "2017.7.16", purchaseDate: cutOff.addingTimeInterval(-1))))

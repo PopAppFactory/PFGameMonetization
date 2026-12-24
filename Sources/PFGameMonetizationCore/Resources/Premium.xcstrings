@@ -296,7 +296,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Schalten Sie den vollen Zugriff frei, um weiterzuspielen."
+            "value" : "Schalte den vollen Zugriff frei, um weiterzuspielen."
           }
         },
         "en" : {
@@ -1189,8 +1189,8 @@
         },
         "nl" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Je bent gestart met de aankoop, maar er ging iets mis. Als je het probleem via de App Store oplost, kan de aankoop alsnog worden afgerond. Als het probleem blijft bestaan, worden er geen kosten in rekening gebracht. Neem gerust contact op met de support."
+            "state" : "needs_review",
+            "value" : "Je bent gestart met de aankoop, maar er ging iets mis. Als je het probleem via de App Store oplost, kan de aankoop alsnog worden afgerond. Als het probleem blijft bestaan, worden er geen kosten in rekening gebracht. Neem gerust contact op met onze klantenservice."
           }
         },
         "pl" : {
@@ -1207,8 +1207,8 @@
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Вы начали покупку, но произошёл сбой. Если вы устраните проблему через App Store, покупка может быть завершена. Если проблема не исчезнет, с вас не будет списана оплата. Пожалуйста, свяжитесь со службой поддержки."
+            "state" : "needs_review",
+            "value" : "Вы начали покупку, но произошёл сбой. Если вы устраните проблему через App Store, покупка может быть завершена. Если проблема не исчезнет, деньги с вас не спишут. Пожалуйста, свяжитесь со службой поддержки."
           }
         },
         "sv" : {
@@ -1351,8 +1351,8 @@
         },
         "sv" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prenumerationen väntar på åtgärd från användaren"
+            "state" : "needs_review",
+            "value" : "Abonnemanget väntar på åtgärd från användaren"
           }
         },
         "tr" : {
@@ -1483,8 +1483,8 @@
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ (раз и навсегда)"
+            "state" : "needs_review",
+            "value" : "%@ (доступ навсегда)"
           }
         },
         "sv" : {
@@ -2743,8 +2743,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Умови використання та положення"
+            "state" : "needs_review",
+            "value" : "Умови використання"
           }
         },
         "vi" : {

@@ -115,7 +115,8 @@ public final class AppStorePremiumStore: PremiumStoring, @unchecked Sendable {
     now: Date
   ) -> PremiumOwnership {
     let held = entitlements.filter { !$0.revoked }
-    if let lifetime = configuration.lifetimeProductID, held.contains(where: { $0.productID == lifetime }) {
+    let lifetime = [configuration.lifetimeProductID].compactMap { $0 } + configuration.earlierProductIDs
+    if held.contains(where: { lifetime.contains($0.productID) }) {
       return .lifetime
     }
     if let monthly = configuration.monthlyProductID,

@@ -1,6 +1,7 @@
 // Copyright (c) 2026 FabFun KVK 92807224. All rights reserved.
 // Proprietary; see LICENSE in the repository root.
 
+import Combine
 import CombineRIBs
 import Foundation
 import ModaalAppServices
@@ -29,7 +30,11 @@ final class RootComponent: Component<EmptyDependency> {
     if PremiumPilot(arguments: arguments).resetsDevice { settings.removeAll() }
     #endif
     premium = PremiumServices(
-      lifecycle: inboundAppServices, clock: premiumClock, defaults: defaults, arguments: arguments)
+      becameActive: inboundAppServices.appLifecycle
+        .filter { $0 == .didBecomeActive }
+        .map { _ in () }
+        .eraseToAnyPublisher(),
+      clock: premiumClock, defaults: defaults, arguments: arguments)
     super.init(dependency: EmptyComponent())
   }
 
@@ -62,7 +67,7 @@ extension RootComponent: MenuDependency, GameDependency, GateDependency {
 
   var premiumLinks: PremiumLinks { premium.links }
 
-  var urlOpener: URLOpening { outboundAppServices }
+  var premiumOpenURL: (URL) -> Void { { [outboundAppServices] in outboundAppServices.open($0) } }
 
   var premiumWindowScene: UIWindowScene? {
     MainActor.assumeIsolated { viewController?.view.window?.windowScene }

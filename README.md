@@ -49,13 +49,15 @@ credential is needed.
 The `Package.resolved` at this repository's root pins its own CI. SwiftPM reads only the root
 package's lockfile, so each app pins this package's dependencies in its own.
 
-The package has three products:
+The package has four products:
 
 - `PFGameMonetizationSpriteKitRIBs`, for an app on CombineRIBs and SpriteKit: the access worker,
   the flow RIB, the cards and the gate's seam. It brings `PFGameMonetizationCore` with it.
-- `PFGameMonetizationCore` alone: the access rule, the stores, the model, the prompt policy and
-  the texts, for an app with its own UI.
+- `PFGameMonetizationCore` alone: the access rule, the stores, the model, the prompt policy, the
+  flow and the texts, for an app with its own UI.
 - `PFGameMonetizationTesting`: fakes and stubs for the app's tests, built in DEBUG only.
+- `PFGameMonetizationCoreTesting`: the same without the gate's stub, for an app that links the core
+  alone.
 
 ### Wiring it in
 
@@ -66,11 +68,13 @@ The playground in `Playground/` is a complete app that does each step below.
    `IN_APP_PURCHASE_PRODUCT_ID_LIFETIME`, `PREMIUM_LEGACY_DATE` (the moment the app went free,
    such as `2017-09-01T00:00:00Z`), `PRIVACY_LINK` and `TERMS_LINK`. `PremiumConfiguration()`
    reads them, and logs each one it cannot use. While `PREMIUM_LEGACY_DATE` is empty nobody counts
-   as an earlier buyer, and an update that sets it finds them.
-2. **The services.** Build one `PremiumServices` at the root, with the app's lifecycle worker.
-   It builds the store, what the device keeps, the access model and this launch's prompt policy.
-   Start its `worker` with the root's interactor, after the lifecycle worker. The app's screens
-   read `access`.
+   as an earlier buyer, and an update that sets it finds them. An app whose older version sold
+   one-time purchases also sets `PREMIUM_EARLIER_PRODUCT_IDS`, an array of their product IDs:
+   whoever owns one has lifetime access.
+2. **The services.** Build one `PremiumServices` at the root, with a publisher that sends each time
+   the app returns to the front. It builds the store, what the device keeps, the access model and
+   this launch's prompt policy. Start its `worker` with the root's interactor, after the worker
+   that sends the publisher. The app's screens read `access`.
 3. **The prompts.** Give each screen that asks a `PremiumPrompter`. Ask it 1 s after the menu
    appears, and on Play: it carries out the policy's answer. For a wait, cover the scene with
    `PremiumWaitNode.show`. For a card, `PremiumFlowBuilder` builds the flow, and the menu's router
@@ -87,6 +91,17 @@ The playground in `Playground/` is a complete app that does each step below.
    `PremiumAccessibilityBridge` on the window. It lists each named node as an accessibility
    element, so XCUITest can find the cards and tap their buttons.
    `Playground/UITests/PlaygroundUITests.swift` shows the queries.
+
+### An app with its own UI
+
+An app without CombineRIBs and SpriteKit links `PFGameMonetizationCore` alone. Steps 1, 3 and 5
+stay as above. Instead of the rest:
+
+- Build one `PremiumRuntime` at the root, and call `model.start()` when the app starts.
+- For each card a `PremiumPrompter` opens, build a `PremiumFlowMachine` on its entry and a
+  `PremiumFlowRunner` on the machine. Set the runner's `output`, which shows the app's own cards
+  and its parents' gate, and call `start()`. Send the runner each card's actions and the gate's
+  answer, and drop it on `flowDidClose()`.
 
 ### Linking the test doubles
 
@@ -107,10 +122,11 @@ Where the tests live decides how they link `PFGameMonetizationTesting`:
 | `CLAUDE.md` | a byte-identical copy of `AGENTS.md`, the file Claude Code reads |
 | `LICENSE` | the terms: proprietary, all rights reserved |
 | `CHANGELOG.md` | what each tagged version changes |
-| `Package.swift`, `Package.resolved` | the package's three products, and the versions its own CI resolves |
+| `Package.swift`, `Package.resolved` | the package's four products, and the versions its own CI resolves |
 | `Sources/PFGameMonetizationCore` | the core: the access rule, the stores, the model, the flow's rules and the texts |
 | `Sources/PFGameMonetizationSpriteKitRIBs` | the layer for apps on CombineRIBs and SpriteKit |
-| `Sources/PFGameMonetizationTesting` | test doubles for the apps' tests |
+| `Sources/PFGameMonetizationCoreTesting` | the core's test doubles |
+| `Sources/PFGameMonetizationTesting` | the same, with the parents' gate's stub |
 | `Tests/` | the package's tests |
 | `Playground/` | an app on the package, with its unit and UI tests; `project.yml` is its XcodeGen spec |
 | `Playground/scripts/generate-project.sh` | writes `Playground.xcodeproj` and pins it to the root `Package.resolved` |

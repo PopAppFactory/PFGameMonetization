@@ -16,6 +16,7 @@ let package = Package(
   products: [
     .library(name: "PFGameMonetizationCore", targets: ["PFGameMonetizationCore"]),
     .library(name: "PFGameMonetizationSpriteKitRIBs", targets: ["PFGameMonetizationSpriteKitRIBs"]),
+    .library(name: "PFGameMonetizationCoreTesting", targets: ["PFGameMonetizationCoreTesting"]),
     .library(name: "PFGameMonetizationTesting", targets: ["PFGameMonetizationTesting"]),
   ],
   dependencies: [
@@ -52,7 +53,6 @@ let package = Package(
       dependencies: [
         .target(name: "PFGameMonetizationCore"),
         .product(name: "CombineRIBs", package: "CombineRIBs"),
-        .product(name: "ModaalAppServices", package: "modaal-foundation-core"),
         .product(name: "ModaalSupport", package: "modaal-foundation-core"),
         .product(name: "ModaalSpriteKitRIBs", package: "modaal-foundation-spritekit"),
         .product(name: "ModaalSpriteKitSupport", package: "modaal-foundation-spritekit"),
@@ -60,12 +60,18 @@ let package = Package(
       swiftSettings: strictConcurrency
     ),
     .target(
-      name: "PFGameMonetizationTesting",
+      name: "PFGameMonetizationCoreTesting",
       dependencies: [
         .target(name: "PFGameMonetizationCore"),
+      ],
+      swiftSettings: strictConcurrency
+    ),
+    .target(
+      name: "PFGameMonetizationTesting",
+      dependencies: [
+        .target(name: "PFGameMonetizationCoreTesting"),
         .target(name: "PFGameMonetizationSpriteKitRIBs"),
         .product(name: "CombineRIBs", package: "CombineRIBs"),
-        .product(name: "CombineSchedulers", package: "combine-schedulers"),
         .product(name: "ModaalSpriteKitRIBs", package: "modaal-foundation-spritekit"),
       ],
       swiftSettings: strictConcurrency
@@ -74,7 +80,7 @@ let package = Package(
       name: "PFGameMonetizationCoreTests",
       dependencies: [
         .target(name: "PFGameMonetizationCore"),
-        .target(name: "PFGameMonetizationTesting"),
+        .target(name: "PFGameMonetizationCoreTesting"),
         .product(name: "CombineSchedulers", package: "combine-schedulers"),
       ],
       swiftSettings: strictConcurrency
@@ -86,7 +92,6 @@ let package = Package(
         .target(name: "PFGameMonetizationTesting"),
         .product(name: "CombineRIBs", package: "CombineRIBs"),
         .product(name: "CombineSchedulers", package: "combine-schedulers"),
-        .product(name: "ModaalAppServices", package: "modaal-foundation-core"),
         .product(name: "ModaalSpriteKitRIBs", package: "modaal-foundation-spritekit"),
         .product(name: "ModaalSpriteKitSupport", package: "modaal-foundation-spritekit"),
       ],

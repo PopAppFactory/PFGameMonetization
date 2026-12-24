@@ -3,17 +3,11 @@
 
 import Combine
 import Foundation
-import ModaalAppServices
 import PFGameMonetizationSpriteKitRIBs
 import PFGameMonetizationTesting
 @testable import Playground
 import SpriteKit
 import UIKit
-
-final class URLOpenerSpy: URLOpening {
-  var opened: [URL] = []
-  func open(_ url: URL) { opened.append(url) }
-}
 
 final class MenuListenerSpy: MenuListener {
   var plays = 0
@@ -32,7 +26,6 @@ final class PlaygroundDependencyStub: MenuDependency, GameDependency, GateDepend
   let promptStore = InMemoryPremiumStore()
   let gate: PremiumGateBuilderStub
   let clock = PremiumClockFake()
-  let opener = URLOpenerSpy()
   let settings: PlaygroundSettings
   let textures: PlaygroundTextures
   let pilotPrompt: PremiumPrompt?
@@ -59,7 +52,7 @@ final class PlaygroundDependencyStub: MenuDependency, GameDependency, GateDepend
   var premiumLinks: PremiumLinks {
     PremiumLinks(privacy: URL(string: "https://example.com/privacy"), terms: URL(string: "https://example.com/terms"))
   }
-  var urlOpener: URLOpening { opener }
+  var premiumOpenURL: (URL) -> Void { { _ in } }
   var premiumWindowScene: UIWindowScene? { nil }
 }
 

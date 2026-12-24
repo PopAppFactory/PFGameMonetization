@@ -3,7 +3,7 @@
 
 import Combine
 import PFGameMonetizationCore
-import PFGameMonetizationTesting
+import PFGameMonetizationCoreTesting
 import XCTest
 
 final class PremiumAccessModelTests: XCTestCase {
