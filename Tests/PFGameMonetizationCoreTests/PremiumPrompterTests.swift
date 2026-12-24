@@ -1,7 +1,7 @@
 // Copyright (c) 2026 FabFun KVK 92807224. All rights reserved.
 // Proprietary; see LICENSE in the repository root.
 
-import PFGameMonetizationTesting
+import PFGameMonetizationCoreTesting
 import XCTest
 
 final class PremiumPrompterTests: XCTestCase {

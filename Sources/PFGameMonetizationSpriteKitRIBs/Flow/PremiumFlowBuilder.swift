@@ -64,11 +64,12 @@ public final class PremiumFlowBuilder: Builder<PremiumFlowDependency>, PremiumFl
       prices: access.currentPrices)
     let interactor = PremiumFlowInteractor(
       presenter: presenter,
-      machine: machine,
-      access: access,
-      policy: dependency.premiumPromptPolicy,
+      runner: PremiumFlowRunner(
+        machine: machine,
+        access: access,
+        policy: dependency.premiumPromptPolicy,
+        clock: dependency.premiumClock),
       skin: dependency.premiumSkin,
-      clock: dependency.premiumClock,
       urlOpener: dependency.urlOpener,
       windowScene: { [weak dependency] in dependency?.premiumWindowScene })
     interactor.listener = listener

@@ -4,7 +4,7 @@
 import Combine
 import CombineSchedulers
 import PFGameMonetizationCore
-import PFGameMonetizationTesting
+import PFGameMonetizationCoreTesting
 import XCTest
 
 final class PremiumClockTests: XCTestCase {

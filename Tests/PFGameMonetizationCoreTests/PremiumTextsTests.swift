@@ -2,7 +2,7 @@
 // Proprietary; see LICENSE in the repository root.
 
 import PFGameMonetizationCore
-import PFGameMonetizationTesting
+import PFGameMonetizationCoreTesting
 import XCTest
 
 final class PremiumTextsTests: XCTestCase {

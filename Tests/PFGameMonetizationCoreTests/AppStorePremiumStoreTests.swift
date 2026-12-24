@@ -3,7 +3,7 @@
 
 import Combine
 @testable import PFGameMonetizationCore
-import PFGameMonetizationTesting
+import PFGameMonetizationCoreTesting
 import UIKit
 import XCTest
 
