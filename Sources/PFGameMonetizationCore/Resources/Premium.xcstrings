@@ -692,139 +692,139 @@
       }
     },
     "offlineText" : {
-      "comment" : "Offline card: its paragraph. Play is the app's button that starts the game.",
+      "comment" : "Offline card: its paragraph. The player tries again what brought the card up: a button, or a touch in the game.",
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "اتصل بالإنترنت، ثم اضغط على «العب» مرة أخرى."
+            "value" : "اتصل بالإنترنت، ثم حاول مرة أخرى."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Opret forbindelse til internettet, og tryk så på Spil igen."
+            "value" : "Opret forbindelse til internettet, og prøv så igen."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Stelle eine Internetverbindung her und tippe dann erneut auf „Spielen“."
+            "value" : "Stelle eine Internetverbindung her und versuche es dann noch einmal."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connect to the internet, then press Play again."
+            "value" : "Connect to the internet, then try again."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Conéctate a internet y vuelve a pulsar Jugar."
+            "value" : "Conéctate a internet y vuelve a intentarlo."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Yhdistä internetiin ja paina sitten Pelaa uudelleen."
+            "value" : "Yhdistä internetiin ja yritä sitten uudelleen."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Connectez-vous à Internet, puis appuyez à nouveau sur Jouer."
+            "value" : "Connectez-vous à Internet, puis réessayez."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Csatlakozz az internethez, majd nyomd meg újra a Játék gombot."
+            "value" : "Csatlakozz az internethez, majd próbáld újra."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Sambungkan ke internet, lalu tekan Main lagi."
+            "value" : "Sambungkan ke internet, lalu coba lagi."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Connettiti a Internet, poi premi di nuovo Gioca."
+            "value" : "Connettiti a Internet, poi riprova."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "インターネットに接続してから、もう一度「プレイ」を押してください。"
+            "value" : "インターネットに接続してから、もう一度お試しください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "인터넷에 연결한 다음 플레이를 다시 눌러 주세요."
+            "value" : "인터넷에 연결한 다음 다시 시도해 주세요."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Koble til internett, og trykk deretter på Spill igjen."
+            "value" : "Koble til internett, og prøv deretter igjen."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Maak verbinding met internet en druk dan opnieuw op Spelen."
+            "value" : "Maak verbinding met internet en probeer het dan opnieuw."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Połącz się z internetem, a potem ponownie naciśnij Graj."
+            "value" : "Połącz się z internetem, a potem spróbuj ponownie."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Conecte-se à internet e toque em Jogar novamente."
+            "value" : "Conecte-se à internet e tente novamente."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Подключитесь к интернету и снова нажмите «Играть»."
+            "value" : "Подключитесь к интернету и попробуйте снова."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Anslut till internet och tryck sedan på Spela igen."
+            "value" : "Anslut till internet och försök sedan igen."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "İnternete bağlanın, ardından Oyna’ya tekrar basın."
+            "value" : "İnternete bağlanın, ardından tekrar deneyin."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Підключіться до інтернету й знову натисніть «Грати»."
+            "value" : "Підключіться до інтернету й спробуйте ще раз."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hãy kết nối internet rồi nhấn Chơi lần nữa."
+            "value" : "Hãy kết nối internet rồi thử lại."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "请连接互联网，然后再次点按“开始”。"
+            "value" : "请连接互联网，然后重试。"
           }
         }
       }

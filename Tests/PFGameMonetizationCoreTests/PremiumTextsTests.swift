@@ -43,6 +43,7 @@ final class PremiumTextsTests: XCTestCase {
     XCTAssertEqual(texts.text(.startMonthlyTermsNoOffer), "Renews monthly")
     XCTAssertEqual(texts.text(.endedButton(price: price)), "Get Premium from $1.99/month")
     XCTAssertEqual(texts.text(.offlineTitle), "Cannot validate the purchase while offline")
+    XCTAssertEqual(texts.text(.offlineText), "Connect to the internet, then try again.")
     XCTAssertEqual(texts.text(.manageSubscription), "Manage subscription")
   }
 
