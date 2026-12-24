@@ -53,6 +53,15 @@ final class PremiumPromptPolicyTests: XCTestCase {
     XCTAssertEqual(PremiumPromptPolicy(promptStore: store).menuAppeared(access: .ended), .card(.ended))
   }
 
+  func testTheMenuDoesNotBringUpTheEndedCardThatPlayHasShown() {
+    let store = InMemoryPremiumStore(startCardClosed: true)
+    let policy = PremiumPromptPolicy(promptStore: store)
+    XCTAssertEqual(policy.playPressed(access: .ended), .card(.ended))
+    XCTAssertNil(policy.menuAppeared(access: .ended))
+    XCTAssertEqual(policy.playPressed(access: .ended), .card(.ended), "Play still shows it")
+    XCTAssertEqual(PremiumPromptPolicy(promptStore: store).menuAppeared(access: .ended), .card(.ended))
+  }
+
   func testACheckingThatSettlesToEndedWhileTheMenuIsUpShowsTheCard() {
     let policy = PremiumPromptPolicy(promptStore: InMemoryPremiumStore(startCardClosed: true))
     XCTAssertNil(policy.menuAppeared(access: .checking))

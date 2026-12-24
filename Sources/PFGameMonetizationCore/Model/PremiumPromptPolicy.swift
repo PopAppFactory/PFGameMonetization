@@ -23,7 +23,7 @@ public final class PremiumPromptPolicy {
   ///
   /// Ask only when the menu can open a card: the ended card counts as shown once this answers it.
   ///
-  /// - `.card(.ended)` while access is `.ended`, once a launch;
+  /// - `.card(.ended)` while access is `.ended`, unless this launch has shown it, here or on Play;
   /// - on a first launch, until the start card has closed on this install: `.wait` while
   ///   `.checking`, and `.card(.start)` while `.offline`, `.unverified` or `.notStarted`.
   ///   When the answer opens play, the start card counts as closed;
@@ -49,7 +49,8 @@ public final class PremiumPromptPolicy {
     }
   }
 
-  /// What the player's Play calls for; `nil` lets the game start.
+  /// What the player's Play calls for; `nil` lets the game start. It answers `.card(.ended)` each
+  /// time, and the menu then no longer brings that card up by itself.
   public func playPressed(access: PremiumAccess) -> PremiumPrompt? {
     switch access {
     case .trial, .subscribed, .lifetime:
@@ -66,6 +67,7 @@ public final class PremiumPromptPolicy {
     case .notStarted:
       return .card(.start)
     case .ended:
+      endedShown = true
       return .card(.ended)
     }
   }
