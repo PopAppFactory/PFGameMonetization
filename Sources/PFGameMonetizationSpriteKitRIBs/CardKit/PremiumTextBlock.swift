@@ -7,25 +7,29 @@ import UIKit
 /// A centred block of text: measured with UIKit, drawn by an `SKLabelNode` at the same width, so
 /// the card is laid out from sizes it can test without a screen.
 struct PremiumTextBlock {
-  let text: String
-  let font: UIFont
-  let color: UIColor
   let lineHeight: CGFloat
-  let isRightToLeft: Bool
-
   /// The text as the label draws it.
-  var attributed: NSAttributedString {
+  let attributed: NSAttributedString
+
+  init(text: String, font: UIFont, color: UIColor, lineHeight: CGFloat, isRightToLeft: Bool) {
+    self.lineHeight = lineHeight
     let style = NSMutableParagraphStyle()
     style.alignment = .center
     style.minimumLineHeight = lineHeight
     style.maximumLineHeight = lineHeight
     style.baseWritingDirection = isRightToLeft ? .rightToLeft : .leftToRight
     style.lineBreakMode = .byWordWrapping
-    return NSAttributedString(string: text, attributes: [
+    let attributed = NSMutableAttributedString(string: text, attributes: [
       .font: font,
       .foregroundColor: color,
       .paragraphStyle: style,
     ])
+    let ranges = Self.rangesOfLooseFallback(in: text, font: font)
+    if !ranges.isEmpty {
+      let system = UIFont.systemFont(ofSize: font.pointSize, weight: Self.weight(of: font))
+      for range in ranges { attributed.addAttribute(.font, value: system, range: range) }
+    }
+    self.attributed = attributed
   }
 
   /// The text's size when it wraps at `width`.
@@ -66,5 +70,34 @@ struct PremiumTextBlock {
     label.horizontalAlignmentMode = .center
     label.verticalAlignmentMode = .center
     return label
+  }
+
+  // MARK: - Private
+
+  /// The parts of `text` that `font` lacks and that iOS would set in a font with more leading, such
+  /// as Hiragino for Japanese. An `SKLabelNode` adds that leading between two lines, over the
+  /// paragraph's line height, so the text would run into what stands under it. The system font sets
+  /// the same scripts without it.
+  private static func rangesOfLooseFallback(in text: String, font: UIFont) -> [NSRange] {
+    let string = text as NSString
+    var ranges: [NSRange] = []
+    string.enumerateSubstrings(
+      in: NSRange(location: 0, length: string.length), options: .byComposedCharacterSequences
+    ) { character, range, _, _ in
+      guard let character else { return }
+      let drawn = CTFontCreateForString(font, character as CFString, CFRange(location: 0, length: range.length))
+      guard CTFontGetLeading(drawn) > CTFontGetLeading(font) else { return }
+      if let last = ranges.last, NSMaxRange(last) == range.location {
+        ranges[ranges.count - 1].length += range.length
+      } else {
+        ranges.append(range)
+      }
+    }
+    return ranges
+  }
+
+  private static func weight(of font: UIFont) -> UIFont.Weight {
+    let traits = font.fontDescriptor.object(forKey: .traits) as? [UIFontDescriptor.TraitKey: Any]
+    return (traits?[.weight] as? CGFloat).map(UIFont.Weight.init(rawValue:)) ?? .regular
   }
 }
