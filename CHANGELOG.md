@@ -5,7 +5,7 @@ version has to change.
 
 ## Unreleased
 
-## 0.1.0, 2026-12-20
+## 0.1.0, 2026-12-24
 
 The first version. An app linking it has nothing earlier to change. It holds:
 
@@ -19,7 +19,8 @@ The first version. An app linking it has nothing earlier to change. It holds:
   DEBUG builds.
 - **The model and the prompts.** `PremiumAccessModel` gives the access, one of eight states such
   as `.trial`, `.subscribed` or `.ended`. `PremiumPromptPolicy` says which card the menu and Play
-  call for, and `PremiumPrompter` carries its answer out for a screen.
+  call for, and `PremiumPrompter` carries its answer out for a screen. The menu brings the ended
+  card up by itself once a launch, and not after Play has shown it.
 - **The services.** `PremiumRuntime` builds the stores, the model and the launch's policy once, at
   an app's root. `PremiumServices` adds the worker that starts the model, for apps on CombineRIBs.
 - **The texts.** 20 generic texts in 22 languages, in `Premium.xcstrings`; each app gives four of
@@ -28,7 +29,8 @@ The first version. An app linking it has nothing earlier to change. It holds:
   an app's own cards.
 - **The flow RIB and the cards**, for apps on CombineRIBs and SpriteKit: the start, Premium, ended,
   offline and pending cards, the wait behind Play, and the seam for the app's parental gate. A
-  skin gives the cards each app's look; `PlainPremiumSkin` draws a plain one.
+  skin gives the cards each app's look, and the area of the scene they stand in; `PlainPremiumSkin`
+  draws a plain one.
 - **The pilot.** In DEBUG builds, `-Pilot…` launch arguments set the store's answers or open a
   card at once, and `PremiumAccessibilityBridge` lists the cards' nodes for UI tests.
 - **Test doubles**, in `PFGameMonetizationTesting`, and in `PFGameMonetizationCoreTesting` for an
