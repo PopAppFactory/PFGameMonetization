@@ -118,6 +118,18 @@ final class AppStorePremiumStoreTests: XCTestCase {
     XCTAssertEqual(ownership([StoreEntitlement(productID: "other", revoked: false, expirationDate: nil)]), .nothing)
   }
 
+  func testAPurchaseAnOlderVersionSoldKeepsEverythingOpen() {
+    let configuration = PremiumConfiguration(
+      monthlyProductID: monthly, lifetimeProductID: lifetime, earlierProductIDs: ["com.example.app.set_1"])
+    func ownership(revoked: Bool) -> PremiumOwnership {
+      AppStorePremiumStore.ownership(
+        entitlements: [StoreEntitlement(productID: "com.example.app.set_1", revoked: revoked, expirationDate: nil)],
+        latestMonthly: nil, configuration: configuration, now: now)
+    }
+    XCTAssertEqual(ownership(revoked: false), .lifetime)
+    XCTAssertEqual(ownership(revoked: true), .nothing)
+  }
+
   // MARK: - The download's record
 
   func testTheRecordFollowsTheEnvironmentAndTheRule() {

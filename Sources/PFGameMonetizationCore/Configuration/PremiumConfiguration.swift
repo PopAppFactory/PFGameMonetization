@@ -4,8 +4,8 @@
 import Foundation
 import os
 
-/// What an app's Info.plist says about its Premium: the two product IDs, the cut-off date, and the
-/// two links.
+/// What an app's Info.plist says about its Premium: the two product IDs, the cut-off date, the two
+/// links, and any purchase an older version sold.
 public struct PremiumConfiguration: Sendable {
 
   /// The Info.plist keys the configuration reads.
@@ -16,6 +16,9 @@ public struct PremiumConfiguration: Sendable {
     public static let cutOffDate = "PREMIUM_LEGACY_DATE"
     public static let privacyLink = "PRIVACY_LINK"
     public static let termsLink = "TERMS_LINK"
+    /// The one-time purchases an older version sold that keep everything open, an array of product
+    /// IDs. An app that sold none leaves the key out.
+    public static let earlierProductIDs = "PREMIUM_EARLIER_PRODUCT_IDS"
   }
 
   /// A key the configuration needs and could not use.
@@ -34,6 +37,8 @@ public struct PremiumConfiguration: Sendable {
   public var privacyURL: URL?
   /// The terms. Without them the cards show no Terms and Conditions link.
   public var termsURL: URL?
+  /// The one-time purchases an older version sold: whoever owns one has lifetime access.
+  public var earlierProductIDs: [String]
   /// Decides who is an earlier buyer: the app's rule, else `.downloadedBefore(cutOffDate)`, else
   /// `.nobody`.
   public var earlierBuyerRule: EarlierBuyerRule
@@ -63,6 +68,9 @@ public struct PremiumConfiguration: Sendable {
     if lifetimeProductID == nil { problems.append(.missing(Key.lifetimeProductID)) }
     privacyURL = text(Key.privacyLink).flatMap(URL.init(string:))
     termsURL = text(Key.termsLink).flatMap(URL.init(string:))
+    earlierProductIDs = (info[Key.earlierProductIDs] as? [String] ?? [])
+      .map { $0.trimmingCharacters(in: .whitespaces) }
+      .filter { !$0.isEmpty }
 
     let dateText = text(Key.cutOffDate)
     cutOffDate = dateText.flatMap(Self.date(from:))
@@ -91,6 +99,7 @@ public struct PremiumConfiguration: Sendable {
     cutOffDate: Date? = nil,
     privacyURL: URL? = nil,
     termsURL: URL? = nil,
+    earlierProductIDs: [String] = [],
     earlierBuyerRule: EarlierBuyerRule? = nil
   ) {
     self.monthlyProductID = monthlyProductID
@@ -98,6 +107,7 @@ public struct PremiumConfiguration: Sendable {
     self.cutOffDate = cutOffDate
     self.privacyURL = privacyURL
     self.termsURL = termsURL
+    self.earlierProductIDs = earlierProductIDs
     self.earlierBuyerRule = earlierBuyerRule ?? cutOffDate.map(EarlierBuyerRule.downloadedBefore) ?? .nobody
     self.problems = []
   }
