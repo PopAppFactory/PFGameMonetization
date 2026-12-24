@@ -53,7 +53,6 @@ let package = Package(
       dependencies: [
         .target(name: "PFGameMonetizationCore"),
         .product(name: "CombineRIBs", package: "CombineRIBs"),
-        .product(name: "ModaalAppServices", package: "modaal-foundation-core"),
         .product(name: "ModaalSupport", package: "modaal-foundation-core"),
         .product(name: "ModaalSpriteKitRIBs", package: "modaal-foundation-spritekit"),
         .product(name: "ModaalSpriteKitSupport", package: "modaal-foundation-spritekit"),
@@ -93,7 +92,6 @@ let package = Package(
         .target(name: "PFGameMonetizationTesting"),
         .product(name: "CombineRIBs", package: "CombineRIBs"),
         .product(name: "CombineSchedulers", package: "combine-schedulers"),
-        .product(name: "ModaalAppServices", package: "modaal-foundation-core"),
         .product(name: "ModaalSpriteKitRIBs", package: "modaal-foundation-spritekit"),
         .product(name: "ModaalSpriteKitSupport", package: "modaal-foundation-spritekit"),
       ],

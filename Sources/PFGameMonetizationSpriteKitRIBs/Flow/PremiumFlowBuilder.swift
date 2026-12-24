@@ -3,7 +3,6 @@
 
 import CombineRIBs
 import Foundation
-import ModaalAppServices
 import UIKit
 
 /// What the flow needs from its parent.
@@ -19,7 +18,8 @@ public protocol PremiumFlowDependency: Dependency {
   var premiumClock: PremiumClock { get }
   /// The privacy policy and the terms, usually `PremiumLinks(configuration:)`.
   var premiumLinks: PremiumLinks { get }
-  var urlOpener: URLOpening { get }
+  /// Opens the privacy policy and the terms.
+  var premiumOpenURL: (URL) -> Void { get }
   /// The scene Manage subscription opens in.
   var premiumWindowScene: UIWindowScene? { get }
 }
@@ -70,7 +70,7 @@ public final class PremiumFlowBuilder: Builder<PremiumFlowDependency>, PremiumFl
         policy: dependency.premiumPromptPolicy,
         clock: dependency.premiumClock),
       skin: dependency.premiumSkin,
-      urlOpener: dependency.urlOpener,
+      openLink: dependency.premiumOpenURL,
       windowScene: { [weak dependency] in dependency?.premiumWindowScene })
     interactor.listener = listener
     return PremiumFlowRouter(interactor: interactor, view: presenter, gateBuilder: dependency.premiumGateBuilder)

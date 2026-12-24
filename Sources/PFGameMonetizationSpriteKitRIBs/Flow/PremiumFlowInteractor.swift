@@ -3,7 +3,6 @@
 
 import CombineRIBs
 import Foundation
-import ModaalAppServices
 import ModaalSupport
 import UIKit
 
@@ -38,12 +37,12 @@ final class PremiumFlowInteractor: PresentableInteractor<PremiumFlowPresentable>
     presenter: PremiumFlowPresentable,
     runner: PremiumFlowRunner,
     skin: PremiumSkin,
-    urlOpener: URLOpening,
+    openLink: @escaping (URL) -> Void,
     windowScene: @escaping () -> UIWindowScene?
   ) {
     self.runner = runner
     self.skin = skin
-    self.urlOpener = urlOpener
+    self.openLink = openLink
     self.findWindowScene = windowScene
     super.init(presenter: presenter)
     runner.output = self
@@ -82,7 +81,7 @@ final class PremiumFlowInteractor: PresentableInteractor<PremiumFlowPresentable>
 
   private let runner: PremiumFlowRunner
   private let skin: PremiumSkin
-  private let urlOpener: URLOpening
+  private let openLink: (URL) -> Void
   private let findWindowScene: () -> UIWindowScene?
 }
 
@@ -119,7 +118,7 @@ extension PremiumFlowInteractor: PremiumFlowOutput {
   }
 
   func openURL(_ url: URL) {
-    urlOpener.open(url)
+    openLink(url)
   }
 
   var windowScene: UIWindowScene? { findWindowScene() }
