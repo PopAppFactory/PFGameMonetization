@@ -62,7 +62,7 @@ final class MenuTests: XCTestCase {
   // MARK: - Play
 
   func testPlayStartsTheGameWhileAccessIsPlayable() {
-    launch(.trial(endsOn: Date(timeIntervalSince1970: 1_900_000_000)))
+    launch(.subscribed)
     scene.handler?.playTapped()
     XCTAssertEqual(listener.plays, 1)
     XCTAssertNil(card)

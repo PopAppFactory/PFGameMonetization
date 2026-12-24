@@ -6,34 +6,28 @@ import XCTest
 
 final class PremiumDeviceStoreTests: XCTestCase {
 
-  func testKeychainStoreKeepsTheWeekAndTheAnswerUnderTheirAccounts() {
+  func testKeychainStoreKeepsTheAnswerUnderItsAccount() {
     let items = KeychainItemsFake()
     let store = KeychainPremiumStore(items: items)
-    XCTAssertNil(store.trialEnd)
     XCTAssertNil(store.isEarlierBuyer)
 
-    let end = Date(timeIntervalSince1970: 1_800_000_123.5)
-    store.setTrialEnd(end)
     store.setEarlierBuyer(true)
 
-    XCTAssertEqual(store.trialEnd, end)
     XCTAssertEqual(store.isEarlierBuyer, true)
-    XCTAssertEqual(items.values, ["freeWeekEnd": "1800000123.5", "earlierBuyer": "true"])
+    XCTAssertEqual(items.values, ["earlierBuyer": "true"])
 
     store.setEarlierBuyer(false)
     XCTAssertEqual(KeychainPremiumStore(items: items).isEarlierBuyer, false)
 
     store.removeAll()
     XCTAssertEqual(items.values, [:])
-    XCTAssertNil(store.trialEnd)
+    XCTAssertNil(store.isEarlierBuyer)
   }
 
-  func testKeychainStoreReadsNoWeekFromAnItemItCannotParse() {
+  func testKeychainStoreReadsNoAnswerFromAnItemItCannotParse() {
     let items = KeychainItemsFake()
-    items.values["freeWeekEnd"] = "soon"
     items.values["earlierBuyer"] = "maybe"
     let store = KeychainPremiumStore(items: items)
-    XCTAssertNil(store.trialEnd)
     XCTAssertNil(store.isEarlierBuyer)
   }
 
@@ -56,13 +50,10 @@ final class PremiumDeviceStoreTests: XCTestCase {
     XCTAssertFalse(store.startCardClosed)
   }
 
-  func testInMemoryStoreKeepsAllThree() {
+  func testInMemoryStoreKeepsBoth() {
     let store = InMemoryPremiumStore()
-    let end = Date(timeIntervalSince1970: 42)
-    store.setTrialEnd(end)
     store.setEarlierBuyer(false)
     store.setStartCardClosed()
-    XCTAssertEqual(store.trialEnd, end)
     XCTAssertEqual(store.isEarlierBuyer, false)
     XCTAssertTrue(store.startCardClosed)
   }

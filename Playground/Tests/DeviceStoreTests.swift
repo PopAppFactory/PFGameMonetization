@@ -14,20 +14,15 @@ final class DeviceStoreTests: XCTestCase {
 
   // MARK: - Keychain
 
-  func testTheKeychainKeepsTheFreeWeeksEndAndTheEarlierBuyersAnswer() {
+  func testTheKeychainKeepsTheEarlierBuyersAnswer() {
     let keychain = KeychainPremiumStore(service: "playground.tests.\(UUID().uuidString)")
     defer { keychain.removeAll() }
-    XCTAssertNil(keychain.trialEnd)
     XCTAssertNil(keychain.isEarlierBuyer)
 
-    let end = Date(timeIntervalSince1970: 1_800_000_000)
-    keychain.setTrialEnd(end)
     keychain.setEarlierBuyer(false)
-    XCTAssertEqual(keychain.trialEnd, end)
     XCTAssertEqual(keychain.isEarlierBuyer, false)
 
     keychain.removeAll()
-    XCTAssertNil(keychain.trialEnd)
     XCTAssertNil(keychain.isEarlierBuyer)
   }
 

@@ -86,6 +86,36 @@ final class SimulatedPremiumStoreTests: XCTestCase {
     subscriptions.forEach { $0.cancel() }
   }
 
+  func testASubscriptionLapsesOnTimeHoweverItStarted() {
+    let scheduler = DispatchQueue.test
+    for owned in [PremiumOwnership.subscribed, .nothing] {
+      let store = SimulatedPremiumStore(
+        answers: .init(ownership: owned, lapseAfter: 60), scheduler: scheduler.eraseToAnyScheduler())
+      var ownership: [PremiumOwnership?] = []
+      var subscriptions = [store.ownership.sink { ownership.append($0) }]
+      if owned == .nothing {
+        subscriptions.append(store.purchase(.monthly).sink { _ in })
+        scheduler.advance(by: .milliseconds(500))
+      }
+      scheduler.advance(by: .seconds(59))
+      XCTAssertEqual(ownership.last, .subscribed, "\(owned)")
+      scheduler.advance(by: .seconds(1))
+      XCTAssertEqual(ownership.last, .lapsed, "\(owned)")
+      subscriptions.forEach { $0.cancel() }
+    }
+  }
+
+  func testALifetimePurchaseNeverLapses() {
+    let scheduler = DispatchQueue.test
+    let store = SimulatedPremiumStore(
+      answers: .init(ownership: .subscribed, lapseAfter: 60), scheduler: scheduler.eraseToAnyScheduler())
+    var ownership: [PremiumOwnership?] = []
+    let subscriptions = [store.ownership.sink { ownership.append($0) }, store.purchase(.lifetime).sink { _ in }]
+    scheduler.advance(by: .seconds(120))
+    XCTAssertEqual(ownership, [.subscribed, .lifetime])
+    subscriptions.forEach { $0.cancel() }
+  }
+
   func testAnInjectedDelayHoldsTheFirstAnswersBack() {
     let scheduler = DispatchQueue.test
     let store = SimulatedPremiumStore(answers: .init(delay: 12), scheduler: scheduler.eraseToAnyScheduler())

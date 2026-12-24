@@ -33,7 +33,6 @@ public enum PremiumFlowEffect: Equatable, Sendable {
   case attachGate
   case detachGate
   case purchase(PremiumPlan)
-  case startTrial
   case restore
   case revalidate
   case openURL(URL)
@@ -52,8 +51,8 @@ public enum PremiumFlowEffect: Equatable, Sendable {
 /// - The start card's two buttons and three links, the ended card's Get Premium, and Manage
 ///   subscription go through the gate. A failed or closed gate brings the card back and buys
 ///   nothing. The Premium card is past the gate.
-/// - Monthly asks the store for the subscription, whose introductory offer is the free week.
-///   Lifetime on the start card starts the package's own free week and closes.
+/// - Monthly and lifetime ask the store for the purchase, on the start card as on the Premium card.
+///   Monthly's introductory offer is the free week; lifetime is paid at once.
 /// - A purchase that lands, or any change of access to playable, closes the flow 0.5 s later. A
 ///   cancelled or failed purchase leaves the card as it was; a pending one shows the pending card.
 ///   The controls are busy while a purchase or a restore runs.
@@ -178,13 +177,8 @@ public struct PremiumFlowMachine {
   /// What a button or a link does, past the gate.
   private mutating func pass(_ action: PremiumCardAction) -> [PremiumFlowEffect] {
     switch action {
-    case .choose(.monthly), .buy(.monthly):
-      return buy(.monthly)
-    case .buy(.lifetime):
-      return buy(.lifetime)
-    case .choose(.lifetime):
-      // The App Store has no free week for a one-time purchase: the package's own starts.
-      return [.startTrial] + close()
+    case let .choose(plan), let .buy(plan):
+      return buy(plan)
     case .getPremium:
       return show(.premium)
     case .privacy:

@@ -7,48 +7,35 @@ import XCTest
 final class PremiumAccessRuleTests: XCTestCase {
 
   private let now = Date(timeIntervalSince1970: 1_800_000_000)
-  private var running: Date { now.addingTimeInterval(60) }
-  private var over: Date { now.addingTimeInterval(-60) }
 
   func testUnreadOwnershipIsChecking() {
     for record in records {
-      XCTAssertEqual(rule(nil, record, nil), .checking)
-      XCTAssertEqual(rule(nil, record, running), .checking)
+      XCTAssertEqual(PremiumAccess.rule(ownership: nil, record: record), .checking)
     }
   }
 
-  func testLifetimeAndSubscriptionWinWhateverTheRecordAndTheWeek() {
+  func testLifetimeAndSubscriptionWinWhateverTheRecord() {
     for record in records {
-      for trialEnd in [nil, running, over] {
-        XCTAssertEqual(rule(.lifetime, record, trialEnd), .lifetime)
-        XCTAssertEqual(rule(.subscribed, record, trialEnd), .subscribed)
-      }
+      XCTAssertEqual(PremiumAccess.rule(ownership: .lifetime, record: record), .lifetime)
+      XCTAssertEqual(PremiumAccess.rule(ownership: .subscribed, record: record), .subscribed)
     }
   }
 
   func testTheRecordDecidesWhenNothingIsOwned() {
     for ownership in [PremiumOwnership.nothing, .lapsed] {
-      for trialEnd in [nil, running, over] {
-        XCTAssertEqual(rule(ownership, .notRead, trialEnd), .checking)
-        XCTAssertEqual(rule(ownership, .offline, trialEnd), .offline)
-        XCTAssertEqual(rule(ownership, .unverified, trialEnd), .unverified)
-        XCTAssertEqual(rule(ownership, .earlierBuyer, trialEnd), .lifetime)
-      }
+      XCTAssertEqual(PremiumAccess.rule(ownership: ownership, record: .notRead), .checking)
+      XCTAssertEqual(PremiumAccess.rule(ownership: ownership, record: .offline), .offline)
+      XCTAssertEqual(PremiumAccess.rule(ownership: ownership, record: .unverified), .unverified)
+      XCTAssertEqual(PremiumAccess.rule(ownership: ownership, record: .earlierBuyer), .lifetime)
     }
   }
 
-  func testTheFreeWeekDecidesOnceTheRecordIsVerified() {
-    for ownership in [PremiumOwnership.nothing, .lapsed] {
-      XCTAssertEqual(rule(ownership, .notEarlierBuyer, running), .trial(endsOn: running))
-      XCTAssertEqual(rule(ownership, .notEarlierBuyer, over), .ended)
-      XCTAssertEqual(rule(ownership, .notEarlierBuyer, now), .ended)
-    }
-    XCTAssertEqual(rule(.lapsed, .notEarlierBuyer, nil), .ended)
-    XCTAssertEqual(rule(.nothing, .notEarlierBuyer, nil), .notStarted)
+  func testANewDownloadIsNotStartedUntilASubscriptionHasLapsed() {
+    XCTAssertEqual(PremiumAccess.rule(ownership: .nothing, record: .notEarlierBuyer), .notStarted)
+    XCTAssertEqual(PremiumAccess.rule(ownership: .lapsed, record: .notEarlierBuyer), .ended)
   }
 
-  func testPlayIsOpenInTrialSubscribedAndLifetimeOnly() {
-    XCTAssertTrue(PremiumAccess.trial(endsOn: now).isPlayable)
+  func testPlayIsOpenInSubscribedAndLifetimeOnly() {
     XCTAssertTrue(PremiumAccess.subscribed.isPlayable)
     XCTAssertTrue(PremiumAccess.lifetime.isPlayable)
     for access in [PremiumAccess.checking, .offline, .unverified, .notStarted, .ended] {
@@ -70,8 +57,4 @@ final class PremiumAccessRuleTests: XCTestCase {
   // MARK: - Private
 
   private let records: [DownloadRecord] = [.notRead, .offline, .unverified, .earlierBuyer, .notEarlierBuyer]
-
-  private func rule(_ ownership: PremiumOwnership?, _ record: DownloadRecord, _ trialEnd: Date?) -> PremiumAccess {
-    PremiumAccess.rule(ownership: ownership, record: record, trialEnd: trialEnd, now: now)
-  }
 }

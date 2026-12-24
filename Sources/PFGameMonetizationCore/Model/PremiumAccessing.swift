@@ -16,8 +16,6 @@ public protocol PremiumAccessing: AnyObject {
   /// The prices now, then each change.
   var prices: AnyPublisher<PremiumPrices?, Never> { get }
   var currentPrices: PremiumPrices? { get }
-  /// Starts the package's free week, unless it has started before.
-  func startTrial()
   func purchase(_ plan: PremiumPlan) -> AnyPublisher<PurchaseOutcome, Never>
   func restore() -> AnyPublisher<Void, Never>
   /// Asks the store to read the entitlements and the download's record again.

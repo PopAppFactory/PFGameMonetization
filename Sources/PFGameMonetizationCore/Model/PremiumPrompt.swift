@@ -5,7 +5,7 @@ import Foundation
 
 /// The card a flow opens on.
 public enum PremiumFlowEntry: Equatable, Sendable {
-  /// The offering: the two plans, each with its free week.
+  /// The offering: the two plans, each with its terms.
   case start
   /// Premium access is no longer active.
   case ended

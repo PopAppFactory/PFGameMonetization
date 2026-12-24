@@ -11,7 +11,6 @@ public final class PremiumAccessStub: PremiumAccessing {
 
   public enum Call: Equatable {
     case settledAccess(limit: TimeInterval)
-    case startTrial
     case purchase(PremiumPlan)
     case restore
     case revalidate
@@ -60,10 +59,6 @@ public final class PremiumAccessStub: PremiumAccessing {
   public var prices: AnyPublisher<PremiumPrices?, Never> { pricesSubject.eraseToAnyPublisher() }
 
   public var currentPrices: PremiumPrices? { pricesSubject.value }
-
-  public func startTrial() {
-    calls.append(.startTrial)
-  }
 
   public func purchase(_ plan: PremiumPlan) -> AnyPublisher<PurchaseOutcome, Never> {
     calls.append(.purchase(plan))

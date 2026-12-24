@@ -5,6 +5,27 @@ version has to change.
 
 ## Unreleased
 
+Lifetime is paid at once. The package no longer has a free week of its own: the free week is the
+monthly subscription's introductory offer, and the App Store runs it.
+
+- **The start card.** Lifetime goes through the parents' gate to the App Store's purchase, as
+  monthly does. Its line reads "Pay once, keep it forever", in 22 languages. For an account that
+  has had the free week, the card takes the app's `premiumTitle` and `premiumText`, since
+  `startTitle` offers the week.
+- **`-PilotLapseAfter <seconds>`** lapses the simulated subscription that long after it starts. It
+  replaces `-PilotWeek`, and simulates the store by itself.
+- **`-PilotPremium ended`** is a lapsed subscription.
+
+An app moving from 0.1.0 changes:
+
+- `PremiumAccess.trial(endsOn:)` is gone: take the case out of each `switch`. A subscriber in the
+  free week is `.subscribed`.
+- `PremiumAccessing.startTrial()` is gone: take it out of the app's own stubs.
+- `PremiumAccessModel` takes no `trialStore`, `now` or `trialLength`, `PremiumAccess.rule` takes no
+  `trialEnd` or `now`, and `TrialStoring` is gone.
+- An app that words `.startLifetimeTerms` itself words the new line.
+- `-PilotWeek` and `-PilotPremium trial` are gone.
+
 ## 0.1.0, 2026-12-24
 
 The first version. An app linking it has nothing earlier to change. It holds:

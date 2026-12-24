@@ -1,11 +1,12 @@
 # PFGameMonetization
 
-A Swift package with the monetization engine PopAppFactory's games share. It covers a 7-day free
-week, then a monthly subscription or a lifetime purchase through StoreKit 2. It holds the rule
-that decides whether a game can be played, and the cards that offer the purchase, with a layer
-for apps built on CombineRIBs and SpriteKit.
+A Swift package with the monetization engine PopAppFactory's games share. It sells a monthly
+subscription, whose first 7 days are free, and a lifetime purchase, through StoreKit 2. It holds
+the rule that decides whether a game can be played, and the cards that offer the purchase, with a
+layer for apps built on CombineRIBs and SpriteKit.
 
-**Status, 2026-12-24:** version 0.1.0, the first.
+**Status, 2026-12-24:** version 0.1.0, the first. `main` holds changes no version has yet:
+[CHANGELOG.md](CHANGELOG.md), "Unreleased".
 
 Public so that apps and their CI resolve it without credentials. The code is proprietary: see
 [LICENSE](LICENSE).

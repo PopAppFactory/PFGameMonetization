@@ -33,65 +33,28 @@ final class PremiumAccessModelTests: XCTestCase {
     subscription.cancel()
   }
 
-  func testStartingTheFreeWeekKeepsItsEndSevenDaysAwayOnce() {
+  func testAReturnToTheFrontAsksTheStoreToValidate() {
     let env = Env(ownership: .nothing, record: .notEarlierBuyer)
-    env.model.startTrial()
-    let end = env.start.addingTimeInterval(7 * Self.day)
-    XCTAssertEqual(env.trialStore.trialEnd, end)
-    XCTAssertEqual(env.model.currentAccess, .trial(endsOn: end))
-
-    env.clock.advance(by: Self.day)
-    env.model.startTrial()
-    XCTAssertEqual(env.trialStore.trialEnd, end, "a week starts once")
+    env.becameActive.send(())
+    XCTAssertEqual(env.store.calls, [.validate, .validate])
   }
 
-  func testTheFreeWeekEndsOnTimeWhileTheAppIsOpen() {
-    let env = Env(ownership: .nothing, record: .notEarlierBuyer)
-    env.model.startTrial()
-    env.clock.advance(by: 7 * Self.day - 1)
-    XCTAssertEqual(env.model.currentAccess, .trial(endsOn: env.start.addingTimeInterval(7 * Self.day)))
-    env.clock.advance(by: 1)
-    XCTAssertEqual(env.model.currentAccess, .ended)
-  }
-
-  func testAReturnToTheFrontValidatesAndFindsTheFreeWeekOver() {
-    let env = Env(ownership: .nothing, record: .notEarlierBuyer, trialEnd: Date(timeIntervalSince1970: 1_800_000_060))
-    XCTAssertTrue(env.model.currentAccess.isPlayable)
+  func testAStoppedModelKeepsItsAccessAndFollowsAgainOnceStarted() {
+    let env = Env(ownership: .subscribed, record: .notEarlierBuyer)
     env.model.stop()
-    env.clock.advance(by: 2 * Self.day)
+    env.store.ownershipSubject.send(.lapsed)
+    XCTAssertEqual(env.model.currentAccess, .subscribed)
     env.model.start()
     XCTAssertEqual(env.model.currentAccess, .ended)
-
-    env.store.ownershipSubject.send(.nothing)
-    let validations = env.store.calls.filter { $0 == .validate }.count
-    env.becameActive.send(())
-    XCTAssertEqual(env.store.calls.filter { $0 == .validate }.count, validations + 1)
   }
 
-  func testAReturnToTheFrontRechecksTheWeekWithNoTimer() {
-    let now = Box(Date(timeIntervalSince1970: 1_800_000_000))
-    let env = Env(ownership: .nothing, record: .notEarlierBuyer, trialEnd: now.value.addingTimeInterval(60), now: { now.value })
-    XCTAssertTrue(env.model.currentAccess.isPlayable)
-    now.value = now.value.addingTimeInterval(120)
-    env.becameActive.send(())
-    XCTAssertEqual(env.model.currentAccess, .ended)
-  }
-
-  func testASubscriptionUnlocksAnEndedWeekAndItsLapseEndsPremium() {
-    let env = Env(ownership: .nothing, record: .notEarlierBuyer, trialEnd: Date(timeIntervalSince1970: 1))
-    XCTAssertEqual(env.model.currentAccess, .ended)
+  func testASubscriptionOpensPlayAndItsLapseEndsPremium() {
+    let env = Env(ownership: .nothing, record: .notEarlierBuyer)
+    XCTAssertEqual(env.model.currentAccess, .notStarted)
     env.store.ownershipSubject.send(.subscribed)
     XCTAssertEqual(env.model.currentAccess, .subscribed)
     env.store.ownershipSubject.send(.lapsed)
     XCTAssertEqual(env.model.currentAccess, .ended)
-  }
-
-  func testPlayOpensWhenTheRecordVerifies() {
-    let env = Env(ownership: .nothing, record: .unverified)
-    env.model.startTrial()
-    XCTAssertEqual(env.model.currentAccess, .unverified, "the week is kept, and waits for the record")
-    env.store.recordSubject.send(.notEarlierBuyer)
-    XCTAssertTrue(env.model.currentAccess.isPlayable)
   }
 
   func testThePricesAreThoseTheStoreGives() {
@@ -163,38 +126,20 @@ final class PremiumAccessModelTests: XCTestCase {
 
   // MARK: - Env
 
-  private static let day: TimeInterval = 24 * 60 * 60
-
-  private final class Box<Value> {
-    var value: Value
-    init(_ value: Value) { self.value = value }
-  }
-
   private final class Env {
     let store: PremiumStoreFake
-    let trialStore: InMemoryPremiumStore
     let clock: PremiumClockFake
     let becameActive = PassthroughSubject<Void, Never>()
     let model: PremiumAccessModel
-    let start: Date
 
-    init(
-      ownership: PremiumOwnership? = nil,
-      record: DownloadRecord = .notRead,
-      trialEnd: Date? = nil,
-      now: (() -> Date)? = nil
-    ) {
+    init(ownership: PremiumOwnership? = nil, record: DownloadRecord = .notRead) {
       let clock = PremiumClockFake()
       self.clock = clock
       store = PremiumStoreFake(ownership: ownership, record: record)
-      trialStore = InMemoryPremiumStore(trialEnd: trialEnd)
-      start = clock.now
       model = PremiumAccessModel(
         store: store,
-        trialStore: trialStore,
-        promptStore: trialStore,
+        promptStore: InMemoryPremiumStore(),
         clock: clock,
-        now: now ?? { clock.now },
         becameActive: becameActive.eraseToAnyPublisher())
       model.start()
     }

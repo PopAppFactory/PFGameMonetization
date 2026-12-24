@@ -79,23 +79,23 @@ final class PlaygroundUITests: XCTestCase {
     playTheSecondLevel()
   }
 
-  // MARK: - The free week
+  // MARK: - Lifetime, and the end of a subscription
 
-  func testLifetimeFromTheStartCardStartsTheWeekAndTheSecondLevelPlays() {
+  func testLifetimeFromTheStartCardIsBoughtAtOnceAndTheSecondLevelPlays() {
     launch("-PilotOwns", "nothing")
     tap("premium.button.lifetime", within: 5)
     enterYear("1980")
-    waitForValue("trial", of: "playground.label.access")
+    waitForValue("lifetime", of: "playground.label.access")
     waitForGone("premium.flow")
 
     tap("playground.button.play")
     playTheSecondLevel()
   }
 
-  func testATouchOnTheSecondLevelOnceTheWeekHasEndedBringsTheEndedCard() {
-    // A 40-second week from launch: long enough to reach the second level on a slow simulator.
-    launch("-PilotPremium", "trial", "-PilotWeek", "40")
-    waitForValue("trial", of: "playground.label.access")
+  func testATouchOnTheSecondLevelOnceTheSubscriptionHasLapsedBringsTheEndedCard() {
+    // It lapses 40 seconds after launch: long enough to reach the second level on a slow simulator.
+    launch("-PilotOwns", "subscribed", "-PilotLapseAfter", "40")
+    waitForValue("subscribed", of: "playground.label.access")
     tap("playground.button.play")
     playTheSecondLevel()
     waitForValue("locked", of: "playground.label.round", within: 45)
@@ -159,11 +159,13 @@ final class PlaygroundUITests: XCTestCase {
     XCTAssertEqual(node("playground.label.access").value as? String, "notStarted")
   }
 
-  func testAnAccountThatHadTheFreeWeekReadsRenewsMonthly() {
+  func testAnAccountThatHadTheFreeWeekIsOfferedNone() {
     launch("-PilotOwns", "nothing", "-PilotOffer", "used")
     waitFor("premium.card.start", within: 5)
     XCTAssertEqual(node("premium.button.monthly.terms").label, "Renews monthly")
-    XCTAssertEqual(node("premium.button.lifetime.terms").label, "7 days free, then pay once")
+    XCTAssertEqual(node("premium.button.lifetime.terms").label, "Pay once, keep it forever")
+    XCTAssertEqual(
+      node("premium.title").label, "Monetization Playground Premium: every level, every round")
   }
 
   // MARK: - Arabic

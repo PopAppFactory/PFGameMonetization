@@ -58,12 +58,23 @@ final class PremiumFlowMachineTests: XCTestCase {
 
   // MARK: - The gate
 
-  func testMonthlyGoesThroughTheGateThenAsksForTheSubscription() {
-    var machine = started(.start)
-    XCTAssertEqual(machine.handle(.action(.choose(.monthly))), [.playButtonSound, .hideCard, .attachGate])
-    XCTAssertEqual(
-      machine.handle(.gatePassed),
-      [.detachGate, .showCard(card(.start)), .setBusy(true), .purchase(.monthly)])
+  func testEachPlanGoesThroughTheGateThenIsBought() {
+    for plan in PremiumPlan.allCases {
+      var machine = started(.start)
+      XCTAssertEqual(machine.handle(.action(.choose(plan))), [.playButtonSound, .hideCard, .attachGate], "\(plan)")
+      XCTAssertEqual(
+        machine.handle(.gatePassed),
+        [.detachGate, .showCard(card(.start)), .setBusy(true), .purchase(plan)], "\(plan)")
+    }
+  }
+
+  func testALifetimePurchaseThatDoesNotLandLeavesTheStartCardUp() {
+    for outcome in [PurchaseOutcome.cancelled, .failed] {
+      var machine = started(.start)
+      _ = machine.handle(.action(.choose(.lifetime)))
+      _ = machine.handle(.gatePassed)
+      XCTAssertEqual(machine.handle(.purchaseEnded(outcome)), [.setBusy(false)], "\(outcome)")
+    }
   }
 
   func testAPurchaseThatLandsClosesTheFlowAfterTheDelay() {
@@ -73,12 +84,6 @@ final class PremiumFlowMachineTests: XCTestCase {
     XCTAssertEqual(machine.handle(.purchaseEnded(.purchased)), [.closeAfterDelay])
     XCTAssertEqual(machine.handle(.action(.close)), [], "the card waits")
     XCTAssertEqual(machine.handle(.closeDelayEnded), [.recordStartCardClosed, .close])
-  }
-
-  func testLifetimeGoesThroughTheGateThenStartsTheFreeWeekAndCloses() {
-    var machine = started(.start)
-    _ = machine.handle(.action(.choose(.lifetime)))
-    XCTAssertEqual(machine.handle(.gatePassed), [.detachGate, .startTrial, .recordStartCardClosed, .close])
   }
 
   func testAFailedOrClosedGateBringsBackTheCardAndBuysNothing() {
@@ -191,13 +196,13 @@ final class PremiumFlowMachineTests: XCTestCase {
     XCTAssertEqual(card.arrangement, .row)
     XCTAssertEqual(card.buttons, [
       PremiumCard.Button(action: .choose(.monthly), title: "$1.99 / month", terms: "7 days free, then renews monthly"),
-      PremiumCard.Button(action: .choose(.lifetime), title: "$12.99 lifetime", terms: "7 days free, then pay once"),
+      PremiumCard.Button(action: .choose(.lifetime), title: "$12.99 lifetime", terms: "Pay once, keep it forever"),
     ])
     XCTAssertEqual(card.links.map(\.action), [.privacy, .terms, .restore])
     XCTAssertTrue(card.closable)
   }
 
-  func testTheMonthlyLineFollowsTheOffer() {
+  func testTheMonthlyLineAndTheTitleFollowTheOffer() {
     func line(_ open: Bool?) -> String? {
       let prices = PremiumPrices(monthly: "$1.99", lifetime: "$12.99", monthlyOfferOpen: open)
       return PremiumCard.make(.start, texts: texts, prices: prices, links: links).buttons[0].terms
@@ -206,9 +211,11 @@ final class PremiumFlowMachineTests: XCTestCase {
     XCTAssertEqual(line(nil), "7 days free, then renews monthly", "not yet read")
     XCTAssertEqual(line(false), "Renews monthly")
     let noOffer = PremiumPrices(monthly: "$1.99", lifetime: "$12.99", monthlyOfferOpen: false)
-    XCTAssertEqual(
-      PremiumCard.make(.start, texts: texts, prices: noOffer, links: links).buttons[1].terms,
-      "7 days free, then pay once", "lifetime keeps its week")
+    let card = PremiumCard.make(.start, texts: texts, prices: noOffer, links: links)
+    XCTAssertEqual(card.buttons[1].terms, "Pay once, keep it forever")
+    XCTAssertEqual(card.title, "premiumTitle", "the start title offers a free week")
+    XCTAssertEqual(card.text, "premiumText")
+    XCTAssertEqual(card.kind, .start)
   }
 
   func testAPriceTheStoreHasNotGivenShowsAsAnEllipsis() {

@@ -7,7 +7,8 @@ import Foundation
 public enum PremiumPlan: String, CaseIterable, Equatable, Sendable {
   /// The monthly subscription, whose introductory offer is a free week.
   case monthly
-  /// One payment, for good.
+  /// One payment, for good. The App Store has no free trial for a one-time purchase, so it is paid
+  /// at once.
   case lifetime
 }
 
