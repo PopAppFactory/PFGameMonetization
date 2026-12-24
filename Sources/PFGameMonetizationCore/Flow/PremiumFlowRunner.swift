@@ -40,7 +40,7 @@ public final class PremiumFlowRunner {
 
   /// - Parameters:
   ///   - machine: The flow's rules, on the entry it opens on.
-  ///   - access: Buys, restores, starts the free week, and gives the access and the prices.
+  ///   - access: Buys, restores, and gives the access and the prices.
   ///   - policy: This launch's policy; the runner tells it when the start card closes.
   ///   - clock: Schedules the close after a purchase.
   public init(machine: PremiumFlowMachine, access: PremiumAccessing, policy: PremiumPromptPolicy, clock: PremiumClock) {
@@ -136,8 +136,6 @@ public final class PremiumFlowRunner {
       purchase = access.purchase(plan)
         .first()
         .sink { [weak self] in self?.send(.purchaseEnded($0)) }
-    case .startTrial:
-      access.startTrial()
     case .restore:
       restore = access.restore()
         .first()

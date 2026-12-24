@@ -96,11 +96,11 @@ final class PremiumFlowRIBTests: XCTestCase {
     }
   }
 
-  func testLifetimeStartsTheFreeWeek() {
+  func testLifetimeOnTheStartCardIsBoughtAtOncePastTheGate() {
     open(.start)
     tap(.choose(.lifetime))
     dependency.gate.pass()
-    XCTAssertEqual(dependency.access.calls, [.startTrial])
+    XCTAssertEqual(dependency.access.calls, [.purchase(.lifetime)])
   }
 
   func testARoutedGateIsBuiltOnceAndDismissingTakesItAway() {
@@ -159,7 +159,6 @@ final class PremiumFlowRIBTests: XCTestCase {
     let returns = PassthroughSubject<Void, Never>()
     let worker = PremiumAccessWorker(model: PremiumAccessModel(
       store: store,
-      trialStore: InMemoryPremiumStore(),
       promptStore: InMemoryPremiumStore(),
       clock: PremiumClockFake(),
       becameActive: returns.eraseToAnyPublisher()))

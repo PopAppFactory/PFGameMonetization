@@ -12,23 +12,31 @@ final class PremiumPilotTests: XCTestCase {
     XCTAssertFalse(pilot.simulatesStore)
     XCTAssertFalse(pilot.resetsDevice)
     XCTAssertFalse(pilot.exposesNodesToUITests)
-    XCTAssertNil(pilot.trialLength)
-    XCTAssertNil(pilot.forcedDeviceStore(now: .now))
+    XCTAssertNil(pilot.lapseAfter)
+    XCTAssertNil(pilot.forcedDeviceStore())
     XCTAssertEqual(pilot.storeAnswers, SimulatedPremiumStore.Answers())
   }
 
   func testItReadsTheEndToEndArguments() {
     let pilot = PremiumPilot(arguments: [
       "App", "-PilotReset", "-PilotUITest", "-PilotRecord", "offline", "-PilotOwns", "lapsed",
-      "-PilotAnswerAfter", "12", "-PilotWeek", "5", "-PilotOffer", "used", "-PilotPurchase", "pending",
+      "-PilotAnswerAfter", "12", "-PilotLapseAfter", "5", "-PilotOffer", "used", "-PilotPurchase", "pending",
     ])
     XCTAssertTrue(pilot.simulatesStore)
     XCTAssertTrue(pilot.resetsDevice)
     XCTAssertTrue(pilot.exposesNodesToUITests)
-    XCTAssertEqual(pilot.trialLength, 5)
+    XCTAssertEqual(pilot.lapseAfter, 5)
     XCTAssertEqual(
       pilot.storeAnswers,
-      SimulatedPremiumStore.Answers(outcome: .pending, record: .offline, ownership: .lapsed, monthlyOfferOpen: false, delay: 12))
+      SimulatedPremiumStore.Answers(
+        outcome: .pending, record: .offline, ownership: .lapsed, monthlyOfferOpen: false, delay: 12, lapseAfter: 5))
+  }
+
+  func testEachArgumentThatSetsAnAnswerSimulatesTheStore() {
+    for arguments in [["-PilotLapseAfter", "5"], ["-PilotAnswerAfter", "5"], ["-PilotOffer", "used"], ["-PilotOwns", "nothing"]] {
+      XCTAssertTrue(PremiumPilot(arguments: arguments).simulatesStore, "\(arguments)")
+    }
+    XCTAssertFalse(PremiumPilot(arguments: ["-PilotReset"]).simulatesStore)
   }
 
   func testEachRecordAndOwnershipIsRead() {
@@ -62,22 +70,20 @@ final class PremiumPilotTests: XCTestCase {
   }
 
   func testAForcedAccessComesOutOfTheModelAsForced() {
-    let now = Date(timeIntervalSince1970: 1_800_000_000)
     for forced in PremiumPilot.ForcedAccess.allCases {
       let pilot = PremiumPilot(arguments: ["-PilotPremium", forced.rawValue])
       XCTAssertTrue(pilot.simulatesStore)
-      let device = pilot.forcedDeviceStore(now: now)!
+      let device = pilot.forcedDeviceStore()!
       let store = SimulatedPremiumStore(answers: pilot.storeAnswers, scheduler: .immediate)
       let model = PremiumAccessModel(
-        store: store, trialStore: device, promptStore: device, clock: SchedulerPremiumClock(scheduler: .immediate),
-        now: { now }, becameActive: Empty().eraseToAnyPublisher())
+        store: store, promptStore: device, clock: SchedulerPremiumClock(scheduler: .immediate),
+        becameActive: Empty().eraseToAnyPublisher())
       model.start()
       let expected: PremiumAccess = switch forced {
       case .checking: .checking
       case .offline: .offline
       case .unverified: .unverified
       case .notStarted: .notStarted
-      case .trial: .trial(endsOn: now.addingTimeInterval(7 * 24 * 60 * 60))
       case .ended: .ended
       case .subscribed: .subscribed
       case .lifetime: .lifetime

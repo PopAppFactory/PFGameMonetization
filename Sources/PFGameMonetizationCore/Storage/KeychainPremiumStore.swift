@@ -4,18 +4,16 @@
 import Foundation
 import Security
 
-/// Keeps the free week's end and the download's verified answer in the Keychain.
+/// Keeps the download's verified answer in the Keychain.
 ///
-/// Each answer is a generic password under the service `<bundle ID>.premium`, with the accounts
-/// `freeWeekEnd` and `earlierBuyer`, readable after the device's first unlock and never moved to
-/// another device. A Keychain item outlives the app's deletion, so a reinstall restarts neither the
-/// week nor the check.
-public final class KeychainPremiumStore: TrialStoring, EarlierBuyerStoring {
+/// The answer is a generic password under the service `<bundle ID>.premium`, with the account
+/// `earlierBuyer`, readable after the device's first unlock and never moved to another device. A
+/// Keychain item outlives the app's deletion, so a reinstall does not restart the check.
+public final class KeychainPremiumStore: EarlierBuyerStoring {
 
-  public static let trialEndAccount = "freeWeekEnd"
   public static let earlierBuyerAccount = "earlierBuyer"
 
-  /// - Parameter service: The items' service; by default the main bundle's ID and `.premium`.
+  /// - Parameter service: The item's service; by default the main bundle's ID and `.premium`.
   public convenience init(service: String = KeychainPremiumStore.defaultService) {
     self.init(items: SecurityKeychainItems(service: service))
   }
@@ -26,19 +24,6 @@ public final class KeychainPremiumStore: TrialStoring, EarlierBuyerStoring {
 
   public static var defaultService: String {
     "\(Bundle.main.bundleIdentifier ?? "PFGameMonetization").premium"
-  }
-
-  // MARK: - TrialStoring
-
-  public var trialEnd: Date? {
-    guard let text = items.string(for: Self.trialEndAccount), let seconds = TimeInterval(text) else {
-      return nil
-    }
-    return Date(timeIntervalSince1970: seconds)
-  }
-
-  public func setTrialEnd(_ end: Date) {
-    items.set(String(end.timeIntervalSince1970), for: Self.trialEndAccount)
   }
 
   // MARK: - EarlierBuyerStoring
@@ -55,9 +40,8 @@ public final class KeychainPremiumStore: TrialStoring, EarlierBuyerStoring {
     items.set(isEarlierBuyer ? "true" : "false", for: Self.earlierBuyerAccount)
   }
 
-  /// Deletes both items, so the next launch is a first one.
+  /// Deletes the item, so the next launch reads the record again.
   public func removeAll() {
-    items.remove(Self.trialEndAccount)
     items.remove(Self.earlierBuyerAccount)
   }
 

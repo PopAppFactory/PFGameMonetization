@@ -41,7 +41,7 @@ public final class PremiumPromptPolicy {
       return .wait
     case .offline, .unverified, .notStarted:
       return .card(.start)
-    case .trial, .subscribed, .lifetime:
+    case .subscribed, .lifetime:
       promptStore.setStartCardClosed()
       return nil
     case .ended:
@@ -53,7 +53,7 @@ public final class PremiumPromptPolicy {
   /// time, and the menu then no longer brings that card up by itself.
   public func playPressed(access: PremiumAccess) -> PremiumPrompt? {
     switch access {
-    case .trial, .subscribed, .lifetime:
+    case .subscribed, .lifetime:
       return nil
     case .checking:
       revalidate()

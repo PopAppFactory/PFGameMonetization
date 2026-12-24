@@ -36,7 +36,7 @@ public protocol PremiumFlowBuildable: Buildable {
   ) -> PremiumFlowRouting
 }
 
-/// Builds the flow: the free week's and Premium's cards and the parents' gate between them.
+/// Builds the flow: Premium's cards and the parents' gate between them.
 public final class PremiumFlowBuilder: Builder<PremiumFlowDependency>, PremiumFlowBuildable {
 
   public override init(dependency: PremiumFlowDependency) {

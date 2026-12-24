@@ -40,7 +40,7 @@ public struct PremiumLinks: Equatable, Sendable {
 public struct PremiumCard: Equatable, Sendable {
 
   public enum Kind: String, CaseIterable, Sendable {
-    /// The offering: the two plans, each with its free week.
+    /// The offering: the two plans, each with its terms. Monthly has the free week.
     case start
     /// Premium access is no longer active.
     case ended
@@ -137,10 +137,13 @@ public extension PremiumCard {
 
     switch kind {
     case .start:
-      let monthlyTerms: PremiumText = prices?.monthlyOfferOpen == false ? .startMonthlyTermsNoOffer : .startMonthlyTerms
+      // The start title offers the free week, so an account that has had it reads the Premium card's.
+      let hadFreeWeek = prices?.monthlyOfferOpen == false
+      let monthlyTerms: PremiumText = hadFreeWeek ? .startMonthlyTermsNoOffer : .startMonthlyTerms
       return PremiumCard(
         kind: .start, showsArt: true,
-        title: texts.text(.startTitle), text: texts.text(.startText),
+        title: texts.text(hadFreeWeek ? .premiumTitle : .startTitle),
+        text: texts.text(hadFreeWeek ? .premiumText : .startText),
         buttons: [
           Button(action: .choose(.monthly), title: texts.text(.startMonthly(price: monthly)), terms: texts.text(monthlyTerms)),
           Button(action: .choose(.lifetime), title: texts.text(.startLifetime(price: lifetime)), terms: texts.text(.startLifetimeTerms)),

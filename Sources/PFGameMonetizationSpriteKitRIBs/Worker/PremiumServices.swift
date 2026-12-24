@@ -27,10 +27,10 @@ public final class PremiumServices {
   public var links: PremiumLinks { runtime.links }
 
   /// - Parameters:
-  ///   - becameActive: Sends each time the app returns to the front; each rechecks the free week and
+  ///   - becameActive: Sends each time the app returns to the front; each asks the store
   ///     the store.
-  ///   - clock: Schedules the free week's end and the wait's limit.
-  ///   - keychain: Keeps the free week's end and the earlier buyers' answer.
+  ///   - clock: Schedules the wait's limit.
+  ///   - keychain: Keeps the earlier buyers' answer.
   public init(
     configuration: PremiumConfiguration = PremiumConfiguration(),
     becameActive: AnyPublisher<Void, Never>,

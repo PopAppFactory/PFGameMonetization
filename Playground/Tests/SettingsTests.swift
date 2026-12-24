@@ -33,7 +33,7 @@ final class SettingsTests: XCTestCase {
     XCTAssertEqual(presenter.shown.last?.showsManageSubscription, true)
     access.accessSubject.send(.lifetime)
     XCTAssertEqual(presenter.shown.last?.showsManageSubscription, false)
-    access.accessSubject.send(.trial(endsOn: Date(timeIntervalSince1970: 1_900_000_000)))
+    access.accessSubject.send(.ended)
     XCTAssertEqual(presenter.shown.last?.showsManageSubscription, false)
   }
 

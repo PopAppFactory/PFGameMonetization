@@ -6,8 +6,6 @@ import XCTest
 
 final class PremiumPromptPolicyTests: XCTestCase {
 
-  private let trial = PremiumAccess.trial(endsOn: Date(timeIntervalSince1970: 1_800_000_000))
-
   func testTheMenuWaitsOnAFirstLaunchWhileChecking() {
     let policy = PremiumPromptPolicy(promptStore: InMemoryPremiumStore())
     XCTAssertEqual(policy.menuAppeared(access: .checking), .wait)
@@ -21,7 +19,7 @@ final class PremiumPromptPolicyTests: XCTestCase {
   }
 
   func testAFirstLaunchThatSettlesToPlayRecordsTheStartCardAsClosed() {
-    for access in [trial, .subscribed, .lifetime] {
+    for access in [PremiumAccess.subscribed, .lifetime] {
       let store = InMemoryPremiumStore()
       let policy = PremiumPromptPolicy(promptStore: store)
       XCTAssertNil(policy.menuAppeared(access: access), "\(access)")
@@ -70,7 +68,7 @@ final class PremiumPromptPolicyTests: XCTestCase {
 
   func testTheMenuAsksNothingOnceTheStartCardHasClosed() {
     let policy = PremiumPromptPolicy(promptStore: InMemoryPremiumStore(startCardClosed: true))
-    for access in [PremiumAccess.checking, .offline, .unverified, .notStarted, trial, .subscribed, .lifetime] {
+    for access in [PremiumAccess.checking, .offline, .unverified, .notStarted, .subscribed, .lifetime] {
       XCTAssertNil(policy.menuAppeared(access: access), "\(access)")
     }
   }
@@ -78,7 +76,6 @@ final class PremiumPromptPolicyTests: XCTestCase {
   func testPlayAnswersEachAccess() {
     var revalidations = 0
     let policy = PremiumPromptPolicy(promptStore: InMemoryPremiumStore()) { revalidations += 1 }
-    XCTAssertNil(policy.playPressed(access: trial))
     XCTAssertNil(policy.playPressed(access: .subscribed))
     XCTAssertNil(policy.playPressed(access: .lifetime))
     XCTAssertEqual(revalidations, 0)

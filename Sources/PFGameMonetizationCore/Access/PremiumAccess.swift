@@ -11,40 +11,30 @@ public enum PremiumAccess: Equatable, Sendable {
   case offline
   /// The download's record is missing or fails verification.
   case unverified
-  /// Nothing bought, and the free week never started.
+  /// Nothing bought.
   case notStarted
-  /// The free week runs until `endsOn`.
-  case trial(endsOn: Date)
+  /// The monthly subscription runs, its free week included.
   case subscribed
   case lifetime
-  /// The free week is over, or the subscription has lapsed.
+  /// The subscription has lapsed, during its free week or after it.
   case ended
 
-  /// Play is open in `.trial`, `.subscribed` and `.lifetime` only.
+  /// Play is open in `.subscribed` and `.lifetime` only.
   public var isPlayable: Bool {
     switch self {
-    case .trial, .subscribed, .lifetime: true
+    case .subscribed, .lifetime: true
     case .checking, .offline, .unverified, .notStarted, .ended: false
     }
   }
 
-  /// The access rule. What the account bought decides first, then the download's record, then
-  /// the free week.
+  /// The access rule. What the account bought decides first, then the download's record.
   ///
-  /// A verified purchase opens play whatever the record says. The free week opens play only once
-  /// the record is verified.
+  /// A verified purchase opens play whatever the record says.
   ///
   /// - Parameters:
   ///   - ownership: `nil` until the store has read the account's transactions.
   ///   - record: What the App Store's record of the first download says.
-  ///   - trialEnd: When the free week ends, or `nil` if it never started.
-  ///   - now: The time to compare `trialEnd` with.
-  public static func rule(
-    ownership: PremiumOwnership?,
-    record: DownloadRecord,
-    trialEnd: Date?,
-    now: Date
-  ) -> PremiumAccess {
+  public static func rule(ownership: PremiumOwnership?, record: DownloadRecord) -> PremiumAccess {
     guard let ownership else { return .checking }
     switch ownership {
     case .lifetime: return .lifetime
@@ -56,11 +46,7 @@ public enum PremiumAccess: Equatable, Sendable {
     case .offline: return .offline
     case .unverified: return .unverified
     case .earlierBuyer: return .lifetime
-    case .notEarlierBuyer: break
+    case .notEarlierBuyer: return ownership == .lapsed ? .ended : .notStarted
     }
-    if let trialEnd {
-      return trialEnd > now ? .trial(endsOn: trialEnd) : .ended
-    }
-    return ownership == .lapsed ? .ended : .notStarted
   }
 }

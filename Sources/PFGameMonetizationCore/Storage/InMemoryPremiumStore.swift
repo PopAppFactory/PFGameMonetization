@@ -4,20 +4,14 @@
 import Foundation
 
 /// Keeps every answer in memory, for tests and for the pilot's forced access.
-public final class InMemoryPremiumStore: TrialStoring, EarlierBuyerStoring, PremiumPromptStoring {
+public final class InMemoryPremiumStore: EarlierBuyerStoring, PremiumPromptStoring {
 
-  public private(set) var trialEnd: Date?
   public private(set) var isEarlierBuyer: Bool?
   public private(set) var startCardClosed: Bool
 
-  public init(trialEnd: Date? = nil, isEarlierBuyer: Bool? = nil, startCardClosed: Bool = false) {
-    self.trialEnd = trialEnd
+  public init(isEarlierBuyer: Bool? = nil, startCardClosed: Bool = false) {
     self.isEarlierBuyer = isEarlierBuyer
     self.startCardClosed = startCardClosed
-  }
-
-  public func setTrialEnd(_ end: Date) {
-    trialEnd = end
   }
 
   public func setEarlierBuyer(_ isEarlierBuyer: Bool) {

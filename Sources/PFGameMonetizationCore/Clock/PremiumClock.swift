@@ -5,8 +5,7 @@ import Combine
 import CombineSchedulers
 import Foundation
 
-/// Runs the package's delays: the end of the free week, the wait's limit, and the pause before a
-/// card closes. An app that pauses its own time adapts its clock to it.
+/// Runs the package's delays: the wait's limit, and the pause before a card closes. An app that pauses its own time adapts its clock to it.
 public protocol PremiumClock: AnyObject {
   /// Runs `action` once, `interval` seconds from now, unless the returned value is cancelled or
   /// released first.

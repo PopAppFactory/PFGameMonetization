@@ -11,8 +11,7 @@ extension PremiumAccess {
     case .checking: "Access: checking"
     case .offline: "Access: offline"
     case .unverified: "Access: unverified"
-    case .notStarted: "Access: free week not started"
-    case let .trial(endsOn): "Access: free week until " + endsOn.formatted(date: .abbreviated, time: .shortened)
+    case .notStarted: "Access: nothing bought"
     case .subscribed: "Access: subscribed"
     case .lifetime: "Access: lifetime"
     case .ended: "Access: ended"
@@ -26,7 +25,6 @@ extension PremiumAccess {
     case .offline: "offline"
     case .unverified: "unverified"
     case .notStarted: "notStarted"
-    case .trial: "trial"
     case .subscribed: "subscribed"
     case .lifetime: "lifetime"
     case .ended: "ended"

@@ -5,13 +5,14 @@ import Foundation
 
 /// The four texts each app words for itself, in its own languages.
 public enum PremiumAppText: String, CaseIterable, Sendable {
-  /// The start card's title, such as "Try Monetization Playground Premium free for 7 days".
+  /// The start card's title, such as "Try Monetization Playground Premium free for 7 days", while
+  /// the monthly free week is open to the account.
   case startTitle
-  /// The start card's paragraph.
+  /// The start card's paragraph, under that title.
   case startText
-  /// The Premium card's title.
+  /// The Premium card's title, and the start card's once the account has had the free week.
   case premiumTitle
-  /// The Premium card's paragraph.
+  /// The paragraph under that title.
   case premiumText
 }
 

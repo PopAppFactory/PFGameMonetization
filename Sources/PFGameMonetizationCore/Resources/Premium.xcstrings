@@ -2078,133 +2078,133 @@
         "ar" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "7 أيام مجانًا، ثم دفعة واحدة"
+            "value" : "ادفع مرة واحدة واحتفظ به للأبد"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "7 dage gratis, derefter én betaling"
+            "value" : "Betal én gang, behold det for altid"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "7 Tage gratis, danach einmal zahlen"
+            "value" : "Einmal zahlen, für immer behalten"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 days free, then pay once"
+            "value" : "Pay once, keep it forever"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "7 días gratis, después un único pago"
+            "value" : "Un solo pago, para siempre"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "7 päivää ilmaiseksi, sitten yksi maksu"
+            "value" : "Maksa kerran, pidä ikuisesti"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "7 jours gratuits, puis un paiement unique"
+            "value" : "Un seul paiement, pour toujours"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "7 nap ingyen, utána egyszeri fizetés"
+            "value" : "Egyszeri fizetés, örökre a tiéd"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Gratis 7 hari, lalu bayar sekali"
+            "value" : "Bayar sekali, milik Anda selamanya"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "7 giorni gratis, poi un solo pagamento"
+            "value" : "Paghi una volta, è tuo per sempre"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "7日間無料、その後は1回払い"
+            "value" : "1回払いで、ずっと使えます"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "7일 무료, 이후 한 번만 결제"
+            "value" : "한 번 결제로 평생 이용"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "7 dager gratis, deretter én betaling"
+            "value" : "Betal én gang, behold det for alltid"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "7 dagen gratis, daarna eenmalig betalen"
+            "value" : "Eén keer betalen, voor altijd van jou"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "7 dni za darmo, potem jednorazowa płatność"
+            "value" : "Płacisz raz, masz na zawsze"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "7 dias grátis, depois pagamento único"
+            "value" : "Pague uma vez, é seu para sempre"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "7 дней бесплатно, затем разовый платёж"
+            "value" : "Один платёж, доступ навсегда"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "7 dagar gratis, sedan en engångsbetalning"
+            "value" : "Betala en gång, behåll det för alltid"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "7 gün ücretsiz, ardından tek seferlik ödeme"
+            "value" : "Tek ödeme, sonsuza dek sizin"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "7 днів безкоштовно, потім одноразовий платіж"
+            "value" : "Один платіж, доступ назавжди"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Miễn phí 7 ngày, sau đó thanh toán một lần"
+            "value" : "Thanh toán một lần, dùng mãi mãi"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "免费 7 天，之后一次性付款"
+            "value" : "一次付款，永久拥有"
           }
         }
       }
