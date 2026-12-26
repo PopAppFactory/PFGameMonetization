@@ -109,7 +109,7 @@ public final class PremiumCardNode: PremiumPopoverHost {
     let titleWidth = title.balancedWidth(upTo: layout.titleWidth)
     let titleLabel = title.label(width: titleWidth)
     titleLabel.name = "premium.title"
-    titleLabel.readAloud(as: .header, identifier: content.kind.identifier)
+    titleLabel.readAloud(as: [.header, .staticText], identifier: content.kind.identifier)
     self.titleLabel = titleLabel
     pieces.append((titleLabel, title.size(width: titleWidth).height, layout.titleToText))
 

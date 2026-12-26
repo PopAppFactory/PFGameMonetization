@@ -68,7 +68,7 @@ final class PremiumVoiceOverTests: XCTestCase {
   func testTheTitleIsAHeadingTheTextIsTextAndTheRestAreButtons() {
     _ = up(.start)
     let traits = elements().map(\.accessibilityTraits)
-    XCTAssertEqual(traits.first, .header)
+    XCTAssertEqual(traits.first, [.header, .staticText])
     XCTAssertEqual(traits.dropFirst().first, .staticText)
     XCTAssertTrue(traits.dropFirst(2).allSatisfy { $0 == .button })
   }

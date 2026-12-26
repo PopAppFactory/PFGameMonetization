@@ -177,6 +177,7 @@ final class PlaygroundUITests: XCTestCase {
     launch("-PilotOwns", "nothing")
     let title = still("premium.card.start", within: 5)
     XCTAssertEqual(title.label, "Try Monetization Playground Premium free for 7 days")
+    XCTAssertEqual(title.elementType, .staticText)
     XCTAssertEqual(node("premium.text").label, "Play both levels and every round to come.")
     // The price is written as the simulator's region writes it.
     XCTAssertTrue(node("premium.button.monthly").label.hasSuffix(" / month"), node("premium.button.monthly").label)
