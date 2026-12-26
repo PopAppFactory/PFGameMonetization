@@ -3,7 +3,9 @@
 Every release, newest first: the version, the date, and what a consumer pinning the previous
 version has to change.
 
-## Unreleased
+## 0.2.0, 2026-12-26
+
+An app moving from 0.1.0 has code to change: the end of this entry lists what.
 
 Lifetime is paid at once. The package no longer has a free week of its own: the free week is the
 monthly subscription's introductory offer, and the App Store runs it.
@@ -51,7 +53,6 @@ An app moving from 0.1.0 changes:
   no longer found while the card is up.
 - A line of the app's own that made the flow or the wait `accessibilityViewIsModal`, or that posted
   `.screenChanged` as the flow came and went, can go.
-
 - `PremiumAccess.trial(endsOn:)` is gone: take the case out of each `switch`. A subscriber in the
   free week is `.subscribed`.
 - `PremiumAccessing.startTrial()` is gone: take it out of the app's own stubs.
