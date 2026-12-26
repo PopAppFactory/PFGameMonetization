@@ -19,9 +19,6 @@ public final class PremiumServices {
   public var policy: PremiumPromptPolicy { runtime.policy }
   /// What `-PilotPopup` opens on the menu at once; `nil` in a release build.
   public var pilotPrompt: PremiumPrompt? { runtime.pilotPrompt }
-  /// `-PilotUITest`: the root view installs `PremiumAccessibilityBridge`; `false` in a release
-  /// build.
-  public var exposesNodesToUITests: Bool { runtime.exposesNodesToUITests }
 
   public var access: PremiumAccessing { runtime.access }
   public var links: PremiumLinks { runtime.links }

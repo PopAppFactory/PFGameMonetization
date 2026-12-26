@@ -18,8 +18,7 @@ import Foundation
 ///   the parent has cancelled does;
 /// - `-PilotOffer used` says the account has had the monthly product's free week;
 /// - `-PilotPopup trialStart|trialEnded|premium|pending|offline|wait` opens a card, or the wait, on
-///   the menu at once, for screenshots; an app's own values of it are left to the app;
-/// - `-PilotUITest` asks the app to expose its named nodes to UI tests.
+///   the menu at once, for screenshots; an app's own values of it are left to the app.
 public struct PremiumPilot: Equatable {
 
   /// The access `-PilotPremium` forces.
@@ -37,7 +36,6 @@ public struct PremiumPilot: Equatable {
   public var offerUsed: Bool
   /// What `-PilotPopup` opens.
   public var popup: PremiumPrompt?
-  public var exposesNodesToUITests: Bool
 
   public init(arguments: [String] = ProcessInfo.processInfo.arguments) {
     func value(_ name: String) -> String? {
@@ -53,7 +51,6 @@ public struct PremiumPilot: Equatable {
     lapseAfter = value("-PilotLapseAfter").flatMap(TimeInterval.init)
     offerUsed = value("-PilotOffer") == "used"
     popup = value("-PilotPopup").flatMap(Self.popup(_:))
-    exposesNodesToUITests = arguments.contains("-PilotUITest")
   }
 
   /// Whether an argument sets the store's answers, so the app builds `SimulatedPremiumStore`.

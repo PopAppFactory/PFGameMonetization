@@ -9,6 +9,9 @@ import UIKit
 /// `cardArea(on:)`, off any covered region, and slides down out of the scene. A touch outside the
 /// card, or on the close icon, calls `closeTapped()`. Subclasses put their content on `card` in
 /// `layoutCard(_:)`. The premium cards are one; an app's parents' gate can be another.
+///
+/// VoiceOver finds only what is on the card while it is in the scene. It goes to the card once the
+/// card is up, and back to the scene once the card has gone; its escape gesture closes the card.
 open class PremiumPopoverHost: SKNode {
 
   /// The slide's length.
@@ -54,6 +57,7 @@ open class PremiumPopoverHost: SKNode {
     self.isRightToLeft = isRightToLeft
     super.init()
     isUserInteractionEnabled = false
+    accessibilityViewIsModal = true
     washHolder.alpha = 0
     washHolder.isHidden = true
     addChild(washHolder)
@@ -79,8 +83,13 @@ open class PremiumPopoverHost: SKNode {
     .zero
   }
 
-  /// The close icon was touched, or the scene outside the card.
+  /// The close icon was touched, or the scene outside the card, or VoiceOver's escape gesture made.
   open func closeTapped() {}
+
+  /// The card's texts and controls in the order VoiceOver reads them, without the close icon, which
+  /// comes last. Read after each `layoutCard(_:)`. While it is empty, VoiceOver finds every element
+  /// on the card, row by row.
+  open var readingOrder: [SKNode] { [] }
 
   // MARK: - Layout
 
@@ -117,10 +126,12 @@ open class PremiumPopoverHost: SKNode {
     wash.position = .zero
 
     layoutCloseButton(layout)
+    listContent()
     cardCentre = Self.cardCentre(
       size: size, safeArea: metrics.safeArea, coveredRegions: metrics.coveredRegions)
     if !isSliding {
       card.position = isShown ? cardCentre : hiddenPosition
+      if isShown { VoiceOver.layoutChanged() }
     }
   }
 
@@ -178,6 +189,7 @@ open class PremiumPopoverHost: SKNode {
   /// Slides the card up and fades the wash in; at once when the node is not on a screen.
   public func slideIn(completion: (() -> Void)? = nil) {
     isShown = true
+    listContent()
     slide(to: cardCentre, washAlpha: 1, timing: .easeOut, completion: completion)
   }
 
@@ -185,7 +197,15 @@ open class PremiumPopoverHost: SKNode {
   /// a screen.
   public func slideOut(completion: (() -> Void)? = nil) {
     isShown = false
+    listContent()
     slide(to: hiddenPosition, washAlpha: 0, timing: .easeIn, completion: completion)
+  }
+
+  /// Slides the card out under another that takes its place. VoiceOver goes to that one, so it is
+  /// not told that this one has gone.
+  public func slideOutUnderTheNext(completion: (() -> Void)? = nil) {
+    isReplaced = true
+    slideOut(completion: completion)
   }
 
   // MARK: - Touches
@@ -201,6 +221,15 @@ open class PremiumPopoverHost: SKNode {
     closeTapped()
   }
 
+  // MARK: - VoiceOver
+
+  /// VoiceOver's two-finger scrub closes the card, as a touch outside it does.
+  open override func accessibilityPerformEscape() -> Bool {
+    guard isClosable, !isInteractionPaused, isShown else { return false }
+    closeTapped()
+    return true
+  }
+
   // MARK: - Private
 
   private let washHolder = TouchSwallowingSprite()
@@ -208,6 +237,8 @@ open class PremiumPopoverHost: SKNode {
   private var wash: SKNode?
   private var background: SKNode?
   private var isSliding = false
+  /// Whether another card takes this one's place.
+  private var isReplaced = false
   private var slideCompletion: (() -> Void)?
 
   private var hiddenPosition: CGPoint {
@@ -249,6 +280,7 @@ open class PremiumPopoverHost: SKNode {
       washHolder.isHidden = washAlpha == 0
       isSliding = false
       completion?()
+      announceSlide()
       return
     }
     isSliding = true
@@ -263,7 +295,28 @@ open class PremiumPopoverHost: SKNode {
       let completion = self.slideCompletion
       self.slideCompletion = nil
       completion?()
+      self.announceSlide()
     }]), withKey: "slide")
+  }
+
+  /// Gives VoiceOver what is on the card, in the reading order. Nothing on a leaving card can be
+  /// used, and what is under it is still covered, so VoiceOver finds nothing then.
+  private func listContent() {
+    guard isShown else {
+      card.accessibilityElements = []
+      return
+    }
+    let content = readingOrder
+    card.accessibilityElements = content.isEmpty ? nil : content + [closeButton].compactMap { $0 }
+  }
+
+  /// Sends VoiceOver to the card that is up, or back to what is under the one that has gone.
+  private func announceSlide() {
+    if isShown {
+      VoiceOver.screenChanged(to: readingOrder.first)
+    } else if !isReplaced {
+      VoiceOver.screenChanged()
+    }
   }
 }
 

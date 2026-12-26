@@ -11,15 +11,13 @@ final class PremiumRuntimeTests: XCTestCase {
     let runtime = make([])
     XCTAssertTrue(runtime.store is AppStorePremiumStore)
     XCTAssertNil(runtime.pilotPrompt)
-    XCTAssertFalse(runtime.exposesNodesToUITests)
     XCTAssertEqual(runtime.links.privacy, URL(string: "https://example.com/privacy"))
   }
 
   func testAPilotsPopupStandsTheAppStoreIn() {
-    let runtime = make(["-PilotPopup", "premium", "-PilotUITest"])
+    let runtime = make(["-PilotPopup", "premium"])
     XCTAssertTrue(runtime.store is SimulatedPremiumStore)
     XCTAssertEqual(runtime.pilotPrompt, .card(.premium))
-    XCTAssertTrue(runtime.exposesNodesToUITests)
   }
 
   func testTheStartedModelAnswersThePolicysQuestion() {

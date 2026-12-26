@@ -3,8 +3,9 @@
 
 import XCTest
 
-/// Plays the playground as a family would, on the simulated store. Each test launches it with
-/// `-PilotReset`, and `-PilotUITest`, which lists the named nodes as accessibility elements.
+/// Plays the playground as a family would, on the simulated store. The tests find what VoiceOver
+/// finds, by identifier: under a card, the gate or the wait, nothing else. Each launches the app with
+/// `-PilotReset`.
 final class PlaygroundUITests: XCTestCase {
 
   private var app: XCUIApplication!
@@ -23,12 +24,13 @@ final class PlaygroundUITests: XCTestCase {
   func testAFirstLaunchWaitsThenOffersThePlansAndMonthlyBuysThroughTheGate() {
     // The menu asks 1 s after it appears; the store answers at 6 s.
     launch("-PilotOwns", "nothing", "-PilotAnswerAfter", "6")
-    waitFor("premium.wait")
-    waitFor("premium.wait.indicator")
+    // What iOS says for its own activity indicator.
+    XCTAssertEqual(waitFor("premium.wait").label, "In progress")
+    XCTAssertFalse(node("playground.button.play").exists)
     tap("premium.button.monthly", within: 10)
     enterYear("1980")
+    waitForNoCard()
     waitForValue("subscribed", of: "playground.label.access")
-    waitForGone("premium.flow")
 
     tap("playground.button.play")
     playTheSecondLevel()
@@ -39,6 +41,7 @@ final class PlaygroundUITests: XCTestCase {
     waitFor("premium.wait")
     waitFor("premium.card.start", within: 13)
     XCTAssertFalse(node("premium.wait").exists)
+    tap("premium.button.close")
     waitForValue("notStarted", of: "playground.label.access", within: 5)
   }
 
@@ -46,7 +49,7 @@ final class PlaygroundUITests: XCTestCase {
     launch("-PilotRecord", "offline")
     waitFor("premium.card.start", within: 5)
     tap("premium.button.close")
-    waitForGone("premium.flow")
+    waitForNoCard()
 
     tap("playground.button.play")
     waitFor("premium.card.offline")
@@ -85,8 +88,8 @@ final class PlaygroundUITests: XCTestCase {
     launch("-PilotOwns", "nothing")
     tap("premium.button.lifetime", within: 5)
     enterYear("1980")
+    waitForNoCard()
     waitForValue("lifetime", of: "playground.label.access")
-    waitForGone("premium.flow")
 
     tap("playground.button.play")
     playTheSecondLevel()
@@ -107,7 +110,7 @@ final class PlaygroundUITests: XCTestCase {
     launch("-PilotPremium", "ended")
     waitFor("premium.card.ended", within: 5)
     tap("premium.button.close")
-    waitForGone("premium.flow")
+    waitForNoCard()
 
     tap("playground.button.play")
     waitFor("premium.card.ended")
@@ -128,8 +131,8 @@ final class PlaygroundUITests: XCTestCase {
     enterYear("1980")
     waitFor("premium.card.premium")
     tap("premium.button.buyLifetime")
+    waitForNoCard()
     waitForValue("lifetime", of: "playground.label.access")
-    waitForGone("premium.flow")
   }
 
   // MARK: - The gate and the purchase
@@ -146,7 +149,8 @@ final class PlaygroundUITests: XCTestCase {
     tap("premium.button.close")
     waitFor("premium.card.start")
     waitForGone("playground.gate")
-    XCTAssertEqual(node("playground.label.access").value as? String, "notStarted")
+    tap("premium.button.close")
+    waitForValue("notStarted", of: "playground.label.access")
   }
 
   func testAPendingPurchaseShowsThePendingCard() {
@@ -155,17 +159,43 @@ final class PlaygroundUITests: XCTestCase {
     enterYear("1980")
     waitFor("premium.card.pending")
     tap("premium.button.ok")
-    waitForGone("premium.flow")
-    XCTAssertEqual(node("playground.label.access").value as? String, "notStarted")
+    waitForNoCard()
+    waitForValue("notStarted", of: "playground.label.access")
   }
 
   func testAnAccountThatHadTheFreeWeekIsOfferedNone() {
     launch("-PilotOwns", "nothing", "-PilotOffer", "used")
-    waitFor("premium.card.start", within: 5)
-    XCTAssertEqual(node("premium.button.monthly.terms").label, "Renews monthly")
-    XCTAssertEqual(node("premium.button.lifetime.terms").label, "Pay once, keep it forever")
+    let title = waitFor("premium.card.start", within: 5)
+    XCTAssertEqual(title.label, "Monetization Playground Premium: every level, every round")
+    XCTAssertEqual(node("premium.button.monthly").value as? String, "Renews monthly")
+    XCTAssertEqual(node("premium.button.lifetime").value as? String, "Pay once, keep it forever")
+  }
+
+  // MARK: - What VoiceOver finds
+
+  func testTheStartCardIsReadInOrderWithItsTermsAndNothingUnderItIs() {
+    launch("-PilotOwns", "nothing")
+    let title = still("premium.card.start", within: 5)
+    XCTAssertEqual(title.label, "Try Monetization Playground Premium free for 7 days")
+    XCTAssertEqual(title.elementType, .staticText)
+    XCTAssertEqual(node("premium.text").label, "Play both levels and every round to come.")
+    // The price is written as the simulator's region writes it.
+    XCTAssertTrue(node("premium.button.monthly").label.hasSuffix(" / month"), node("premium.button.monthly").label)
+    XCTAssertEqual(node("premium.button.monthly").value as? String, "7 days free, then renews monthly")
+    XCTAssertEqual(node("premium.button.lifetime").value as? String, "Pay once, keep it forever")
+
+    let ours = NSPredicate(format: "identifier BEGINSWITH 'premium.' OR identifier BEGINSWITH 'playground.'")
     XCTAssertEqual(
-      node("premium.title").label, "Monetization Playground Premium: every level, every round")
+      app.descendants(matching: .any).matching(ours).allElementsBoundByIndex.map(\.identifier),
+      ["premium.card.start", "premium.text", "premium.button.monthly", "premium.button.lifetime",
+       "premium.link.privacy", "premium.link.terms", "premium.link.restore", "premium.button.close"])
+  }
+
+  func testATouchOnTheTermsPressesTheirButton() {
+    launch("-PilotOwns", "nothing")
+    let monthly = still("premium.button.monthly", within: 5)
+    monthly.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.92)).tap()
+    waitFor("playground.gate")
   }
 
   // MARK: - Arabic
@@ -184,9 +214,12 @@ final class PlaygroundUITests: XCTestCase {
 
   private func launch(_ arguments: String...) {
     app = XCUIApplication()
-    app.launchArguments = ["-PilotUITest", "-PilotReset"] + arguments
+    app.launchArguments = ["-PilotReset"] + arguments
     app.launch()
-    waitFor("playground.button.play", within: 10)
+    // The menu, or what has covered it since: it asks 1 s after it appears.
+    let shown = app.descendants(matching: .any).matching(
+      NSPredicate(format: "identifier BEGINSWITH 'playground.' OR identifier BEGINSWITH 'premium.'"))
+    XCTAssertTrue(shown.firstMatch.waitForExistence(timeout: 10), "nothing showed")
   }
 
   private func node(_ name: String) -> XCUIElement {
@@ -202,6 +235,16 @@ final class PlaygroundUITests: XCTestCase {
 
   private func waitForGone(_ name: String, within timeout: TimeInterval = 5, line: UInt = #line) {
     wait(for: NSPredicate(format: "exists == false"), on: node(name), within: timeout, line: line)
+  }
+
+  /// Waits until no card, gate or wait covers the screen.
+  private func waitForNoCard(within timeout: TimeInterval = 5, line: UInt = #line) {
+    wait(for: NSPredicate(format: "exists == false"), on: premium.firstMatch, within: timeout, line: line)
+  }
+
+  /// What of the package's is on the screen.
+  private var premium: XCUIElementQuery {
+    app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'premium.'"))
   }
 
   private func waitForValue(_ value: String, of name: String, within timeout: TimeInterval = 5, line: UInt = #line) {
@@ -231,10 +274,9 @@ final class PlaygroundUITests: XCTestCase {
     return element
   }
 
-  /// Taps the middle of the element once it stands still. The tap goes to the scene under the
-  /// overlay, which lists the nodes but takes no touch.
+  /// Taps the element once it stands still.
   private func tap(_ name: String, within timeout: TimeInterval = 5, line: UInt = #line) {
-    still(name, within: timeout, line: line).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+    still(name, within: timeout, line: line).tap()
   }
 
   private func enterYear(_ year: String, line: UInt = #line) {
@@ -247,7 +289,7 @@ final class PlaygroundUITests: XCTestCase {
   private func expectNoCard(line: UInt = #line) {
     // The menu asks 1 s after it appears.
     Thread.sleep(forTimeInterval: 2)
-    XCTAssertFalse(node("premium.flow").exists, "a card showed", line: line)
+    XCTAssertFalse(premium.firstMatch.exists, "a card showed", line: line)
   }
 
   private func playTheSecondLevel(line: UInt = #line) {

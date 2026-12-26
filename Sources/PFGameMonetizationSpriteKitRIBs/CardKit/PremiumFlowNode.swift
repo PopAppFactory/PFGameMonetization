@@ -52,6 +52,8 @@ public final class PremiumFlowNode: SKNode, @preconcurrency PremiumFlowPresentab
 
   public func placeGate(_ gate: NodeControllable) {
     gate.skNode.zPosition = Self.gateZPosition
+    // VoiceOver finds the gate alone, and not the card under it.
+    gate.skNode.accessibilityViewIsModal = true
   }
 
   // MARK: - PremiumFlowPresentable
@@ -60,7 +62,7 @@ public final class PremiumFlowNode: SKNode, @preconcurrency PremiumFlowPresentab
     if let old = cardNode {
       old.onAction = nil
       old.zPosition = Self.leavingCardZPosition
-      old.slideOut { [weak old] in old?.removeFromParent() }
+      old.slideOutUnderTheNext { [weak old] in old?.removeFromParent() }
     }
     let node = PremiumCardNode(card: card, skin: skin, isRightToLeft: isRightToLeft)
     node.zPosition = Self.cardZPosition

@@ -29,7 +29,7 @@ let package = Package(
       .upToNextMinor(from: "0.1.1")),
     .package(
       url: "https://github.com/modaal-agent/modaal-foundation-spritekit.git",
-      .upToNextMinor(from: "0.1.0")),
+      .upToNextMinor(from: "0.1.4")),
     .package(url: "https://github.com/pointfreeco/combine-schedulers", from: "1.2.0"),
     .package(url: "https://github.com/liamnichols/xcstrings-tool-plugin.git", from: "1.2.0"),
   ],
@@ -56,6 +56,7 @@ let package = Package(
         .product(name: "ModaalSupport", package: "modaal-foundation-core"),
         .product(name: "ModaalSpriteKitRIBs", package: "modaal-foundation-spritekit"),
         .product(name: "ModaalSpriteKitSupport", package: "modaal-foundation-spritekit"),
+        .product(name: "ModaalSpriteKitUtils", package: "modaal-foundation-spritekit"),
       ],
       swiftSettings: strictConcurrency
     ),
@@ -94,6 +95,7 @@ let package = Package(
         .product(name: "CombineSchedulers", package: "combine-schedulers"),
         .product(name: "ModaalSpriteKitRIBs", package: "modaal-foundation-spritekit"),
         .product(name: "ModaalSpriteKitSupport", package: "modaal-foundation-spritekit"),
+        .product(name: "ModaalSpriteKitUtils", package: "modaal-foundation-spritekit"),
       ],
       swiftSettings: strictConcurrency
     ),

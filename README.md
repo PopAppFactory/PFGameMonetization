@@ -94,10 +94,35 @@ The playground in `Playground/` is a complete app that does each step below.
    `-PilotPremium ended` or `-PilotOwns subscribed`, and stands `SimulatedPremiumStore` in for the
    App Store. `-PilotPopup premium` asks the menu to open that card at once: the menu opens
    `pilotPrompt`. `PremiumPilot`'s doc comment lists every argument.
-6. **UI tests.** When `exposesNodesToUITests` is `true`, which `-PilotUITest` makes it, install
-   `PremiumAccessibilityBridge` on the window. It lists each named node as an accessibility
-   element, so XCUITest can find the cards and tap their buttons.
-   `Playground/UITests/PlaygroundUITests.swift` shows the queries.
+6. **VoiceOver and UI tests.** Present the scenes with `SceneNavigator`, or in an
+   `AccessibleSKView` of your own, from modaal-foundation-spritekit 0.1.4 or later. VoiceOver then
+   reads the cards and the wait, and a UI test finds the same elements in every build, with no launch
+   argument: see "What VoiceOver and a UI test find". The app does this for its parents' gate:
+   - Give each key an `accessibilityLabel`, in the app's language, and an identifier.
+   - On `PremiumPopoverHost`, return the gate's texts and keys from `readingOrder`. On another node,
+     post `.screenChanged` when the gate is up and when it has gone.
+
+### What VoiceOver and a UI test find
+
+On a card VoiceOver reads the title, the paragraph, each button with its terms, the links and the
+close icon, in that order in every language. It finds only the card, the gate or the wait that is on
+top, and nothing under it. It goes to a card's title once the card is up, and back to the screen once
+the card has gone. Its escape gesture closes a card that has a close icon.
+
+| identifier | element |
+| --- | --- |
+| `premium.card.start`, `premium.card.ended`, `premium.card.premium`, `premium.card.pending`, `premium.card.offline` | the title of the card that is up |
+| `premium.text` | its paragraph |
+| `premium.button.monthly`, `premium.button.lifetime` | the start card's prices; the value is the terms under them |
+| `premium.button.getPremium` | the ended card's button |
+| `premium.button.buyMonthly`, `premium.button.buyLifetime` | the Premium card's prices |
+| `premium.button.ok` | the pending and offline cards' button |
+| `premium.link.privacy`, `premium.link.terms`, `premium.link.restore` | the links |
+| `premium.button.close` | the close icon |
+| `premium.wait` | the wait; it says what iOS says for its own activity indicator, "In progress" |
+
+`Playground/UITests/PlaygroundUITests.swift` shows the queries. While a purchase runs, the card's
+buttons and links are disabled, and no element stands for them.
 
 ### An app with its own UI
 
@@ -109,6 +134,9 @@ stay as above. Instead of the rest:
   `PremiumFlowRunner` on the machine. Set the runner's `output`, which shows the app's own cards
   and its parents' gate, and call `start()`. Send the runner each card's actions and the gate's
   answer, and drop it on `flowDidClose()`.
+- Let VoiceOver read the cards as the table above says, and give each element the same identifier:
+  `card.kind.identifier` for the title, `PremiumIdentifier.text`, `action.identifier` for a button or
+  a link, with a button's terms as its value, and `PremiumIdentifier.wait`.
 
 ### Linking the test doubles
 

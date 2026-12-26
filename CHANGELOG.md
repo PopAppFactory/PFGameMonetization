@@ -16,7 +16,34 @@ monthly subscription's introductory offer, and the App Store runs it.
   replaces `-PilotWeek`, and simulates the store by itself.
 - **`-PilotPremium ended`** is a lapsed subscription.
 
+VoiceOver reads the cards. In 0.1.0 it read the prices, and neither the title, nor the paragraph, nor
+the terms.
+
+- **A card** reads as its title, its paragraph, each button with its terms, its links and its close
+  icon, in that order. The title is a heading, and the terms are their button's value.
+- **Only what is on top is found**: the card, the gate over it, or the wait.
+- **VoiceOver goes to a card** once it is up, also when one follows another, and back to the screen
+  once it has gone. Its escape gesture closes the card.
+- **The wait** says what iOS says for its own activity indicator, "In progress", once its indicator
+  shows.
+- **UI tests find the same elements in every build**, with no launch argument. README.md, "What
+  VoiceOver and a UI test find", lists the identifiers. They are in `PFGameMonetizationCore`, for an
+  app that draws its own cards.
+- **`PremiumPopoverHost.readingOrder`** sets the order on an app's own popup, and
+  `slideOutUnderTheNext(completion:)` slides out a card that another replaces.
+- **A touch on a button's terms** presses the button.
+
 An app moving from 0.1.0 changes:
+
+- It needs modaal-foundation-spritekit 0.1.4 or later, whose `SceneNavigator` lists a scene's elements
+  without holding the scene. Take out a line that made the whole SpriteKit view one accessibility
+  element: with it every control stays hidden.
+- `PremiumAccessibilityBridge`, `exposesNodesToUITests` and `-PilotUITest` are gone. A UI test that
+  found a card by its node's name, or a line of terms by `….terms`, finds the title by
+  `premium.card.start` and so on, and the terms as their button's value. The elements under a card are
+  no longer found while the card is up.
+- A line of the app's own that made the flow or the wait `accessibilityViewIsModal`, or that posted
+  `.screenChanged` as the flow came and went, can go.
 
 - `PremiumAccess.trial(endsOn:)` is gone: take the case out of each `switch`. A subscriber in the
   free week is `.subscribed`.
