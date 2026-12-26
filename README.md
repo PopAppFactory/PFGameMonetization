@@ -93,7 +93,15 @@ The playground in `Playground/` is a complete app that does each step below.
 5. **The pilot.** In a DEBUG build, `PremiumServices` reads launch arguments such as
    `-PilotPremium ended` or `-PilotOwns subscribed`, and stands `SimulatedPremiumStore` in for the
    App Store. `-PilotPopup premium` asks the menu to open that card at once: the menu opens
-   `pilotPrompt`. `PremiumPilot`'s doc comment lists every argument.
+   `pilotPrompt`. Two more serve an end-to-end test, and leave the App Store or a StoreKit test
+   session in place:
+   - `-PilotGate pass` or `-PilotGate fail` answers each parents' gate the flow raises, a second
+     after it comes up. An app with a gate of its own, such as one in front of its settings, reads
+     `PremiumPilot().gateAnswer` and answers it the same way.
+   - `-PilotShowAccess` names the access in a corner of the screen: see `premium.access` in the table
+     below.
+
+   `PremiumPilot`'s doc comment lists every argument.
 6. **VoiceOver and UI tests.** Present the scenes with `SceneNavigator`, or in an
    `AccessibleSKView` of your own, from modaal-foundation-spritekit 0.1.4 or later. VoiceOver then
    reads the cards and the wait, and a UI test finds the same elements in every build, with no launch
@@ -101,6 +109,11 @@ The playground in `Playground/` is a complete app that does each step below.
    - Give each key an `accessibilityLabel`, in the app's language, and an identifier.
    - On `PremiumPopoverHost`, return the gate's texts and keys from `readingOrder`. On another node,
      post `.screenChanged` when the gate is up and when it has gone.
+   - VoiceOver keeps two-finger swipes for itself. A gate that asks for a swipe takes VoiceOver's
+     three-finger swipe in `accessibilityScroll(_:)`, says so in its label, and offers the same
+     answers as `accessibilityCustomActions`, for Switch Control and Voice Control. iOS reports the
+     direction the content scrolls: `.down` is three fingers moving up.
+   - A gate that closes by itself stays up while VoiceOver or Switch Control is on.
 
 ### What VoiceOver and a UI test find
 
@@ -120,6 +133,7 @@ the card has gone. Its escape gesture closes a card that has a close icon.
 | `premium.link.privacy`, `premium.link.terms`, `premium.link.restore` | the links |
 | `premium.button.close` | the close icon |
 | `premium.wait` | the wait; it says what iOS says for its own activity indicator, "In progress" |
+| `premium.access` | with `-PilotShowAccess`, a label in the corner whose value is the access: `checking`, `offline`, `unverified`, `notStarted`, `subscribed`, `lifetime` or `ended`. A test finds it under a card, the gate and the wait too |
 
 `Playground/UITests/PlaygroundUITests.swift` shows the queries. While a purchase runs, the card's
 buttons and links are disabled, and no element stands for them.

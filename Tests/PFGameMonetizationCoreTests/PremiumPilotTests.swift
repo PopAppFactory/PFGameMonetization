@@ -13,6 +13,8 @@ final class PremiumPilotTests: XCTestCase {
     XCTAssertFalse(pilot.resetsDevice)
     XCTAssertNil(pilot.lapseAfter)
     XCTAssertNil(pilot.forcedDeviceStore())
+    XCTAssertNil(pilot.gateAnswer)
+    XCTAssertFalse(pilot.showsAccess)
     XCTAssertEqual(pilot.storeAnswers, SimulatedPremiumStore.Answers())
   }
 
@@ -65,6 +67,16 @@ final class PremiumPilotTests: XCTestCase {
     let own = PremiumPilot(arguments: ["-PilotPopup", "settings"])
     XCTAssertNil(own.popup)
     XCTAssertFalse(own.simulatesStore)
+  }
+
+  func testTheGatesAnswerAndTheAccessLabelLeaveTheStoreAlone() {
+    let pilot = PremiumPilot(arguments: ["App", "-PilotGate", "pass", "-PilotShowAccess"])
+    XCTAssertEqual(pilot.gateAnswer, .pass)
+    XCTAssertTrue(pilot.showsAccess)
+    XCTAssertFalse(pilot.simulatesStore, "a StoreKit test session keeps answering")
+    XCTAssertEqual(PremiumPilot(arguments: ["-PilotGate", "fail"]).gateAnswer, .fail)
+    XCTAssertNil(PremiumPilot(arguments: ["-PilotGate", "maybe"]).gateAnswer)
+    XCTAssertNil(PremiumPilot(arguments: ["-PilotGate"]).gateAnswer)
   }
 
   func testAForcedAccessComesOutOfTheModelAsForced() {

@@ -18,12 +18,19 @@ import Foundation
 ///   the parent has cancelled does;
 /// - `-PilotOffer used` says the account has had the monthly product's free week;
 /// - `-PilotPopup trialStart|trialEnded|premium|pending|offline|wait` opens a card, or the wait, on
-///   the menu at once, for screenshots; an app's own values of it are left to the app.
+///   the menu at once, for screenshots; an app's own values of it are left to the app;
+/// - `-PilotGate pass|fail` answers each parents' gate the flow raises, a second after it comes up;
+/// - `-PilotShowAccess` names the access in a corner of the screen, as `premium.access`.
 public struct PremiumPilot: Equatable {
 
   /// The access `-PilotPremium` forces.
   public enum ForcedAccess: String, CaseIterable, Sendable {
     case checking, offline, unverified, notStarted, ended, subscribed, lifetime
+  }
+
+  /// What `-PilotGate` answers.
+  public enum GateAnswer: String, CaseIterable, Sendable {
+    case pass, fail
   }
 
   public var forcedAccess: ForcedAccess?
@@ -36,6 +43,10 @@ public struct PremiumPilot: Equatable {
   public var offerUsed: Bool
   /// What `-PilotPopup` opens.
   public var popup: PremiumPrompt?
+  /// `PremiumFlowRunner` gives this answer to the gates it raises. An app reads it for a gate of its
+  /// own, such as the one in front of its settings.
+  public var gateAnswer: GateAnswer?
+  public var showsAccess: Bool
 
   public init(arguments: [String] = ProcessInfo.processInfo.arguments) {
     func value(_ name: String) -> String? {
@@ -51,6 +62,8 @@ public struct PremiumPilot: Equatable {
     lapseAfter = value("-PilotLapseAfter").flatMap(TimeInterval.init)
     offerUsed = value("-PilotOffer") == "used"
     popup = value("-PilotPopup").flatMap(Self.popup(_:))
+    gateAnswer = value("-PilotGate").flatMap(GateAnswer.init(rawValue:))
+    showsAccess = arguments.contains("-PilotShowAccess")
   }
 
   /// Whether an argument sets the store's answers, so the app builds `SimulatedPremiumStore`.

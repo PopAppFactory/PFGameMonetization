@@ -198,6 +198,19 @@ final class PlaygroundUITests: XCTestCase {
     waitFor("playground.gate")
   }
 
+  // MARK: - The pilot
+
+  func testThePilotPassesTheGateAndNamesTheAccess() {
+    launch("-PilotOwns", "nothing", "-PilotGate", "pass", "-PilotShowAccess")
+    waitFor("premium.card.start", within: 5)
+    // Found under a card, unlike the app's own elements.
+    waitForValue("notStarted", of: "premium.access")
+    tap("premium.button.lifetime")
+    waitFor("playground.gate")
+    waitForNoCard()
+    waitForValue("lifetime", of: "premium.access")
+  }
+
   // MARK: - Arabic
 
   func testInArabicTheCardsMirror() {
@@ -242,9 +255,10 @@ final class PlaygroundUITests: XCTestCase {
     wait(for: NSPredicate(format: "exists == false"), on: premium.firstMatch, within: timeout, line: line)
   }
 
-  /// What of the package's is on the screen.
+  /// What of the package's is on the screen, the pilot's label apart.
   private var premium: XCUIElementQuery {
-    app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'premium.'"))
+    app.descendants(matching: .any).matching(
+      NSPredicate(format: "identifier BEGINSWITH 'premium.' AND identifier != 'premium.access'"))
   }
 
   private func waitForValue(_ value: String, of name: String, within timeout: TimeInterval = 5, line: UInt = #line) {

@@ -55,6 +55,7 @@ public final class PremiumRuntime {
     }
     if pilot.simulatesStore { simulated = SimulatedPremiumStore(answers: pilot.storeAnswers) }
     pilotPrompt = pilot.popup
+    let showsAccess = pilot.showsAccess
     #endif
 
     self.configuration = configuration
@@ -66,5 +67,15 @@ public final class PremiumRuntime {
       clock: clock,
       becameActive: becameActive)
     policy = model.makePromptPolicy()
+    #if DEBUG
+    if showsAccess { pilotLabel = PilotAccessLabel(access: model.access) }
+    #endif
   }
+
+  // MARK: - Private
+
+  #if DEBUG
+  /// `-PilotShowAccess`'s, for as long as the app runs.
+  private var pilotLabel: PilotAccessLabel?
+  #endif
 }
