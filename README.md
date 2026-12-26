@@ -5,8 +5,8 @@ subscription, whose first 7 days are free, and a lifetime purchase, through Stor
 the rule that decides whether a game can be played, and the cards that offer the purchase, with a
 layer for apps built on CombineRIBs and SpriteKit.
 
-**Status, 2026-12-24:** version 0.1.0, the first. `main` holds changes no version has yet:
-[CHANGELOG.md](CHANGELOG.md), "Unreleased".
+**Status, 2026-12-26:** version 0.2.0. [CHANGELOG.md](CHANGELOG.md) says what each version changes, and
+what an app changes to take it.
 
 Public so that apps and their CI resolve it without credentials. The code is proprietary: see
 [LICENSE](LICENSE).
@@ -40,7 +40,7 @@ Add it to the app's `Package.swift`:
 ```swift
 .package(
   url: "https://github.com/PopAppFactory/PFGameMonetization.git",
-  .upToNextMinor(from: "0.1.0")),
+  .upToNextMinor(from: "0.2.0")),
 ```
 
 A version is a tag `MAJOR.MINOR.PATCH` with no `v`, as the foundation packages tag theirs. While
