@@ -33,6 +33,13 @@ the terms.
   `slideOutUnderTheNext(completion:)` slides out a card that another replaces.
 - **A touch on a button's terms** presses the button.
 
+Two launch arguments of a DEBUG build serve end-to-end tests:
+
+- **`-PilotGate pass|fail`** answers each parents' gate the flow raises, a second after it comes up.
+  An app reads `PremiumPilot.gateAnswer` for a gate of its own.
+- **`-PilotShowAccess`** names the access in a corner of the screen. A test reads it as the value of
+  `premium.access`, also under a card, the gate or the wait.
+
 An app moving from 0.1.0 changes:
 
 - It needs modaal-foundation-spritekit 0.1.4 or later, whose `SceneNavigator` lists a scene's elements

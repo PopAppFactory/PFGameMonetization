@@ -83,12 +83,54 @@ final class PremiumFlowRunnerTests: XCTestCase {
     XCTAssertEqual(output.calls, [])
   }
 
-  private func open(_ entry: PremiumFlowEntry) {
+  // MARK: - The pilot's gate
+
+  func testThePilotPassesTheGateASecondAfterItComesUp() {
+    open(.start, arguments: ["App", "-PilotGate", "pass"])
+    runner.send(.action(.choose(.lifetime)))
+    XCTAssertEqual(output.calls.last, "gate up")
+    clock.advance(by: PremiumFlowRunner.pilotGateDelay - 0.1)
+    XCTAssertEqual(output.calls.last, "gate up")
+    clock.advance(by: 0.1)
+    XCTAssertEqual(output.calls.suffix(3), ["gate down", "show start", "busy"])
+    XCTAssertEqual(access.calls, [.purchase(.lifetime)])
+  }
+
+  func testThePilotFailsEachGate() {
+    open(.start, arguments: ["App", "-PilotGate", "fail"])
+    for _ in 1...2 {
+      output.calls = []
+      runner.send(.action(.choose(.monthly)))
+      clock.advance(by: PremiumFlowRunner.pilotGateDelay)
+      XCTAssertEqual(output.calls, ["sound", "hide", "gate up", "gate down", "show start"])
+    }
+    XCTAssertEqual(access.calls, [])
+  }
+
+  func testAGateAnsweredByHandLeavesThePilotNothingToAnswer() {
+    open(.start, arguments: ["App", "-PilotGate", "pass"])
+    runner.send(.action(.choose(.monthly)))
+    runner.send(.gateClosed)
+    output.calls = []
+    clock.advance(by: PremiumFlowRunner.pilotGateDelay * 2)
+    XCTAssertEqual(output.calls, [])
+    XCTAssertEqual(access.calls, [])
+  }
+
+  func testWithoutTheArgumentTheGateWaits() {
+    open(.start)
+    runner.send(.action(.choose(.monthly)))
+    clock.advance(by: 60)
+    XCTAssertEqual(output.calls.last, "gate up")
+  }
+
+  private func open(_ entry: PremiumFlowEntry, arguments: [String] = []) {
     let machine = PremiumFlowMachine(
       entry: entry, texts: PremiumTexts(provider: PremiumTextProviderStub()),
       links: PremiumLinks(privacy: nil, terms: nil), prices: access.currentPrices)
     runner = PremiumFlowRunner(
-      machine: machine, access: access, policy: PremiumPromptPolicy(promptStore: promptStore), clock: clock)
+      machine: machine, access: access, policy: PremiumPromptPolicy(promptStore: promptStore), clock: clock,
+      arguments: arguments)
     runner.output = output
     runner.start()
   }

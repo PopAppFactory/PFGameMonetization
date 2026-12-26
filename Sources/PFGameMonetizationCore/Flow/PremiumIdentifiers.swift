@@ -1,7 +1,7 @@
 // Copyright (c) 2026 FabFun KVK 92807224. All rights reserved.
 // Proprietary; see LICENSE in the repository root.
 
-// The accessibility identifiers of the cards and the wait. The package's cards have them; an app
+// The accessibility identifiers of the cards, the wait and the pilot's label. The package's cards have them; an app
 // that draws its own gives them the same, so that one UI test drives either.
 
 public extension PremiumCard.Kind {
@@ -33,4 +33,6 @@ public enum PremiumIdentifier {
   public static let text = "premium.text"
   /// The wait.
   public static let wait = "premium.wait"
+  /// The label that `-PilotShowAccess` shows in a DEBUG build; its value is the access.
+  public static let access = "premium.access"
 }

@@ -36,6 +36,9 @@ public protocol PremiumFlowOutput: AnyObject {
 /// keeps a runner for as long as the flow is up, sets `output`, and calls `start()`.
 public final class PremiumFlowRunner {
 
+  /// How long after the gate comes up `-PilotGate` answers it: it stands by then.
+  public static let pilotGateDelay: TimeInterval = 1
+
   public weak var output: PremiumFlowOutput?
 
   /// - Parameters:
@@ -43,11 +46,24 @@ public final class PremiumFlowRunner {
   ///   - access: Buys, restores, and gives the access and the prices.
   ///   - policy: This launch's policy; the runner tells it when the start card closes.
   ///   - clock: Schedules the close after a purchase.
-  public init(machine: PremiumFlowMachine, access: PremiumAccessing, policy: PremiumPromptPolicy, clock: PremiumClock) {
+  ///   - arguments: A DEBUG build reads `-PilotGate` in them.
+  public init(
+    machine: PremiumFlowMachine, access: PremiumAccessing, policy: PremiumPromptPolicy, clock: PremiumClock,
+    arguments: [String] = ProcessInfo.processInfo.arguments
+  ) {
     self.machine = machine
     self.access = access
     self.policy = policy
     self.clock = clock
+    var pilotAnswer: PremiumFlowEvent?
+    #if DEBUG
+    switch PremiumPilot(arguments: arguments).gateAnswer {
+    case .pass: pilotAnswer = .gatePassed
+    case .fail: pilotAnswer = .gateFailed
+    case nil: break
+    }
+    #endif
+    self.pilotAnswer = pilotAnswer
   }
 
   /// Opens the flow on its entry, and follows the access and the prices.
@@ -71,6 +87,7 @@ public final class PremiumFlowRunner {
     isRunning = false
     subscriptions.removeAll()
     closeTimer = nil
+    gateTimer = nil
     purchase = nil
     restore = nil
     queue = []
@@ -89,12 +106,15 @@ public final class PremiumFlowRunner {
   private let access: PremiumAccessing
   private let policy: PremiumPromptPolicy
   private let clock: PremiumClock
+  /// `-PilotGate`'s answer to each gate; `nil` leaves the gate to the player.
+  private let pilotAnswer: PremiumFlowEvent?
   private var isRunning = false
   private var subscriptions = Set<AnyCancellable>()
   private var queue: [PremiumFlowEffect] = []
   private var draining = false
   private var waitingForHide = false
   private var closeTimer: AnyCancellable?
+  private var gateTimer: AnyCancellable?
   private var purchase: AnyCancellable?
   private var restore: AnyCancellable?
 
@@ -130,7 +150,11 @@ public final class PremiumFlowRunner {
       output?.setBusy(busy)
     case .attachGate:
       output?.showGate()
+      if let pilotAnswer {
+        gateTimer = clock.schedule(after: Self.pilotGateDelay) { [weak self] in self?.send(pilotAnswer) }
+      }
     case .detachGate:
+      gateTimer = nil
       output?.hideGate()
     case let .purchase(plan):
       purchase = access.purchase(plan)

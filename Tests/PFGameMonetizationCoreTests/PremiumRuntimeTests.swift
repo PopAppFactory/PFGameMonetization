@@ -35,6 +35,53 @@ final class PremiumRuntimeTests: XCTestCase {
     runtime.model.stop()
   }
 
+  // MARK: - The pilot's label
+
+  @MainActor
+  func testThePilotNamesTheAccessInTheKeyWindow() throws {
+    let runtime = make(["-PilotPremium", "ended", "-PilotShowAccess"])
+    let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 300))
+    window.isHidden = false
+    NotificationCenter.default.post(name: UIWindow.didBecomeKeyNotification, object: window)
+    XCTAssertEqual(try label(in: window, saying: "checking").accessibilityLabel, "Premium access")
+    runtime.model.start()
+    let label = try label(in: window, saying: "ended")
+    XCTAssertTrue(label.isAccessibilityElement)
+    XCTAssertFalse(label.isUserInteractionEnabled, "a touch goes to the app")
+
+    let next = UIWindow(frame: window.frame)
+    next.isHidden = false
+    NotificationCenter.default.post(name: UIWindow.didBecomeKeyNotification, object: next)
+    XCTAssertIdentical(try self.label(in: next, saying: "ended"), label, "one label, in the window on top")
+    runtime.model.stop()
+  }
+
+  @MainActor
+  func testWithoutTheArgumentNoLabelShows() {
+    let runtime = make(["-PilotPremium", "ended"])
+    let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 300))
+    NotificationCenter.default.post(name: UIWindow.didBecomeKeyNotification, object: window)
+    RunLoop.main.run(until: Date().addingTimeInterval(0.1))
+    XCTAssertNil(find(in: window))
+    withExtendedLifetime(runtime) {}
+  }
+
+  @MainActor
+  private func find(in window: UIWindow) -> UIView? {
+    window.subviews.first { $0.accessibilityIdentifier == PremiumIdentifier.access }
+  }
+
+  @MainActor
+  private func label(in window: UIWindow, saying access: String) throws -> UIView {
+    let deadline = Date().addingTimeInterval(5)
+    while find(in: window)?.accessibilityValue != access, Date() < deadline {
+      RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+    }
+    let label = try XCTUnwrap(find(in: window))
+    XCTAssertEqual(label.accessibilityValue, access)
+    return label
+  }
+
   private func make(_ arguments: [String]) -> PremiumRuntime {
     let name = "PFGameMonetizationTests.\(UUID().uuidString)"
     addTeardownBlock { UserDefaults.standard.removePersistentDomain(forName: name) }
