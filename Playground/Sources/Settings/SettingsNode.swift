@@ -38,9 +38,10 @@ final class SettingsNode: PremiumPopoverHost, SettingsPresentable {
     let width = min(layout.buttonsWidth, 520)
 
     var rows: [SKNode] = []
-    let title = playgroundLabel("playground.settings.title", size: layout.titleSize * 0.8, weight: .bold)
+    let title = playgroundLabel("playground.settings", size: layout.titleSize * 0.8, weight: .bold)
     title.text = "Settings"
     title.fontColor = ink
+    title.accessibilityTraits = .header
     rows.append(title)
 
     if state?.showsManageSubscription == true {

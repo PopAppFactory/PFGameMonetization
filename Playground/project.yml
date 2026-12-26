@@ -21,7 +21,7 @@ packages:
     minorVersion: 0.1.1
   modaal-foundation-spritekit:
     url: https://github.com/modaal-agent/modaal-foundation-spritekit.git
-    minorVersion: 0.1.0
+    minorVersion: 0.1.4
 targets:
   Playground:
     type: application

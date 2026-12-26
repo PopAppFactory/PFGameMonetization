@@ -13,16 +13,14 @@ final class PremiumServicesTests: XCTestCase {
     let services = make([])
     XCTAssertTrue(services.store is AppStorePremiumStore)
     XCTAssertNil(services.pilotPrompt)
-    XCTAssertFalse(services.exposesNodesToUITests)
     XCTAssertEqual(services.links.privacy, URL(string: "https://example.com/privacy"))
     XCTAssertNil(services.links.terms)
   }
 
   func testAPilotsPopupStandsTheAppStoreIn() {
-    let services = make(["-PilotPopup", "offline", "-PilotUITest"])
+    let services = make(["-PilotPopup", "offline"])
     XCTAssertTrue(services.store is SimulatedPremiumStore)
     XCTAssertEqual(services.pilotPrompt, .card(.offline))
-    XCTAssertTrue(services.exposesNodesToUITests)
   }
 
   func testTheWorkerRunsTheModelThePolicyIsAskedAbout() {

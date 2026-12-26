@@ -32,8 +32,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/modaal-agent/modaal-foundation-spritekit.git",
       "state" : {
-        "revision" : "561ada6d74fdc85466e007e1cda77def0875f54c",
-        "version" : "0.1.3"
+        "revision" : "eaf8dcd69fa195aed67d3e492b33844267778ed9",
+        "version" : "0.1.4"
       }
     },
     {

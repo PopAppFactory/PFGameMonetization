@@ -61,8 +61,8 @@ struct PremiumTextBlock {
 
   /// A label of the text wrapped at `width`, centred on its origin.
   @MainActor
-  func label(width: CGFloat) -> SKLabelNode {
-    let label = SKLabelNode()
+  func label(width: CGFloat) -> PremiumSpokenLabel {
+    let label = PremiumSpokenLabel()
     label.attributedText = attributed
     label.numberOfLines = 0
     label.lineBreakMode = .byWordWrapping

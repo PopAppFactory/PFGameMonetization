@@ -24,12 +24,17 @@ public extension PremiumCardAction {
 }
 
 public extension PremiumCard.Kind {
-  /// The card node's name, and its accessibility identifier.
+  /// The card node's name, and its title's accessibility identifier.
   var identifier: String { "premium.card.\(rawValue)" }
 }
 
 /// One premium card, drawn with the app's skin: its art, its balanced title, its paragraph, its
 /// buttons with their terms under them, and its links, mirrored in a right-to-left language.
+///
+/// VoiceOver reads the title, a heading, then the paragraph, each button with its terms, the links
+/// and the close icon. A UI test finds the title by the card's identifier, `premium.card.start` and
+/// so on, the paragraph by `premium.text`, and each control by its action's identifier; a button's
+/// value is its terms.
 public final class PremiumCardNode: PremiumPopoverHost {
 
   /// What the card says.
@@ -47,6 +52,8 @@ public final class PremiumCardNode: PremiumPopoverHost {
   public private(set) var textLabel: SKLabelNode?
   public private(set) var artNode: SKNode?
 
+  /// The paragraph's name, and its accessibility identifier.
+  public static let textIdentifier = "premium.text"
   /// The alpha of the controls while the card is busy.
   public static let busyAlpha: CGFloat = 0.6
 
@@ -102,13 +109,15 @@ public final class PremiumCardNode: PremiumPopoverHost {
     let titleWidth = title.balancedWidth(upTo: layout.titleWidth)
     let titleLabel = title.label(width: titleWidth)
     titleLabel.name = "premium.title"
+    titleLabel.readAloud(as: .header, identifier: content.kind.identifier)
     self.titleLabel = titleLabel
     pieces.append((titleLabel, title.size(width: titleWidth).height, layout.titleToText))
 
     let text = block(content.text, role: .text, size: layout.textSize, lineHeight: layout.textLineHeight)
     let textWidth = text.balancedWidth(upTo: layout.textWidth)
     let textLabel = text.label(width: textWidth)
-    textLabel.name = "premium.text"
+    textLabel.name = Self.textIdentifier
+    textLabel.readAloud(as: .staticText, identifier: Self.textIdentifier)
     self.textLabel = textLabel
     pieces.append((textLabel, text.size(width: textWidth).height, layout.textToButtons))
 
@@ -132,6 +141,11 @@ public final class PremiumCardNode: PremiumPopoverHost {
     return CGSize(width: layout.cardWidth, height: height)
   }
 
+  public override var readingOrder: [SKNode] {
+    let actions = content.buttons.map(\.action) + content.links.map(\.action)
+    return [titleLabel, textLabel].compactMap { $0 } + actions.compactMap { controls[$0] }
+  }
+
   // MARK: - Private
 
   private var contentNode = SKNode()
@@ -140,16 +154,12 @@ public final class PremiumCardNode: PremiumPopoverHost {
     name = card.kind.identifier
     isClosable = card.closable
     closeLabel = card.closeLabel
-    accessibilityLabel = card.title
   }
 
   private func applyBusy() {
     for button in controls.values {
       button.isEnabled = !isBusy
       button.alpha = isBusy ? Self.busyAlpha : 1
-    }
-    for label in termsLabels.values {
-      label.alpha = isBusy ? Self.busyAlpha : 1
     }
   }
 
@@ -221,7 +231,8 @@ public final class PremiumCardNode: PremiumPopoverHost {
     return max(10, (size * room / longest).rounded(.down))
   }
 
-  /// A button with its terms under it, centred on the column's origin.
+  /// A button with its terms under it, centred on the column's origin. The terms are part of the
+  /// button: a finger on them presses it, and VoiceOver reads them after its title.
   private func buttonColumn(
     _ item: PremiumCard.Button, width: CGFloat, titleSize: CGFloat, layout: PremiumCardLayout
   ) -> (node: SKNode, height: CGFloat) {
@@ -243,24 +254,21 @@ public final class PremiumCardNode: PremiumPopoverHost {
     buttonTitleLabels[item.action] = label
 
     var height = layout.buttonHeight
-    var termsLabel: SKLabelNode?
-    var termsHeight: CGFloat = 0
     if let terms = item.terms, !terms.isEmpty {
       let block = block(terms, role: .terms, size: layout.termsSize, lineHeight: layout.termsLineHeight)
-      termsHeight = block.size(width: width).height
+      let termsHeight = block.size(width: width).height
+      height += layout.termsGap + termsHeight
       let node = block.label(width: width)
       node.name = item.action.identifier + ".terms"
-      termsLabel = node
+      node.position = CGPoint(x: 0, y: layout.buttonHeight / 2 - height + termsHeight / 2)
+      button.addChild(node)
       termsLabels[item.action] = node
-      height += layout.termsGap + termsHeight
+      button.accessibilityValue = terms
+      button.touchBounds = CGRect(x: -width / 2, y: layout.buttonHeight / 2 - height, width: width, height: height)
     }
 
     button.position = CGPoint(x: 0, y: height / 2 - layout.buttonHeight / 2)
     column.addChild(button)
-    if let termsLabel {
-      termsLabel.position = CGPoint(x: 0, y: -height / 2 + termsHeight / 2)
-      column.addChild(termsLabel)
-    }
     return (column, height)
   }
 

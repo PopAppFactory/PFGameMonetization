@@ -11,7 +11,6 @@ final class PremiumPilotTests: XCTestCase {
     let pilot = PremiumPilot(arguments: ["App"])
     XCTAssertFalse(pilot.simulatesStore)
     XCTAssertFalse(pilot.resetsDevice)
-    XCTAssertFalse(pilot.exposesNodesToUITests)
     XCTAssertNil(pilot.lapseAfter)
     XCTAssertNil(pilot.forcedDeviceStore())
     XCTAssertEqual(pilot.storeAnswers, SimulatedPremiumStore.Answers())
@@ -19,12 +18,11 @@ final class PremiumPilotTests: XCTestCase {
 
   func testItReadsTheEndToEndArguments() {
     let pilot = PremiumPilot(arguments: [
-      "App", "-PilotReset", "-PilotUITest", "-PilotRecord", "offline", "-PilotOwns", "lapsed",
+      "App", "-PilotReset", "-PilotRecord", "offline", "-PilotOwns", "lapsed",
       "-PilotAnswerAfter", "12", "-PilotLapseAfter", "5", "-PilotOffer", "used", "-PilotPurchase", "pending",
     ])
     XCTAssertTrue(pilot.simulatesStore)
     XCTAssertTrue(pilot.resetsDevice)
-    XCTAssertTrue(pilot.exposesNodesToUITests)
     XCTAssertEqual(pilot.lapseAfter, 5)
     XCTAssertEqual(
       pilot.storeAnswers,

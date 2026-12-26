@@ -7,7 +7,7 @@ import SpriteKit
 import UIKit
 
 /// The gate's card, on the package's popover host: a question, the four digits so far, and a
-/// keypad of ten digits and Delete.
+/// keypad of ten digits and Delete. A UI test finds its title as `playground.gate`.
 final class GateNode: PremiumPopoverHost, GatePresentable {
 
   weak var handler: GatePresentableListener?
@@ -29,6 +29,9 @@ final class GateNode: PremiumPopoverHost, GatePresentable {
     handler?.closeTapped()
   }
 
+  /// The question and the digits so far, then the keys from 1 to 0 and Delete.
+  override var readingOrder: [SKNode] { texts + keys }
+
   override func layoutCard(_ layout: PremiumCardLayout) -> CGSize {
     content.removeFromParent()
     content = SKNode()
@@ -36,9 +39,10 @@ final class GateNode: PremiumPopoverHost, GatePresentable {
     card.addChild(content)
 
     let ink = skin.color(for: .title)
-    let title = playgroundLabel("playground.gate.title", size: layout.titleSize * 0.8, weight: .bold)
+    let title = playgroundLabel("playground.gate", size: layout.titleSize * 0.8, weight: .bold)
     title.text = "Ask a grown-up"
     title.fontColor = ink
+    title.accessibilityTraits = .header
     let text = playgroundLabel("playground.gate.text", size: layout.textSize)
     text.text = "Enter your year of birth"
     text.fontColor = ink
@@ -46,6 +50,7 @@ final class GateNode: PremiumPopoverHost, GatePresentable {
     entry.fontColor = ink
     entry.text = Self.entryText(digits)
     self.entry = entry
+    texts = [title, text, entry]
 
     let key = max(PremiumCardLayout.minimumTarget, min(64, (layout.cardWidth - layout.padding * 2 - 5 * 10) / 6))
     let gap: CGFloat = 10
@@ -64,6 +69,7 @@ final class GateNode: PremiumPopoverHost, GatePresentable {
     for node in [title, text, entry] {
       content.addChild(node)
     }
+    keys = []
     for row in rows {
       let firstX = -(key + gap) * CGFloat(row.count - 1) / 2
       for (index, digit) in row.enumerated() {
@@ -75,7 +81,9 @@ final class GateNode: PremiumPopoverHost, GatePresentable {
           }
         button.position = CGPoint(x: firstX + (key + gap) * CGFloat(index), y: y)
         button.zPosition = 2
+        button.accessibilityLabel = digit.map(String.init) ?? "Delete"
         content.addChild(button)
+        keys.append(button)
       }
       y -= lineHeight
     }
@@ -87,6 +95,8 @@ final class GateNode: PremiumPopoverHost, GatePresentable {
   private let textures: PlaygroundTextures
   private var content = SKNode()
   private var entry: SKLabelNode?
+  private var texts: [SKNode] = []
+  private var keys: [SKNode] = []
   private var digits: [Int] = []
 
   private static func entryText(_ digits: [Int]) -> String {

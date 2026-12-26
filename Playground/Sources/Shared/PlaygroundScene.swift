@@ -79,11 +79,17 @@ enum PlaygroundButton {
   }
 }
 
+/// A label a UI test finds by its name.
+final class PlaygroundLabel: SKLabelNode, UIAccessibilityIdentification {
+  var accessibilityIdentifier: String?
+}
+
 /// A label in the playground's ink, named for UI tests.
 @MainActor
-func playgroundLabel(_ name: String, size: CGFloat, weight: UIFont.Weight = .regular) -> SKLabelNode {
-  let label = SKLabelNode()
+func playgroundLabel(_ name: String, size: CGFloat, weight: UIFont.Weight = .regular) -> PlaygroundLabel {
+  let label = PlaygroundLabel()
   label.name = name
+  label.accessibilityIdentifier = name
   label.fontName = playgroundFontName(weight)
   label.fontSize = size
   label.fontColor = UIColor(red: 0.23, green: 0.2, blue: 0.27, alpha: 1)

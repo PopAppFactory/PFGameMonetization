@@ -23,8 +23,6 @@ public final class PremiumRuntime {
   public let policy: PremiumPromptPolicy
   /// What `-PilotPopup` opens on the menu at once; `nil` in a release build.
   public let pilotPrompt: PremiumPrompt?
-  /// `-PilotUITest`: the app lists its cards' controls for UI tests; `false` in a release build.
-  public let exposesNodesToUITests: Bool
 
   public var access: PremiumAccessing { model }
   public var links: PremiumLinks { PremiumLinks(configuration: configuration) }
@@ -47,7 +45,6 @@ public final class PremiumRuntime {
     var earlierBuyerStore: EarlierBuyerStoring = keychain
     var simulated: PremiumStoring?
     var pilotPrompt: PremiumPrompt?
-    var exposesNodesToUITests = false
 
     #if DEBUG
     let pilot = PremiumPilot(arguments: arguments)
@@ -58,12 +55,10 @@ public final class PremiumRuntime {
     }
     if pilot.simulatesStore { simulated = SimulatedPremiumStore(answers: pilot.storeAnswers) }
     pilotPrompt = pilot.popup
-    exposesNodesToUITests = pilot.exposesNodesToUITests
     #endif
 
     self.configuration = configuration
     self.pilotPrompt = pilotPrompt
-    self.exposesNodesToUITests = exposesNodesToUITests
     store = simulated ?? AppStorePremiumStore(configuration: configuration, earlierBuyerStore: earlierBuyerStore)
     model = PremiumAccessModel(
       store: store,
