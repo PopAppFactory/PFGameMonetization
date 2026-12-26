@@ -206,9 +206,9 @@ final class PlaygroundUITests: XCTestCase {
     // Found under a card, unlike the app's own elements.
     waitForValue("notStarted", of: "premium.access")
     tap("premium.button.lifetime")
-    waitFor("playground.gate")
+    // Not the gate itself: on a slow simulator it has answered before a test can look at it.
+    waitForValue("lifetime", of: "premium.access", within: 15)
     waitForNoCard()
-    waitForValue("lifetime", of: "premium.access")
   }
 
   // MARK: - Arabic

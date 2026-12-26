@@ -98,6 +98,8 @@ The playground in `Playground/` is a complete app that does each step below.
    - `-PilotGate pass` or `-PilotGate fail` answers each parents' gate the flow raises, a second
      after it comes up. An app with a gate of its own, such as one in front of its settings, reads
      `PremiumPilot().gateAnswer` and answers it the same way.
+     A test then waits for what follows, the purchase or the card that comes back, and not for the
+     gate: on a slow simulator the gate has answered before the test looks.
    - `-PilotShowAccess` names the access in a corner of the screen: see `premium.access` in the table
      below.
 
