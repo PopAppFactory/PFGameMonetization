@@ -5,29 +5,6 @@ import ModaalSpriteKitSupport
 import SpriteKit
 import UIKit
 
-public extension PremiumCardAction {
-  /// The name, and the accessibility identifier, of the control that sends the action.
-  var identifier: String {
-    switch self {
-    case .close: "premium.button.close"
-    case .choose(.monthly): "premium.button.monthly"
-    case .choose(.lifetime): "premium.button.lifetime"
-    case .getPremium: "premium.button.getPremium"
-    case .buy(.monthly): "premium.button.buyMonthly"
-    case .buy(.lifetime): "premium.button.buyLifetime"
-    case .ok: "premium.button.ok"
-    case .privacy: "premium.link.privacy"
-    case .terms: "premium.link.terms"
-    case .restore: "premium.link.restore"
-    }
-  }
-}
-
-public extension PremiumCard.Kind {
-  /// The card node's name, and its title's accessibility identifier.
-  var identifier: String { "premium.card.\(rawValue)" }
-}
-
 /// One premium card, drawn with the app's skin: its art, its balanced title, its paragraph, its
 /// buttons with their terms under them, and its links, mirrored in a right-to-left language.
 ///
@@ -52,8 +29,6 @@ public final class PremiumCardNode: PremiumPopoverHost {
   public private(set) var textLabel: SKLabelNode?
   public private(set) var artNode: SKNode?
 
-  /// The paragraph's name, and its accessibility identifier.
-  public static let textIdentifier = "premium.text"
   /// The alpha of the controls while the card is busy.
   public static let busyAlpha: CGFloat = 0.6
 
@@ -116,8 +91,8 @@ public final class PremiumCardNode: PremiumPopoverHost {
     let text = block(content.text, role: .text, size: layout.textSize, lineHeight: layout.textLineHeight)
     let textWidth = text.balancedWidth(upTo: layout.textWidth)
     let textLabel = text.label(width: textWidth)
-    textLabel.name = Self.textIdentifier
-    textLabel.readAloud(as: .staticText, identifier: Self.textIdentifier)
+    textLabel.name = PremiumIdentifier.text
+    textLabel.readAloud(as: .staticText, identifier: PremiumIdentifier.text)
     self.textLabel = textLabel
     pieces.append((textLabel, text.size(width: textWidth).height, layout.textToButtons))
 

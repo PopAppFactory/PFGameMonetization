@@ -27,7 +27,8 @@ the terms.
 - **The wait** says what iOS says for its own activity indicator, "In progress", once its indicator
   shows.
 - **UI tests find the same elements in every build**, with no launch argument. README.md, "What
-  VoiceOver and a UI test find", lists the identifiers.
+  VoiceOver and a UI test find", lists the identifiers. They are in `PFGameMonetizationCore`, for an
+  app that draws its own cards.
 - **`PremiumPopoverHost.readingOrder`** sets the order on an app's own popup, and
   `slideOutUnderTheNext(completion:)` slides out a card that another replaces.
 - **A touch on a button's terms** presses the button.

@@ -13,7 +13,7 @@ import UIKit
 /// indicator, "In progress", once the indicator shows.
 public final class PremiumWaitNode: SKNode, UIAccessibilityIdentification {
 
-  public static let identifier = "premium.wait"
+  public static let identifier = PremiumIdentifier.wait
   public static let indicatorIdentifier = "premium.wait.indicator"
   /// How long the wait stays plain before the indicator shows.
   public static let indicatorDelay: TimeInterval = 0.3

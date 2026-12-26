@@ -134,6 +134,9 @@ stay as above. Instead of the rest:
   `PremiumFlowRunner` on the machine. Set the runner's `output`, which shows the app's own cards
   and its parents' gate, and call `start()`. Send the runner each card's actions and the gate's
   answer, and drop it on `flowDidClose()`.
+- Let VoiceOver read the cards as the table above says, and give each element the same identifier:
+  `card.kind.identifier` for the title, `PremiumIdentifier.text`, `action.identifier` for a button or
+  a link, with a button's terms as its value, and `PremiumIdentifier.wait`.
 
 ### Linking the test doubles
 
