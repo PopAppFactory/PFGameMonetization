@@ -22,10 +22,13 @@ final class PlaygroundUITests: XCTestCase {
   // MARK: - A first launch
 
   func testAFirstLaunchWaitsThenOffersThePlansAndMonthlyBuysThroughTheGate() {
-    // The menu asks 1 s after it appears; the store answers at 6 s.
-    launch("-PilotOwns", "nothing", "-PilotAnswerAfter", "6")
-    // What iOS says for its own activity indicator.
-    XCTAssertEqual(waitFor("premium.wait").label, "In progress")
+    // The menu asks 1 s after it appears; the store answers at 9 s.
+    launch("-PilotOwns", "nothing", "-PilotAnswerAfter", "9")
+    // What iOS says for its own activity indicator. Found and read in one look: on a slow simulator
+    // the wait can end before a second one.
+    let wait = app.descendants(matching: .any).matching(
+      NSPredicate(format: "identifier == 'premium.wait' AND label == 'In progress'"))
+    XCTAssertTrue(wait.firstMatch.waitForExistence(timeout: 5), "no wait that says it is in progress")
     XCTAssertFalse(node("playground.button.play").exists)
     tap("premium.button.monthly", within: 10)
     enterYear("1980")
