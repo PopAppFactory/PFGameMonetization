@@ -4,6 +4,7 @@
 import Combine
 import PFGameMonetizationSpriteKitRIBs
 import PFGameMonetizationTesting
+import StoreKit
 import StoreKitTest
 import XCTest
 
@@ -52,6 +53,11 @@ final class DeviceStoreTests: XCTestCase {
     let store = makeStore()
 
     _ = try await session.buyProduct(identifier: "com.example.pfgamemonetization.lifetime")
+    // StoreKit's own list first. On a slow machine it can trail the purchase, and a test that fails
+    // here has found no fault in the store.
+    guard try await isListedByStoreKit("com.example.pfgamemonetization.lifetime") else {
+      return XCTFail("StoreKit's test session sold the product, and did not list it within 30 s")
+    }
     let owned = await first(of: store.ownership.compactMap { $0 }.filter { $0 == .lifetime }) { store.validate() }
     XCTAssertEqual(owned, .lifetime)
   }
@@ -77,6 +83,18 @@ final class DeviceStoreTests: XCTestCase {
       ]),
       earlierBuyerStore: InMemoryPremiumStore(),
       appTransactionReader: AppTransactionReaderStub())
+  }
+
+  /// Whether StoreKit lists the product among what the account owns, or does within 30 s.
+  private func isListedByStoreKit(_ id: String) async throws -> Bool {
+    let end = Date().addingTimeInterval(30)
+    repeat {
+      for await entitlement in Transaction.currentEntitlements {
+        if case let .verified(transaction) = entitlement, transaction.productID == id { return true }
+      }
+      try await Task.sleep(nanoseconds: 200_000_000)
+    } while Date() < end
+    return false
   }
 
   /// The first value `publisher` sends once `start` has run, or `nil` after 10 s.
