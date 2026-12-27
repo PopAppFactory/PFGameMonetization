@@ -37,6 +37,15 @@ jobs:
       - name: License headers
         run: bash scripts/check-headers.sh
 
+      # Booted before the first tests, so it has settled when the UI tests start the app. On a simulator
+      # that has just booted, Xcode can hang on the first start and fail the test it belongs to.
+      - name: Simulator
+        run: |
+          udid=$(xcrun simctl list devices available \
+            | awk '/^-- /{ on = ($0 == "-- iOS 27.2 --") } on && /^ *iPhone 17 \(/' \
+            | grep -Eo '[0-9A-F-]{36}' | head -1)
+          xcrun simctl bootstatus "$udid" -b
+
       # Resolves only the versions Package.resolved holds, and runs the strings plugin without a
       # prompt to trust it (CONTRIBUTING.md, "CI").
       - name: Package tests
