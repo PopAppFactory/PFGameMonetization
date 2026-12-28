@@ -1,0 +1,19 @@
+{
+  "schema": "e2e/1.0",
+  "title": "The parents' gate itself, failed and passed",
+  "about": "The other tests let -PilotGate answer it",
+  "launch": { "arguments": ["-PilotReset", "-PilotShowAccess"] },
+  "store": {},
+  "steps": [
+    { "do": "expect", "on": { "id": "premium.card.start" }, "timeout": 20 },
+    { "do": "tap", "on": { "id": "premium.button.lifetime" } },
+    { "do": "use", "steps": "gate-fail" },
+    { "do": "expect", "on": { "id": "premium.card.start" } },
+    { "do": "store.expect", "owned": [] },
+    { "do": "tap", "on": { "id": "premium.button.lifetime" } },
+    { "do": "screenshot", "name": "gate", "on": { "id": "gate.key.1" } },
+    { "do": "use", "steps": "gate-pass" },
+    { "do": "expect", "on": { "id": "premium.access" }, "value": "lifetime" },
+    { "do": "store.expect", "owned": ["${lifetime}"] }
+  ]
+}

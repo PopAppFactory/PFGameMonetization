@@ -1,0 +1,23 @@
+{
+  "schema": "e2e/1.0",
+  "title": "Apple refunds the subscription",
+  "about": "The ended card comes once in each launch",
+  "launch": { "arguments": ["-PilotReset", "-PilotShowAccess"] },
+  "store": {},
+  "steps": [
+    { "do": "use", "steps": "close-start" },
+    { "do": "use", "steps": "open-round" },
+    { "do": "store.buy", "product": "${monthly}" },
+    { "do": "expect", "on": { "id": "premium.access" }, "value": "subscribed" },
+    { "do": "use", "steps": "plays" },
+    { "do": "store.refund", "product": "${monthly}" },
+    { "do": "expect", "on": { "id": "premium.access" }, "value": "ended" },
+    { "do": "use", "steps": "locked", "with": { "card": "ended" } },
+    { "do": "tap", "on": { "id": "premium.button.close" } },
+    { "do": "use", "steps": "close-round" },
+    { "do": "use", "steps": "no-card" },
+    { "do": "launch", "arguments": ["-PilotShowAccess"] },
+    { "do": "expect", "on": { "id": "premium.card.ended" }, "timeout": 20 },
+    { "do": "screenshot", "name": "ended-card", "on": { "id": "premium.card.ended" } }
+  ]
+}

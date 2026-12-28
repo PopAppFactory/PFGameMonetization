@@ -1,0 +1,7 @@
+{
+  "schema": "e2e/1.0",
+  "title": "What the touch does once the game is open",
+  "steps": [
+    { "do": "use", "steps": "touch" }
+  ]
+}

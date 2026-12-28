@@ -1,0 +1,8 @@
+{
+  "schema": "e2e/1.0",
+  "values": {
+    "manage": "settings.manageSubscription",
+    "offlineText": "Connect to the internet, then try again.",
+    "link": "Button"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "schema": "e2e/1.0",
+  "title": "A family whose subscription is over comes back",
+  "about": "With the package's simulated store",
+  "launch": { "arguments": ["-PilotReset", "-PilotShowAccess", "-PilotGate", "pass", "-PilotOwns", "lapsed"] },
+  "store": {},
+  "steps": [
+    { "do": "expect", "on": { "id": "premium.card.ended" }, "timeout": 20 },
+    { "do": "tap", "on": { "id": "premium.button.close" } },
+    { "do": "use", "steps": "menu" },
+    { "do": "use", "steps": "open-round" },
+    { "do": "use", "steps": "close-round" },
+    { "do": "use", "steps": "no-card" },
+    { "do": "use", "steps": "open-round" },
+    { "do": "use", "steps": "locked", "with": { "card": "ended" } },
+    { "do": "tap", "on": { "id": "premium.button.getPremium" } },
+    { "do": "expect", "on": { "id": "premium.card.premium" } },
+    { "do": "tap", "on": { "id": "premium.link.restore" } },
+    { "do": "expect", "on": { "id": "premium.card.premium" }, "stays": 3 },
+    { "do": "expect", "on": { "id": "premium.access" }, "value": "ended" },
+    { "do": "tap", "on": { "id": "premium.button.buyMonthly" } },
+    { "do": "expect", "on": { "id": "premium.access" }, "value": "subscribed" },
+    { "do": "expect", "on": { "id": "premium.text" }, "gone": true, "note": "The card leaves" },
+    { "do": "use", "steps": "plays" }
+  ]
+}

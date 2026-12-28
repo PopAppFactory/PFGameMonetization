@@ -1,0 +1,21 @@
+{
+  "schema": "e2e/1.0",
+  "title": "The monthly plan, bought in the App Store's own sheet",
+  "about": "On an iPhone held sideways the sheet's button is off the screen, so this one is for the iPad",
+  "device": "ipad",
+  "launch": { "arguments": ["-PilotReset", "-PilotShowAccess", "-PilotGate", "pass"] },
+  "store": { "dialogs": "on" },
+  "steps": [
+    { "do": "tap", "on": { "id": "premium.button.monthly" }, "timeout": 20 },
+    { "do": "screenshot", "name": "app-store-sheet", "on": { "id": "pay-now", "in": "system" } },
+    { "do": "expect", "on": { "label": "${name} Premium monthly", "in": "system" } },
+    { "do": "expect", "on": { "label": "1-week free trial", "in": "system" } },
+    { "do": "expect", "on": { "label": "${monthlyPrice} per month", "in": "system" } },
+    { "do": "store.confirm" },
+    { "do": "expect", "on": { "id": "premium.access" }, "value": "subscribed" },
+    { "do": "store.expect", "owned": ["${monthly}"], "renews": true },
+    { "do": "use", "steps": "menu" },
+    { "do": "use", "steps": "open-round" },
+    { "do": "use", "steps": "plays" }
+  ]
+}

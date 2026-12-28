@@ -1,0 +1,22 @@
+{
+  "schema": "e2e/1.0",
+  "title": "The subscription ends during a touch: the touch goes on, and the next one brings the card",
+  "about": "The simulated store ends the subscription 20 s after the purchase",
+  "launch": { "arguments": ["-PilotReset", "-PilotShowAccess", "-PilotGate", "pass", "-PilotOwns", "nothing", "-PilotLapseAfter", "20"] },
+  "store": {},
+  "steps": [
+    { "do": "expect", "on": { "id": "premium.card.start" }, "timeout": 20 },
+    { "do": "tap", "on": { "id": "premium.button.monthly" } },
+    { "do": "expect", "on": { "id": "premium.access" }, "value": "subscribed" },
+    { "do": "use", "steps": "menu" },
+    { "do": "use", "steps": "open-round" },
+    { "do": "use", "steps": "hold" },
+    { "do": "expect", "on": { "id": "premium.access" }, "value": "ended" },
+    { "do": "expect", "on": { "id": "premium.text" }, "gone": true, "stays": 1 },
+    { "do": "screenshot", "name": "landed" },
+    { "do": "use", "steps": "locked", "with": { "card": "ended" } },
+    { "do": "tap", "on": { "id": "premium.button.close" } },
+    { "do": "use", "steps": "close-round" },
+    { "do": "use", "steps": "no-card" }
+  ]
+}

@@ -48,6 +48,8 @@ runs are never approved. Report a vulnerability as [SECURITY.md](SECURITY.md) sa
   builds the playground app and runs its unit and UI tests.
 - `ci.yml`'s job "Build and test" runs the three above on GitHub's `xcode-27` runner, with the
   Xcode its `DEVELOPER_DIR` names.
+- The tests in `E2E/` need an app that sells the two products, so CI does not run them. After a
+  change to one, run it on an app that takes the folder in.
 
 ## CI
 

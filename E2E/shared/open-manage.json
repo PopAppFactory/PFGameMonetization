@@ -1,0 +1,8 @@
+{
+  "schema": "e2e/1.0",
+  "title": "Manage subscription, from the menu",
+  "steps": [
+    { "do": "use", "steps": "find-manage" },
+    { "do": "tap", "on": { "id": "${manage}" } }
+  ]
+}

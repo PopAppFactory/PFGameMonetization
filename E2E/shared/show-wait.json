@@ -1,0 +1,7 @@
+{
+  "schema": "e2e/1.0",
+  "title": "The wait for the App Store's answer",
+  "steps": [
+    { "do": "launch", "arguments": ["-PilotPopup", "wait"] }
+  ]
+}

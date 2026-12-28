@@ -1,0 +1,21 @@
+{
+  "schema": "e2e/1.0",
+  "title": "The two links open in the browser, behind the gate, and the card stays",
+  "launch": { "arguments": ["-PilotReset", "-PilotShowAccess", "-PilotGate", "pass"] },
+  "store": {},
+  "steps": [
+    { "do": "expect", "on": { "id": "premium.card.start" }, "timeout": 20 },
+    { "do": "tap", "on": { "id": "premium.link.privacy" } },
+    { "do": "expect", "front": "com.apple.mobilesafari" },
+    { "do": "expect", "on": { "label": "Privacy Policy | PopAppFactory", "in": "com.apple.mobilesafari" } },
+    { "do": "screenshot", "name": "privacy" },
+    { "do": "return" },
+    { "do": "expect", "on": { "id": "premium.card.start" } },
+    { "do": "tap", "on": { "id": "premium.link.terms" } },
+    { "do": "expect", "front": "com.apple.mobilesafari" },
+    { "do": "expect", "on": { "label": "Terms of Use | PopAppFactory", "in": "com.apple.mobilesafari" } },
+    { "do": "screenshot", "name": "terms" },
+    { "do": "return" },
+    { "do": "expect", "on": { "id": "premium.card.start" } }
+  ]
+}
