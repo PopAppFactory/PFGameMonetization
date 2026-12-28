@@ -3,6 +3,13 @@
 Every release, newest first: the version, the date, and what a consumer pinning the previous
 version has to change.
 
+## 0.2.2, 2026-12-28
+
+An app moving from 0.2.1 has nothing to change.
+
+- **A line of a Japanese, Korean or Chinese text ends between words.** In 0.2.1 it could end inside
+  one, or between a number and what it counts: a card's title came out as 創造 / 力 or as 7 / 日間.
+
 ## 0.2.1, 2026-12-28
 
 An app moving from 0.2.0 has nothing to change. The sources are those of 0.2.0.
