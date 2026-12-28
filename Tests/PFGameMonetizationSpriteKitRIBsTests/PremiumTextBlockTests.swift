@@ -1,7 +1,9 @@
 // Copyright (c) 2026 FabFun KVK 92807224. All rights reserved.
 // Proprietary; see LICENSE in the repository root.
 
+import PFGameMonetizationCore
 @testable import PFGameMonetizationSpriteKitRIBs
+import PFGameMonetizationTesting
 import SpriteKit
 import XCTest
 
@@ -30,6 +32,42 @@ final class PremiumTextBlockTests: XCTestCase {
     }
   }
 
+  /// On every screen, the titles the catalogue holds and four an app words.
+  func testATitleIsDrawnWholeAndNoLineEndsInsideAWord() throws {
+    let titles = [
+      "Premium：創造力と無限の遊びを解き放とう", "Premiumを7日間無料でお試しください",
+      "Premium: 14개 장면과 끝없는 숨바꼭질", "Premium：解锁创造力与无限游戏",
+    ] + ["ja", "ko", "zh-Hans"].flatMap { language -> [String] in
+      let texts = PremiumTexts(provider: PremiumTextProviderStub(language: language))
+      return [.endedTitle, .pendingTitle, .offlineTitle].map { texts.text($0) }
+    }
+    for (shorterSide, safeArea) in screens {
+      let layout = PremiumCardLayout.standard(shorterSide: shorterSide, safeArea: safeArea)
+      for name in ["AvenirNext-Bold", "Georgia-Bold"] {
+        let font = try XCTUnwrap(UIFont(name: name, size: layout.titleSize))
+        for title in titles {
+          let block = PremiumTextBlock(
+            text: title, font: font, color: .black, lineHeight: layout.titleLineHeight, isRightToLeft: false)
+          let lines = try drawnLines(of: block, width: block.balancedWidth(upTo: layout.titleWidth))
+          var left = PremiumLineBreaks.parts(of: title)[...]
+          for line in lines {
+            var parts = ""
+            while parts.trimmingCharacters(in: .whitespaces).count < line.count, let part = left.popFirst() { parts += part }
+            XCTAssertEqual(parts.trimmingCharacters(in: .whitespaces), line, "\(shorterSide) \(name): \(lines)")
+          }
+          XCTAssertTrue(left.isEmpty, "\(shorterSide) \(name) \(title): \(lines)")
+        }
+      }
+    }
+  }
+
+  func testTheLabelSaysTheTextWithoutItsLineEnds() {
+    let block = block("Premiumを7日間無料でお試しください", font: .systemFont(ofSize: 44))
+    let label = block.label(width: 500)
+    XCTAssertEqual(label.attributedText?.string, "Premiumを7日間無料で\nお試しください")
+    XCTAssertEqual(label.accessibilityLabel, "Premiumを7日間無料でお試しください")
+  }
+
   func testOnlyTheLettersTheFontLacksChangeFont() throws {
     let font = try XCTUnwrap(UIFont(name: "AvenirNext-Bold", size: 44))
     let block = block("Premium プレミアム", font: font)
@@ -37,6 +75,28 @@ final class PremiumTextBlockTests: XCTestCase {
     let fallback = try XCTUnwrap(block.attributed.attribute(.font, at: 8, effectiveRange: nil) as? UIFont)
     XCTAssertNotEqual(fallback.familyName, font.familyName)
     XCTAssertEqual(fallback.pointSize, 44)
+  }
+
+  /// The shorter side and the safe area of a 13-inch and an 11-inch iPad, an iPad mini, an open
+  /// iPhone Duo, an iPhone Pro Max and an iPhone SE, held sideways.
+  private let screens: [(CGFloat, CGSize)] = [
+    (1032, CGSize(width: 1376, height: 1012)), (820, CGSize(width: 1180, height: 800)),
+    (744, CGSize(width: 1133, height: 724)), (669, CGSize(width: 951, height: 635)),
+    (440, CGSize(width: 832, height: 420)), (375, CGSize(width: 667, height: 375)),
+  ]
+
+  /// The lines the label draws. SpriteKit sets its text anew in the size it has measured, and draws
+  /// none that falls below it.
+  private func drawnLines(of block: PremiumTextBlock, width: CGFloat) throws -> [String] {
+    let text = try XCTUnwrap(block.label(width: width).attributedText)
+    let size = block.size(width: width)
+    let frame = CTFramesetterCreateFrame(
+      CTFramesetterCreateWithAttributedString(text), CFRange(location: 0, length: 0),
+      CGPath(rect: CGRect(x: 0, y: 0, width: size.width, height: size.height + 2), transform: nil), nil)
+    return (CTFrameGetLines(frame) as? [CTLine] ?? []).map(CTLineGetStringRange).map {
+      (text.string as NSString).substring(with: NSRange(location: $0.location, length: $0.length))
+        .trimmingCharacters(in: .whitespacesAndNewlines)
+    }
   }
 
   private func block(_ text: String, font: UIFont, isRightToLeft: Bool = false) -> PremiumTextBlock {

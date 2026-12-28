@@ -7,11 +7,13 @@ import UIKit
 /// A centred block of text: measured with UIKit, drawn by an `SKLabelNode` at the same width, so
 /// the card is laid out from sizes it can test without a screen.
 struct PremiumTextBlock {
+  let text: String
   let lineHeight: CGFloat
-  /// The text as the label draws it.
+  /// The text with its font and colour, before it wraps.
   let attributed: NSAttributedString
 
   init(text: String, font: UIFont, color: UIColor, lineHeight: CGFloat, isRightToLeft: Bool) {
+    self.text = text
     self.lineHeight = lineHeight
     let style = NSMutableParagraphStyle()
     style.alignment = .center
@@ -30,11 +32,16 @@ struct PremiumTextBlock {
       for range in ranges { attributed.addAttribute(.font, value: system, range: range) }
     }
     self.attributed = attributed
+    var end = 0
+    parts = PremiumLineBreaks.parts(of: text).map { part in
+      defer { end += part.utf16.count }
+      return NSRange(location: end, length: part.utf16.count)
+    }
   }
 
   /// The text's size when it wraps at `width`.
   func size(width: CGFloat) -> CGSize {
-    let rect = attributed.boundingRect(
+    let rect = wrapped(at: width).boundingRect(
       with: CGSize(width: width, height: .greatestFiniteMagnitude),
       options: [.usesLineFragmentOrigin, .usesFontLeading],
       context: nil)
@@ -45,12 +52,12 @@ struct PremiumTextBlock {
     max(1, Int((size(width: width).height / lineHeight).rounded()))
   }
 
-  /// The narrowest width, up to `width`, that keeps the text on as few lines as `width` does: the
-  /// lines come out near one length, with no word left alone on the last.
+  /// The narrowest width, up to `width`, that keeps the text on as few lines as `width` does, and
+  /// every word whole: the lines come out near one length, with no word left alone on the last.
   func balancedWidth(upTo width: CGFloat) -> CGFloat {
     let lines = lineCount(width: width)
     guard lines > 1 else { return min(width, size(width: width).width) }
-    var low = width / CGFloat(lines)
+    var low = min(width, max(width / CGFloat(lines), parts.map(lineWidth(of:)).max() ?? 0))
     var high = width
     while high - low > 2 {
       let middle = (low + high) / 2
@@ -63,7 +70,8 @@ struct PremiumTextBlock {
   @MainActor
   func label(width: CGFloat) -> PremiumSpokenLabel {
     let label = PremiumSpokenLabel()
-    label.attributedText = attributed
+    label.spoken = text
+    label.attributedText = wrapped(at: width)
     label.numberOfLines = 0
     label.lineBreakMode = .byWordWrapping
     label.preferredMaxLayoutWidth = width + 1
@@ -73,6 +81,42 @@ struct PremiumTextBlock {
   }
 
   // MARK: - Private
+
+  /// The parts of the text a line is made of. No line ends inside one that fits.
+  private let parts: [NSRange]
+
+  /// The text with the line ends it gets at `width`, where UIKit could end a line inside a word. Word
+  /// joiners inside the words would not do: with them iOS measures a Japanese line narrower than it
+  /// sets it, and the label cuts off the last line.
+  private func wrapped(at width: CGFloat) -> NSAttributedString {
+    guard PremiumLineBreaks.mayFallInsideAWord(of: text) else { return attributed }
+    var starts: [Int] = []
+    var line = NSRange(location: 0, length: 0)
+    for part in parts {
+      let longer = NSUnionRange(line, part)
+      if line.length > 0, lineWidth(of: longer) > width {
+        starts.append(part.location)
+        line = part
+      } else {
+        line = longer
+      }
+    }
+    let wrapped = NSMutableAttributedString(attributedString: attributed)
+    for start in starts.reversed() {
+      let space = wrapped.mutableString.character(at: start - 1) == Self.space ? 1 : 0
+      wrapped.replaceCharacters(in: NSRange(location: start - space, length: space), with: "\n")
+    }
+    return wrapped
+  }
+
+  /// The width of a part of the text on one line, without the space the line ends at.
+  private func lineWidth(of range: NSRange) -> CGFloat {
+    let line = attributed.attributedSubstring(from: range)
+    guard line.string.utf16.last == Self.space else { return line.size().width }
+    return line.attributedSubstring(from: NSRange(location: 0, length: line.length - 1)).size().width
+  }
+
+  private static let space = UInt16(0x20)
 
   /// The parts of `text` that `font` lacks and that iOS would set in a font with more leading, such
   /// as Hiragino for Japanese. An `SKLabelNode` adds that leading between two lines, over the
