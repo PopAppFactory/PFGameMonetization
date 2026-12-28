@@ -1,0 +1,11 @@
+{
+  "schema": "e2e/1.0",
+  "title": "The parents' gate, passed: a grown-up's year of birth",
+  "steps": [
+    { "do": "expect", "on": { "id": "gate.key.1" } },
+    { "do": "tap", "on": { "id": "gate.key.1" } },
+    { "do": "tap", "on": { "id": "gate.key.9" } },
+    { "do": "tap", "on": { "id": "gate.key.8" } },
+    { "do": "tap", "on": { "id": "gate.key.5" } }
+  ]
+}

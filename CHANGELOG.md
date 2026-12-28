@@ -3,6 +3,13 @@
 Every release, newest first: the version, the date, and what a consumer pinning the previous
 version has to change.
 
+## 0.2.1, 2026-12-28
+
+An app moving from 0.2.0 has nothing to change. The sources are those of 0.2.0.
+
+- **`E2E/`** holds 20 end-to-end tests of the purchase. An app takes them in with a settings file and
+  a few steps of its own. README.md, "End-to-end tests", says which.
+
 ## 0.2.0, 2026-12-26
 
 An app moving from 0.1.0 has code to change: the end of this entry lists what.

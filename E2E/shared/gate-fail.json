@@ -1,0 +1,19 @@
+{
+  "schema": "e2e/1.0",
+  "title": "The parents' gate, failed: a child's year of birth, three times",
+  "steps": [
+    { "do": "expect", "on": { "id": "gate.key.1" } },
+    { "do": "tap", "on": { "id": "gate.key.2" } },
+    { "do": "tap", "on": { "id": "gate.key.0" } },
+    { "do": "tap", "on": { "id": "gate.key.1" } },
+    { "do": "tap", "on": { "id": "gate.key.5" } },
+    { "do": "tap", "on": { "id": "gate.key.2" } },
+    { "do": "tap", "on": { "id": "gate.key.0" } },
+    { "do": "tap", "on": { "id": "gate.key.1" } },
+    { "do": "tap", "on": { "id": "gate.key.5" } },
+    { "do": "tap", "on": { "id": "gate.key.2" } },
+    { "do": "tap", "on": { "id": "gate.key.0" } },
+    { "do": "tap", "on": { "id": "gate.key.1" } },
+    { "do": "tap", "on": { "id": "gate.key.5" } }
+  ]
+}

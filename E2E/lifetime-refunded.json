@@ -1,0 +1,17 @@
+{
+  "schema": "e2e/1.0",
+  "title": "Apple refunds the lifetime purchase",
+  "about": "The start card comes, and not the ended one",
+  "launch": { "arguments": ["-PilotReset", "-PilotShowAccess"] },
+  "store": {},
+  "steps": [
+    { "do": "use", "steps": "close-start" },
+    { "do": "use", "steps": "open-round" },
+    { "do": "store.buy", "product": "${lifetime}" },
+    { "do": "expect", "on": { "id": "premium.access" }, "value": "lifetime" },
+    { "do": "use", "steps": "plays" },
+    { "do": "store.refund", "product": "${lifetime}" },
+    { "do": "expect", "on": { "id": "premium.access" }, "value": "notStarted" },
+    { "do": "use", "steps": "locked", "with": { "card": "start" } }
+  ]
+}

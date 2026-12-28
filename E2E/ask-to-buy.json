@@ -1,0 +1,21 @@
+{
+  "schema": "e2e/1.0",
+  "title": "Ask to Buy: the parent approves later",
+  "launch": { "arguments": ["-PilotReset", "-PilotShowAccess", "-PilotGate", "pass"] },
+  "store": {},
+  "steps": [
+    { "do": "store.askToBuy" },
+    { "do": "expect", "on": { "id": "premium.card.start" } },
+    { "do": "tap", "on": { "id": "premium.button.monthly" } },
+    { "do": "expect", "on": { "id": "premium.card.pending" }, "label": "Subscription is pending user action" },
+    { "do": "screenshot", "name": "pending-card", "on": { "id": "premium.card.pending" } },
+    { "do": "store.expect", "owned": [], "pending": ["${monthly}"] },
+    { "do": "expect", "on": { "id": "premium.access" }, "value": "notStarted" },
+    { "do": "store.approve", "product": "${monthly}" },
+    { "do": "expect", "on": { "id": "premium.card.pending" }, "gone": true },
+    { "do": "expect", "on": { "id": "premium.access" }, "value": "subscribed" },
+    { "do": "use", "steps": "menu" },
+    { "do": "use", "steps": "open-round" },
+    { "do": "use", "steps": "plays" }
+  ]
+}

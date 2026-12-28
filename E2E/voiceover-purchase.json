@@ -1,0 +1,41 @@
+{
+  "schema": "e2e/1.0",
+  "title": "The whole purchase with VoiceOver: the card, the gate, and back to the menu",
+  "about": "With the package's simulated store",
+  "launch": { "arguments": ["-PilotReset", "-PilotOwns", "nothing"], "voiceOver": true },
+  "store": {},
+  "steps": [
+    { "do": "voiceOver.expect", "says": "Try ${name} Premium free for 7 days Heading" },
+    { "do": "tap", "on": { "id": "premium.button.lifetime" } },
+    { "do": "voiceOver.expect", "says": "Parents zone Heading" },
+    {
+      "do": "voiceOver",
+      "reads": [
+        "Parents zone Heading",
+        "To continue, please enter your year of birth",
+        "1 Button",
+        "2 Button",
+        "3 Button",
+        "4 Button",
+        "5 Button",
+        "6 Button",
+        "7 Button",
+        "8 Button",
+        "9 Button",
+        "0 Button",
+        "Delete Button",
+        "Close Button"
+      ]
+    },
+    { "do": "tap", "on": { "id": "gate.key.1" } },
+    { "do": "tap", "on": { "id": "gate.key.9" } },
+    { "do": "tap", "on": { "id": "gate.key.8" } },
+    { "do": "tap", "on": { "id": "gate.key.5" } },
+    { "do": "voiceOver.expect", "says": "${menuSays}" },
+    { "do": "expect", "on": { "id": "premium.text" }, "gone": true },
+    { "do": "voiceOver.off" },
+    { "do": "use", "steps": "menu" },
+    { "do": "use", "steps": "open-round" },
+    { "do": "use", "steps": "plays" }
+  ]
+}

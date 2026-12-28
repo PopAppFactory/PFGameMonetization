@@ -1,0 +1,22 @@
+{
+  "schema": "e2e/1.0",
+  "title": "VoiceOver reads the card in order, and nothing under it",
+  "launch": { "arguments": ["-PilotReset"] },
+  "store": {},
+  "steps": [
+    { "do": "expect", "on": { "id": "premium.card.start" } },
+    {
+      "do": "voiceOver",
+      "reads": [
+        "Try ${name} Premium free for 7 days Heading",
+        "${startText}",
+        "${monthlyPrice} / month 7 days free, then renews monthly Button",
+        "${lifetimePrice} lifetime Pay once, keep it forever Button",
+        "Privacy Policy ${link}",
+        "Terms and Conditions ${link}",
+        "Restore purchases ${link}",
+        "Close Button"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "schema": "e2e/1.0",
+  "title": "The App Store is slow, or the internet is off",
+  "about": "With the package's simulated store",
+  "launch": { "arguments": ["-PilotReset", "-PilotShowAccess", "-PilotPremium", "offline"] },
+  "store": {},
+  "steps": [
+    { "do": "use", "steps": "close-start" },
+    { "do": "use", "steps": "open-round" },
+    { "do": "use", "steps": "locked", "with": { "card": "offline" } },
+    { "do": "expect", "on": { "id": "premium.card.offline" }, "label": "Cannot validate the purchase while offline" },
+    { "do": "expect", "on": { "id": "premium.text" }, "label": "${offlineText}" },
+    { "do": "screenshot", "name": "offline-card", "on": { "id": "premium.card.offline" } },
+    { "do": "tap", "on": { "id": "premium.button.ok" } },
+    { "do": "use", "steps": "no-card" },
+    { "do": "launch", "arguments": ["-PilotShowAccess", "-PilotReset", "-PilotAnswerAfter", "12"] },
+    { "do": "expect", "on": { "id": "premium.wait" }, "stays": 1 },
+    { "do": "screenshot", "name": "wait" },
+    { "do": "expect", "on": { "id": "premium.card.start" } },
+    { "do": "expect", "on": { "id": "premium.button.monthly" }, "label": "${monthlyPrice} / month" },
+    { "do": "launch", "arguments": ["-PilotShowAccess", "-PilotReset", "-PilotAnswerAfter", "40"] },
+    { "do": "expect", "on": { "id": "premium.wait" } },
+    { "do": "expect", "on": { "id": "premium.card.start" } },
+    { "do": "expect", "on": { "id": "premium.button.monthly" }, "label": "… / month" },
+    { "do": "screenshot", "name": "no-prices", "on": { "id": "premium.card.start" } },
+    { "do": "expect", "on": { "id": "premium.button.monthly" }, "label": "${monthlyPrice} / month", "timeout": 40 }
+  ]
+}

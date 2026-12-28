@@ -1,0 +1,8 @@
+{
+  "schema": "e2e/1.0",
+  "title": "The locked touch brings a card",
+  "steps": [
+    { "do": "use", "steps": "touch" },
+    { "do": "expect", "on": { "id": "premium.card.${card}" } }
+  ]
+}

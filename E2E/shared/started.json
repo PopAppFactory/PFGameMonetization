@@ -1,0 +1,7 @@
+{
+  "schema": "e2e/1.0",
+  "title": "The menu comes, without a card",
+  "steps": [
+    { "do": "use", "steps": "menu" }
+  ]
+}

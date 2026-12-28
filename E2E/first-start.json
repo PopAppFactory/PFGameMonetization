@@ -1,0 +1,21 @@
+{
+  "schema": "e2e/1.0",
+  "title": "First start: the parent looks, and decides later",
+  "about": "The start card comes by itself once, and then at each locked touch",
+  "launch": { "arguments": ["-PilotReset", "-PilotShowAccess"] },
+  "store": {},
+  "steps": [
+    { "do": "expect", "on": { "id": "premium.card.start" }, "label": "Try ${name} Premium free for 7 days" },
+    { "do": "expect", "on": { "id": "premium.text" }, "label": "${startText}" },
+    { "do": "expect", "on": { "id": "premium.button.monthly" }, "label": "${monthlyPrice} / month", "value": "7 days free, then renews monthly" },
+    { "do": "expect", "on": { "id": "premium.button.lifetime" }, "label": "${lifetimePrice} lifetime", "value": "Pay once, keep it forever" },
+    { "do": "screenshot", "name": "start-card", "on": { "id": "premium.card.start" } },
+    { "do": "use", "steps": "close-start" },
+    { "do": "use", "steps": "open-round" },
+    { "do": "use", "steps": "locked", "with": { "card": "start" } },
+    { "do": "screenshot", "name": "locked", "on": { "id": "premium.card.start" } },
+    { "do": "launch", "arguments": ["-PilotShowAccess"] },
+    { "do": "use", "steps": "started" },
+    { "do": "use", "steps": "no-card" }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "schema": "e2e/1.0",
+  "title": "The same touch plays, and brings no card",
+  "steps": [
+    { "do": "use", "steps": "play" },
+    { "do": "expect", "on": { "id": "premium.text" }, "gone": true, "stays": 2 }
+  ]
+}

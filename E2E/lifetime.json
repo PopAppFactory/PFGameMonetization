@@ -1,0 +1,28 @@
+{
+  "schema": "e2e/1.0",
+  "title": "The parent buys lifetime on the first card",
+  "about": "Nothing is bought when the App Store's sheet is closed, and the game is open after the purchase",
+  "launch": { "arguments": ["-PilotReset", "-PilotShowAccess", "-PilotGate", "pass"] },
+  "store": { "dialogs": "on" },
+  "steps": [
+    { "do": "expect", "on": { "id": "premium.card.start" } },
+    { "do": "tap", "on": { "id": "premium.button.lifetime" } },
+    { "do": "screenshot", "name": "app-store-sheet", "on": { "id": "dismiss", "in": "system" } },
+    { "do": "store.cancel" },
+    { "do": "expect", "on": { "id": "premium.card.start" }, "stays": 3 },
+    { "do": "store.expect", "owned": [] },
+    { "do": "store.dialogs", "to": "off" },
+    { "do": "tap", "on": { "id": "premium.button.lifetime" } },
+    { "do": "expect", "on": { "id": "premium.access" }, "value": "lifetime" },
+    { "do": "store.expect", "owned": ["${lifetime}"], "renews": false },
+    { "do": "use", "steps": "menu" },
+    { "do": "use", "steps": "no-manage" },
+    { "do": "use", "steps": "open-round" },
+    { "do": "use", "steps": "plays" },
+    { "do": "launch", "arguments": ["-PilotShowAccess"] },
+    { "do": "use", "steps": "started" },
+    { "do": "use", "steps": "no-card" },
+    { "do": "use", "steps": "open-round" },
+    { "do": "use", "steps": "plays" }
+  ]
+}

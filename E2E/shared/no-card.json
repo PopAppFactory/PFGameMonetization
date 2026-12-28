@@ -1,0 +1,7 @@
+{
+  "schema": "e2e/1.0",
+  "title": "No card is up, and none comes",
+  "steps": [
+    { "do": "expect", "on": { "id": "premium.text" }, "gone": true, "stays": 4 }
+  ]
+}

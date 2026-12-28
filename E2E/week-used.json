@@ -1,0 +1,18 @@
+{
+  "schema": "e2e/1.0",
+  "title": "The Apple Account has had the free week before",
+  "about": "No second free week; with the package's simulated store",
+  "launch": { "arguments": ["-PilotReset", "-PilotShowAccess", "-PilotGate", "pass", "-PilotOffer", "used"] },
+  "store": {},
+  "steps": [
+    { "do": "expect", "on": { "id": "premium.card.start" }, "label": "${premiumTitle}" },
+    { "do": "expect", "on": { "id": "premium.text" }, "label": "${premiumText}" },
+    { "do": "expect", "on": { "id": "premium.button.monthly" }, "label": "${monthlyPrice} / month", "value": "Renews monthly" },
+    { "do": "screenshot", "name": "start-card", "on": { "id": "premium.card.start" } },
+    { "do": "tap", "on": { "id": "premium.button.monthly" } },
+    { "do": "expect", "on": { "id": "premium.access" }, "value": "subscribed" },
+    { "do": "use", "steps": "menu" },
+    { "do": "use", "steps": "open-round" },
+    { "do": "use", "steps": "plays" }
+  ]
+}

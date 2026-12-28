@@ -5,7 +5,7 @@ subscription, whose first 7 days are free, and a lifetime purchase, through Stor
 the rule that decides whether a game can be played, and the cards that offer the purchase, with a
 layer for apps built on CombineRIBs and SpriteKit.
 
-**Status, 2026-12-26:** version 0.2.0. [CHANGELOG.md](CHANGELOG.md) says what each version changes, and
+**Status, 2026-12-28:** version 0.2.1. [CHANGELOG.md](CHANGELOG.md) says what each version changes, and
 what an app changes to take it.
 
 Public so that apps and their CI resolve it without credentials. The code is proprietary: see
@@ -40,7 +40,7 @@ Add it to the app's `Package.swift`:
 ```swift
 .package(
   url: "https://github.com/PopAppFactory/PFGameMonetization.git",
-  .upToNextMinor(from: "0.2.0")),
+  .upToNextMinor(from: "0.2.1")),
 ```
 
 A version is a tag `MAJOR.MINOR.PATCH` with no `v`, as the foundation packages tag theirs. While
@@ -140,6 +140,63 @@ the card has gone. Its escape gesture closes a card that has a close icon.
 `Playground/UITests/PlaygroundUITests.swift` shows the queries. While a purchase runs, the card's
 buttons and links are disabled, and no element stands for them.
 
+### End-to-end tests
+
+`E2E/` holds 20 tests of the purchase that every app on this package can run. They cover the first
+start, both plans, the App Store's own sheet, refunds and Ask to Buy. They also cover a purchase that
+does not go through, the parents' gate, the links and VoiceOver.
+
+The tests drive a Debug build in a simulator, with a StoreKit test session and the pilot's launch
+arguments. The app links nothing for them. Each test is a JSON file in the format `e2e/1.0`. The
+command [`e2e`](https://github.com/modaal-agent/modaal-e2e) runs them.
+
+An app takes them in with the `settings.json` of its own folder of tests:
+
+```json
+{
+  "schema": "e2e/1.0",
+  "include": [{ "package": "PFGameMonetization", "folder": "E2E" }],
+  "values": {
+    "name": "My Game",
+    "monthly": "com.example.mygame.monthly",
+    "monthlyPrice": "$1.99",
+    "lifetime": "com.example.mygame.lifetime",
+    "lifetimePrice": "$12.99",
+    "startText": "Enjoy all six games.",
+    "premiumTitle": "My Game Premium: six games & endless play",
+    "premiumText": "Unlock all six games.",
+    "menuSays": "Settings Button"
+  },
+  "defaults": { "store": { "config": "../MyGame.storekit" } }
+}
+```
+
+The app gives these values:
+
+| value | what |
+| --- | --- |
+| `name` | the app's name in the start card's title and in the product's name, "My Game Premium monthly" |
+| `monthly`, `lifetime` | the product IDs |
+| `monthlyPrice`, `lifetimePrice` | their prices in the `.storekit` file |
+| `startText`, `premiumTitle`, `premiumText` | the app's own English texts on the cards |
+| `menuSays` | what VoiceOver says once a card has closed and the menu is back; `""` for a menu without elements |
+| `offlineText`, `manage`, `link` | where they differ from `E2E/settings.json`: the offline card's text, the identifier of Manage subscription, and what VoiceOver says after a link's name |
+
+The app also gives the steps that depend on its screens, a file each in `shared/`:
+
+| steps | what they do |
+| --- | --- |
+| `menu` | wait until the menu takes touches |
+| `open-round`, `close-round` | go from the menu to a screen with a locked touch, and back |
+| `touch` | make the locked touch, the one that raises a card without Premium |
+| `hold` | hold a finger on that screen for 25 s, or carry a piece for that long |
+| `find-manage` | go from the menu to where Manage subscription is |
+| `no-manage` | see that Manage subscription is missing there, and go back to the menu |
+
+A file in the app's folder replaces the file of `E2E/` with the same name. An app writes its own
+`play` when its unlocked touch does more than the locked one. An app whose gate asks for no year of
+birth writes its own `gate-fail`, `gate` and `voiceover-purchase`.
+
 ### An app with its own UI
 
 An app without CombineRIBs and SpriteKit links `PFGameMonetizationCore` alone. Steps 1, 3 and 5
@@ -179,6 +236,7 @@ Where the tests live decides how they link `PFGameMonetizationTesting`:
 | `Sources/PFGameMonetizationCoreTesting` | the core's test doubles |
 | `Sources/PFGameMonetizationTesting` | the same, with the parents' gate's stub |
 | `Tests/` | the package's tests |
+| `E2E/` | end-to-end tests of the purchase that every app on the package takes in; `shared/` holds their steps |
 | `Playground/` | an app on the package, with its unit and UI tests; `project.yml` is its XcodeGen spec |
 | `Playground/scripts/generate-project.sh` | writes `Playground.xcodeproj` and pins it to the root `Package.resolved` |
 | `Playground/scripts/draw-textures.swift` | draws the playground's plain textures into `Resources/Assets.xcassets` |

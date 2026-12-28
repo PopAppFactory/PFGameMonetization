@@ -1,0 +1,25 @@
+{
+  "schema": "e2e/1.0",
+  "title": "A family that already has Premium opens the app",
+  "about": "Subscribers, lifetime owners and earlier buyers see no card; with the package's simulated store",
+  "launch": { "arguments": ["-PilotReset", "-PilotShowAccess", "-PilotGate", "pass", "-PilotOwns", "subscribed"] },
+  "store": {},
+  "steps": [
+    { "do": "use", "steps": "started" },
+    { "do": "use", "steps": "no-card" },
+    { "do": "use", "steps": "find-manage" },
+    { "do": "screenshot", "name": "manage", "on": { "id": "${manage}" } },
+    { "do": "launch", "arguments": ["-PilotShowAccess", "-PilotGate", "pass", "-PilotOwns", "lifetime"] },
+    { "do": "use", "steps": "started" },
+    { "do": "use", "steps": "no-card" },
+    { "do": "use", "steps": "no-manage" },
+    { "do": "use", "steps": "open-round" },
+    { "do": "use", "steps": "plays" },
+    { "do": "launch", "arguments": ["-PilotShowAccess", "-PilotGate", "pass", "-PilotRecord", "earlierBuyer"] },
+    { "do": "use", "steps": "started" },
+    { "do": "use", "steps": "no-card" },
+    { "do": "use", "steps": "no-manage" },
+    { "do": "use", "steps": "open-round" },
+    { "do": "use", "steps": "plays" }
+  ]
+}
