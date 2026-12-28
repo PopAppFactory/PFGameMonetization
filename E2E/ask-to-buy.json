@@ -5,7 +5,7 @@
   "store": {},
   "steps": [
     { "do": "store.askToBuy" },
-    { "do": "expect", "on": { "id": "premium.card.start" }, "timeout": 20 },
+    { "do": "expect", "on": { "id": "premium.card.start" } },
     { "do": "tap", "on": { "id": "premium.button.monthly" } },
     { "do": "expect", "on": { "id": "premium.card.pending" }, "label": "Subscription is pending user action" },
     { "do": "screenshot", "name": "pending-card", "on": { "id": "premium.card.pending" } },

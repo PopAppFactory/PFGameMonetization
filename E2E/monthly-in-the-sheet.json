@@ -6,7 +6,7 @@
   "launch": { "arguments": ["-PilotReset", "-PilotShowAccess", "-PilotGate", "pass"] },
   "store": { "dialogs": "on" },
   "steps": [
-    { "do": "tap", "on": { "id": "premium.button.monthly" }, "timeout": 20 },
+    { "do": "tap", "on": { "id": "premium.button.monthly" } },
     { "do": "screenshot", "name": "app-store-sheet", "on": { "id": "pay-now", "in": "system" } },
     { "do": "expect", "on": { "label": "${name} Premium monthly", "in": "system" } },
     { "do": "expect", "on": { "label": "1-week free trial", "in": "system" } },

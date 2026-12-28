@@ -3,17 +3,17 @@
   "title": "Looks: the five cards and the wait, for a person to look at",
   "steps": [
     { "do": "launch", "arguments": ["-PilotPopup", "trialStart"] },
-    { "do": "screenshot", "name": "start", "on": { "id": "premium.card.start" }, "timeout": 20 },
+    { "do": "screenshot", "name": "start", "on": { "id": "premium.card.start" } },
     { "do": "launch", "arguments": ["-PilotPopup", "trialEnded"] },
-    { "do": "screenshot", "name": "ended", "on": { "id": "premium.card.ended" }, "timeout": 20 },
+    { "do": "screenshot", "name": "ended", "on": { "id": "premium.card.ended" } },
     { "do": "launch", "arguments": ["-PilotPopup", "premium"] },
-    { "do": "screenshot", "name": "premium", "on": { "id": "premium.card.premium" }, "timeout": 20 },
+    { "do": "screenshot", "name": "premium", "on": { "id": "premium.card.premium" } },
     { "do": "launch", "arguments": ["-PilotPopup", "pending"] },
-    { "do": "screenshot", "name": "pending", "on": { "id": "premium.card.pending" }, "timeout": 20 },
+    { "do": "screenshot", "name": "pending", "on": { "id": "premium.card.pending" } },
     { "do": "launch", "arguments": ["-PilotPopup", "offline"] },
-    { "do": "screenshot", "name": "offline", "on": { "id": "premium.card.offline" }, "timeout": 20 },
+    { "do": "screenshot", "name": "offline", "on": { "id": "premium.card.offline" } },
     { "do": "use", "steps": "show-wait" },
-    { "do": "expect", "on": { "id": "premium.wait" }, "stays": 1, "timeout": 20 },
+    { "do": "expect", "on": { "id": "premium.wait" }, "stays": 1 },
     { "do": "screenshot", "name": "wait" }
   ]
 }

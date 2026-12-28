@@ -5,7 +5,7 @@
   "launch": { "arguments": ["-PilotReset", "-PilotShowAccess"] },
   "store": {},
   "steps": [
-    { "do": "expect", "on": { "id": "premium.card.start" }, "timeout": 20 },
+    { "do": "expect", "on": { "id": "premium.card.start" } },
     { "do": "tap", "on": { "id": "premium.button.lifetime" } },
     { "do": "use", "steps": "gate-fail" },
     { "do": "expect", "on": { "id": "premium.card.start" } },

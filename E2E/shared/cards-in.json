@@ -3,8 +3,8 @@
   "title": "The start card and the Premium card, language ${language}",
   "steps": [
     { "do": "launch", "arguments": ["-PilotPopup", "trialStart"], "language": "${language}" },
-    { "do": "screenshot", "name": "${language}-start", "on": { "id": "premium.card.start" }, "timeout": 20 },
+    { "do": "screenshot", "name": "${language}-start", "on": { "id": "premium.card.start" } },
     { "do": "launch", "arguments": ["-PilotPopup", "premium"], "language": "${language}" },
-    { "do": "screenshot", "name": "${language}-premium", "on": { "id": "premium.card.premium" }, "timeout": 20 }
+    { "do": "screenshot", "name": "${language}-premium", "on": { "id": "premium.card.premium" } }
   ]
 }

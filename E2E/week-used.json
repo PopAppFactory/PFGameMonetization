@@ -5,7 +5,7 @@
   "launch": { "arguments": ["-PilotReset", "-PilotShowAccess", "-PilotGate", "pass", "-PilotOffer", "used"] },
   "store": {},
   "steps": [
-    { "do": "expect", "on": { "id": "premium.card.start" }, "label": "${premiumTitle}", "timeout": 20 },
+    { "do": "expect", "on": { "id": "premium.card.start" }, "label": "${premiumTitle}" },
     { "do": "expect", "on": { "id": "premium.text" }, "label": "${premiumText}" },
     { "do": "expect", "on": { "id": "premium.button.monthly" }, "label": "${monthlyPrice} / month", "value": "Renews monthly" },
     { "do": "screenshot", "name": "start-card", "on": { "id": "premium.card.start" } },

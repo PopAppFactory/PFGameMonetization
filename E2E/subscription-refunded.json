@@ -17,7 +17,7 @@
     { "do": "use", "steps": "close-round" },
     { "do": "use", "steps": "no-card" },
     { "do": "launch", "arguments": ["-PilotShowAccess"] },
-    { "do": "expect", "on": { "id": "premium.card.ended" }, "timeout": 20 },
+    { "do": "expect", "on": { "id": "premium.card.ended" } },
     { "do": "screenshot", "name": "ended-card", "on": { "id": "premium.card.ended" } }
   ]
 }

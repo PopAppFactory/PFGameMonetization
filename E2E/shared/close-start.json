@@ -2,7 +2,7 @@
   "schema": "e2e/1.0",
   "title": "Close the start card that comes by itself",
   "steps": [
-    { "do": "expect", "on": { "id": "premium.card.start" }, "timeout": 20 },
+    { "do": "expect", "on": { "id": "premium.card.start" } },
     { "do": "tap", "on": { "id": "premium.button.close" } },
     { "do": "use", "steps": "menu" }
   ]

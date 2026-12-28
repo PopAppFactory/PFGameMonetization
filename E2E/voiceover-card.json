@@ -4,7 +4,7 @@
   "launch": { "arguments": ["-PilotReset"] },
   "store": {},
   "steps": [
-    { "do": "expect", "on": { "id": "premium.card.start" }, "timeout": 20 },
+    { "do": "expect", "on": { "id": "premium.card.start" } },
     {
       "do": "voiceOver",
       "reads": [

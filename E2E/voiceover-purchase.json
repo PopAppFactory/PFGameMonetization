@@ -5,7 +5,7 @@
   "launch": { "arguments": ["-PilotReset", "-PilotOwns", "nothing"], "voiceOver": true },
   "store": {},
   "steps": [
-    { "do": "voiceOver.expect", "says": "Try ${name} Premium free for 7 days Heading", "timeout": 20 },
+    { "do": "voiceOver.expect", "says": "Try ${name} Premium free for 7 days Heading" },
     { "do": "tap", "on": { "id": "premium.button.lifetime" } },
     { "do": "voiceOver.expect", "says": "Parents zone Heading" },
     {
