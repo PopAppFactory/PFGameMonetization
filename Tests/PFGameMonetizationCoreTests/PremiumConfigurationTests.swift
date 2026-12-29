@@ -43,10 +43,17 @@ final class PremiumConfigurationTests: XCTestCase {
     XCTAssertFalse(rule.isEarlierBuyer(OriginalDownload(build: "26121501", purchaseDate: cutOff)))
   }
 
-  func testADateWithoutATimeIsMidnightUTC() {
-    var info = full
-    info["PREMIUM_LEGACY_DATE"] = "2017-09-01"
-    XCTAssertEqual(PremiumConfiguration(infoDictionary: info).cutOffDate, cutOff)
+  func testItReadsADateAndTimeOrADateAlone() {
+    for text in [
+      "2017-09-01T00:00:00Z", "2017-09-01T00:00:00.000Z", "2017-09-01T02:00:00+02:00",
+      "2017-08-31T19:00:00-05:00", "2017-09-01", " 2017-09-01 ",
+    ] {
+      var info = full
+      info["PREMIUM_LEGACY_DATE"] = text
+      let configuration = PremiumConfiguration(infoDictionary: info)
+      XCTAssertEqual(configuration.cutOffDate, cutOff, text)
+      XCTAssertEqual(configuration.problems, [], text)
+    }
   }
 
   func testAMissingOrEmptyKeyIsReported() {
@@ -68,13 +75,23 @@ final class PremiumConfigurationTests: XCTestCase {
     XCTAssertFalse(configuration.earlierBuyerRule.isEarlierBuyer(OriginalDownload(build: "1", purchaseDate: .distantPast)))
   }
 
-  func testADateThatDoesNotParseIsReported() {
-    var info = full
-    info["PREMIUM_LEGACY_DATE"] = "September 2017"
-    let configuration = PremiumConfiguration(infoDictionary: info)
-    XCTAssertNil(configuration.cutOffDate)
-    XCTAssertEqual(configuration.problems, [.unreadableCutOffDate("September 2017")])
-    XCTAssertFalse(configuration.earlierBuyerRule.isEarlierBuyer(OriginalDownload(build: "1", purchaseDate: .distantPast)))
+  func testATextInAnyOtherFormIsReportedAndNobodyIsAnEarlierBuyer() {
+    for text in [
+      "September 2017", "01-09-17", "17-09-01", "01-09-2017", "01.09.2017", "09/01/2017", "2017-9-1", "20170901",
+      "12017-09-01", "2017-09-01 and later", "2017-09-01 00:00:00Z", "2017-09-01T00:00:00", "2017-09-01T00:00Z",
+      "17-09-01T00:00:00Z", "2017-09-01T00:00:00Zulu", "2017-09-01T00:00:00+0200", "1504224000",
+    ] {
+      assertUnreadable(text)
+    }
+  }
+
+  func testADayOrATimeThatDoesNotExistIsReported() {
+    for text in [
+      "2017-02-29", "2017-02-30T00:00:00Z", "2017-13-01", "2017-09-31", "2017-09-00", "2017-09-01T25:00:00Z",
+      "2017-09-01T24:00:00Z", "2017-09-01T00:60:00Z", "2017-09-01T00:00:00+25:00",
+    ] {
+      assertUnreadable(text)
+    }
   }
 
   func testAnAppsOwnRuleWinsAndNeedsNoDate() {
@@ -85,5 +102,15 @@ final class PremiumConfigurationTests: XCTestCase {
     XCTAssertEqual(configuration.problems, [])
     XCTAssertTrue(configuration.earlierBuyerRule.isEarlierBuyer(OriginalDownload(build: "2017.7.16", purchaseDate: .now)))
     XCTAssertFalse(configuration.earlierBuyerRule.isEarlierBuyer(OriginalDownload(build: "26121501", purchaseDate: .distantPast)))
+  }
+
+  private func assertUnreadable(_ text: String, line: UInt = #line) {
+    var info = full
+    info["PREMIUM_LEGACY_DATE"] = text
+    let configuration = PremiumConfiguration(infoDictionary: info)
+    XCTAssertNil(configuration.cutOffDate, text, line: line)
+    XCTAssertEqual(configuration.problems, [.unreadableCutOffDate(text)], text, line: line)
+    let download = OriginalDownload(build: "1", purchaseDate: .distantPast)
+    XCTAssertFalse(configuration.earlierBuyerRule.isEarlierBuyer(download), text, line: line)
   }
 }

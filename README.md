@@ -67,9 +67,10 @@ The playground in `Playground/` is a complete app that does each step below.
 
 1. **Info.plist.** Set `IN_APP_PURCHASE_PRODUCT_ID_SUBSCRIPTION_MONTHLY`,
    `IN_APP_PURCHASE_PRODUCT_ID_LIFETIME`, `PREMIUM_LEGACY_DATE` (the moment the app went free,
-   such as `2017-09-01T00:00:00Z`), `PRIVACY_LINK` and `TERMS_LINK`. `PremiumConfiguration()`
-   reads them, and logs each one it cannot use. While `PREMIUM_LEGACY_DATE` is empty nobody counts
-   as an earlier buyer, and an update that sets it finds them. An app whose older version sold
+   as `2017-09-01T00:00:00Z`, or as `2017-09-01` for that day's midnight in UTC), `PRIVACY_LINK`
+   and `TERMS_LINK`. `PremiumConfiguration()` reads them, and logs each one it cannot use. While
+   `PREMIUM_LEGACY_DATE` is empty, or holds a date in any other form, nobody counts as an earlier
+   buyer, and an update that sets it finds them. An app whose older version sold
    one-time purchases also sets `PREMIUM_EARLIER_PRODUCT_IDS`, an array of their product IDs:
    whoever owns one has lifetime access.
 2. **The services.** Build one `PremiumServices` at the root, with a publisher that sends each time
