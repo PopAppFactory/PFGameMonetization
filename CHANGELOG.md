@@ -3,6 +3,17 @@
 Every release, newest first: the version, the date, and what a consumer pinning the previous
 version has to change.
 
+## 0.2.3, 2026-12-29
+
+An app moving from 0.2.2 has nothing to change when its `PREMIUM_LEGACY_DATE` is written as
+`2017-09-01T00:00:00Z` or as `2017-09-01`.
+
+- **`PREMIUM_LEGACY_DATE` in any other form is refused.** `PremiumConfiguration` reports it as
+  `.unreadableCutOffDate` and logs it, and nobody counts as an earlier buyer until it is corrected.
+  0.2.2 read `01-09-17` as a day in the year 1 without a word, so every earlier buyer would have been
+  asked to pay again. It also left out a time it could not read, ignored text after a date, and made
+  2 March of 30 February.
+
 ## 0.2.2, 2026-12-28
 
 An app moving from 0.2.1 has nothing to change.
