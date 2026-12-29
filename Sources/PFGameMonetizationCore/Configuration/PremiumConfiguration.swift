@@ -12,7 +12,8 @@ public struct PremiumConfiguration: Sendable {
   public enum Key {
     public static let monthlyProductID = "IN_APP_PURCHASE_PRODUCT_ID_SUBSCRIPTION_MONTHLY"
     public static let lifetimeProductID = "IN_APP_PURCHASE_PRODUCT_ID_LIFETIME"
-    /// The moment the app went free, ISO 8601 in UTC, such as `2017-09-01T00:00:00Z`.
+    /// The moment the app went free, in one of two ISO 8601 forms: `2017-09-01T00:00:00Z`, where an
+    /// offset such as `+02:00` can stand for the `Z`, or `2017-09-01`, that day's midnight in UTC.
     public static let cutOffDate = "PREMIUM_LEGACY_DATE"
     public static let privacyLink = "PRIVACY_LINK"
     public static let termsLink = "TERMS_LINK"
@@ -25,7 +26,8 @@ public struct PremiumConfiguration: Sendable {
   public enum Problem: Equatable, Sendable {
     /// The key is absent or empty.
     case missing(String)
-    /// `PREMIUM_LEGACY_DATE` holds this text, which is not an ISO 8601 date.
+    /// `PREMIUM_LEGACY_DATE` holds this text, which has neither of the key's two forms, or names a
+    /// day that does not exist.
     case unreadableCutOffDate(String)
   }
 
@@ -124,15 +126,28 @@ public struct PremiumConfiguration: Sendable {
 
   private static let logger = Logger(subsystem: "PFGameMonetization", category: "configuration")
 
+  /// The date `text` names, in one of the two forms of ``Key/cutOffDate``.
+  ///
+  /// `ISO8601DateFormatter` alone reads `01-09-17` as a day in the year 1, drops what it cannot read
+  /// after a date, and makes 2 March of 30 February. Each would move the cut-off without a word.
   private static func date(from text: String) -> Date? {
+    let form = #/
+      (?<day> [0-9]{4}-[0-9]{2}-[0-9]{2} )
+      (?<time>
+        T (?: [01][0-9] | 2[0-3] ) : [0-5][0-9] : [0-5][0-9]
+        (?<fraction> \.[0-9]+ )?
+        (?: Z | [+\-] (?: 0[0-9] | 1[0-4] ) : [0-5][0-9] )
+      )?
+      /#
+    guard let match = text.wholeMatch(of: form) else { return nil }
     let formatter = ISO8601DateFormatter()
     formatter.timeZone = TimeZone(identifier: "UTC")
-    for options: ISO8601DateFormatter.Options in [
-      [.withInternetDateTime], [.withInternetDateTime, .withFractionalSeconds], [.withFullDate],
-    ] {
-      formatter.formatOptions = options
-      if let date = formatter.date(from: text) { return date }
-    }
-    return nil
+    formatter.formatOptions = [.withFullDate]
+    let day = String(match.day)
+    guard let midnight = formatter.date(from: day), formatter.string(from: midnight) == day else { return nil }
+    guard match.time != nil else { return midnight }
+    formatter.formatOptions = [.withInternetDateTime]
+    if match.fraction != nil { formatter.formatOptions.insert(.withFractionalSeconds) }
+    return formatter.date(from: text)
   }
 }
