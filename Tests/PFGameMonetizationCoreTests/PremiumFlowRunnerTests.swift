@@ -37,15 +37,57 @@ final class PremiumFlowRunnerTests: XCTestCase {
     output.calls = []
     runner.send(.gatePassed)
     XCTAssertEqual(output.calls, ["gate down", "show start", "busy"])
+    clock.advance(by: PremiumFlowRunner.cardArrival)
     XCTAssertEqual(access.calls, [.purchase(.monthly)])
     clock.advance(by: PremiumFlowMachine.closeDelay)
     XCTAssertEqual(output.calls.suffix(2), ["hide", "closed"])
+  }
+
+  func testThePurchaseWaitsForTheCardToStand() {
+    access = PremiumAccessStub(access: .checking, purchaseOutcome: nil)
+    open(.start)
+    clock.advance(by: 60)
+    runner.send(.action(.choose(.monthly)))
+    runner.send(.gatePassed)
+    clock.advance(by: PremiumFlowRunner.cardArrival - 0.1)
+    XCTAssertEqual(output.calls.suffix(2), ["show start", "busy"])
+    XCTAssertEqual(access.calls, [])
+    clock.advance(by: 0.1)
+    XCTAssertEqual(access.calls, [.purchase(.monthly)])
+  }
+
+  func testARestoreWaitsForTheCardToStand() {
+    access.restoreEndsAtOnce = false
+    open(.start)
+    runner.send(.action(.restore))
+    runner.send(.gatePassed)
+    XCTAssertEqual(access.calls, [])
+    clock.advance(by: PremiumFlowRunner.cardArrival)
+    XCTAssertEqual(access.calls, [.restore])
+  }
+
+  func testACardThatStandsHoldsNothing() {
+    access = PremiumAccessStub(access: .ended, purchaseOutcome: nil)
+    open(.premium)
+    clock.advance(by: PremiumFlowRunner.cardArrival)
+    runner.send(.action(.buy(.lifetime)))
+    XCTAssertEqual(access.calls, [.purchase(.lifetime)])
+  }
+
+  func testAFlowStoppedWhileTheCardArrivesBuysNothing() {
+    open(.start)
+    runner.send(.action(.choose(.monthly)))
+    runner.send(.gatePassed)
+    runner.stop()
+    clock.advance(by: 60)
+    XCTAssertEqual(access.calls, [])
   }
 
   func testARestoreDimsTheCardUntilItEnds() {
     access = PremiumAccessStub(access: .ended)
     access.restoreEndsAtOnce = false
     open(.premium)
+    clock.advance(by: PremiumFlowRunner.cardArrival)
     runner.send(.action(.restore))
     XCTAssertEqual(output.calls, ["show premium", "sound", "busy"])
     access.endRestore()
@@ -93,6 +135,7 @@ final class PremiumFlowRunnerTests: XCTestCase {
     XCTAssertEqual(output.calls.last, "gate up")
     clock.advance(by: 0.1)
     XCTAssertEqual(output.calls.suffix(3), ["gate down", "show start", "busy"])
+    clock.advance(by: PremiumFlowRunner.cardArrival)
     XCTAssertEqual(access.calls, [.purchase(.lifetime)])
   }
 
