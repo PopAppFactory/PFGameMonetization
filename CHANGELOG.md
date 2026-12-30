@@ -3,7 +3,7 @@
 Every release, newest first: the version, the date, and what a consumer pinning the previous
 version has to change.
 
-## 0.2.4, 2026-12-30
+## 0.2.4, 2026-12-31
 
 An app moving from 0.2.3 has nothing to change. A unit test that passes the gate and then expects the
 purchase has to move its clock on by `PremiumFlowRunner.cardArrival` first.
