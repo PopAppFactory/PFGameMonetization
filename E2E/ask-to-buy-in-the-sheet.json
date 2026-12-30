@@ -1,0 +1,23 @@
+{
+  "schema": "e2e/1.0",
+  "title": "Ask to Buy, asked for in the App Store's own messages",
+  "about": "The request waits while the app comes back from the messages, and nothing opens before the parent approves. On an iPhone held sideways the sheet's button is off the screen, so this one is for the iPad",
+  "device": "ipad",
+  "launch": { "arguments": ["-PilotReset", "-PilotShowAccess", "-PilotGate", "pass"] },
+  "store": { "dialogs": "on" },
+  "steps": [
+    { "do": "store.askToBuy" },
+    { "do": "tap", "on": { "id": "premium.button.monthly" } },
+    { "do": "screenshot", "name": "app-store-sheet", "on": { "id": "pay-now", "in": "system" } },
+    { "do": "tap", "on": { "id": "pay-now", "in": "system" } },
+    { "do": "expect", "on": { "label": "OK", "in": "system" }, "note": "The App Store asks whether to ask the parent" },
+    { "do": "pause", "seconds": 20, "note": "StoreKit reads the purchases anew once its copy is 15 s old" },
+    { "do": "tap", "on": { "label": "OK", "in": "system" } },
+    { "do": "expect", "on": { "id": "premium.card.pending" } },
+    { "do": "expect", "on": { "id": "premium.card.pending" }, "stays": 5 },
+    { "do": "expect", "on": { "id": "premium.access" }, "value": "notStarted" },
+    { "do": "store.approve", "product": "${monthly}" },
+    { "do": "expect", "on": { "id": "premium.card.pending" }, "gone": true },
+    { "do": "expect", "on": { "id": "premium.access" }, "value": "subscribed" }
+  ]
+}
