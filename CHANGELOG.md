@@ -3,6 +3,23 @@
 Every release, newest first: the version, the date, and what a consumer pinning the previous
 version has to change.
 
+## 0.2.4, 2026-12-31
+
+An app moving from 0.2.3 has nothing to change. A unit test that passes the gate and then expects the
+purchase has to move its clock on by `PremiumFlowRunner.cardArrival` first.
+
+- **The App Store's sheet comes once the card stands.** Past the gate, 0.2.3 asked for the purchase
+  while the card was on its way back up. The sheet makes the app inactive, so the card could stop
+  halfway and stay there behind the sheet. A purchase and a restore now wait 0.6 s after a card comes
+  up, `PremiumFlowRunner.cardArrival`. An app with its own cards gets the same.
+- **An Ask to Buy request for the monthly plan waits in Xcode's test store too.** That store, on iOS
+  27.2 and 27.3, lists the request as bought once the app comes back to the front. 0.2.3 believed it:
+  the pending card closed by itself, and the app opened before the parent had answered. The App Store
+  lists nothing before the approval, so this changes Debug builds alone. For lifetime the test store
+  gives nothing to tell a request by, and the app still opens too early there.
+- **`E2E/`** has a 21st test, `ask-to-buy-in-the-sheet`, for the iPad. `ask-to-buy` now leaves the app
+  and comes back while the request waits.
+
 ## 0.2.3, 2026-12-29
 
 An app moving from 0.2.2 has nothing to change when its `PREMIUM_LEGACY_DATE` is written as

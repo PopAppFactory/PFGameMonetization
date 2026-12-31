@@ -36,6 +36,10 @@ public protocol PremiumFlowOutput: AnyObject {
 /// keeps a runner for as long as the flow is up, sets `output`, and calls `start()`.
 public final class PremiumFlowRunner {
 
+  /// How long after a card comes up a purchase or a restore starts: the card stands by then. The App
+  /// Store's sheet makes the app inactive, which stops a card where it is, halfway up the screen.
+  public static let cardArrival: TimeInterval = 0.6
+
   /// How long after the gate comes up `-PilotGate` answers it: it stands by then.
   public static let pilotGateDelay: TimeInterval = 1
 
@@ -88,6 +92,7 @@ public final class PremiumFlowRunner {
     subscriptions.removeAll()
     closeTimer = nil
     gateTimer = nil
+    arrivalTimer = nil
     purchase = nil
     restore = nil
     queue = []
@@ -115,16 +120,20 @@ public final class PremiumFlowRunner {
   private var waitingForHide = false
   private var closeTimer: AnyCancellable?
   private var gateTimer: AnyCancellable?
+  /// Runs while a card is on its way up.
+  private var arrivalTimer: AnyCancellable?
   private var purchase: AnyCancellable?
   private var restore: AnyCancellable?
 
-  /// Runs the effects in order. A card on its way out holds the rest until it has left.
+  /// Runs the effects in order. A card on its way out holds the rest until it has left, and a card on
+  /// its way up holds what opens the App Store's sheet until it stands.
   private func drain() {
     guard !draining else { return }
     draining = true
     defer { draining = false }
-    while !waitingForHide, isRunning, !queue.isEmpty {
-      let effect = queue.removeFirst()
+    while !waitingForHide, isRunning, let effect = queue.first {
+      if effect.opensAppStoreSheet, arrivalTimer != nil { return }
+      queue.removeFirst()
       guard effect == .hideCard, let output else {
         run(effect)
         continue
@@ -142,6 +151,10 @@ public final class PremiumFlowRunner {
     switch effect {
     case let .showCard(card):
       output?.showCard(card)
+      arrivalTimer = clock.schedule(after: Self.cardArrival) { [weak self] in
+        self?.arrivalTimer = nil
+        self?.drain()
+      }
     case let .updateCard(card):
       output?.updateCard(card)
     case .hideCard:
@@ -184,6 +197,16 @@ public final class PremiumFlowRunner {
       output?.hideCard { [weak self] in
         self?.output?.flowDidClose()
       }
+    }
+  }
+}
+
+private extension PremiumFlowEffect {
+  /// Whether the App Store's sheet can come up over the card.
+  var opensAppStoreSheet: Bool {
+    switch self {
+    case .purchase, .restore: true
+    default: false
     }
   }
 }

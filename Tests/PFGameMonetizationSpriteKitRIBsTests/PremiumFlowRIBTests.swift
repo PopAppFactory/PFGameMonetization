@@ -73,8 +73,10 @@ final class PremiumFlowRIBTests: XCTestCase {
     dependency.gate.pass()
     XCTAssertNil(gate?.parent)
     XCTAssertTrue(router.children.isEmpty)
-    XCTAssertEqual(dependency.access.calls, [.purchase(.monthly)])
     XCTAssertEqual(flow.cardNode?.content.kind, .start)
+    XCTAssertEqual(dependency.access.calls, [], "the card is still on its way up")
+    dependency.clock.advance(by: PremiumFlowRunner.cardArrival)
+    XCTAssertEqual(dependency.access.calls, [.purchase(.monthly)])
     XCTAssertEqual(flow.cardNode?.isBusy, true, "the purchase landed; the card waits out the delay")
     XCTAssertEqual(listener.closes, 0)
 
@@ -100,6 +102,7 @@ final class PremiumFlowRIBTests: XCTestCase {
     open(.start)
     tap(.choose(.lifetime))
     dependency.gate.pass()
+    dependency.clock.advance(by: PremiumFlowRunner.cardArrival)
     XCTAssertEqual(dependency.access.calls, [.purchase(.lifetime)])
   }
 
@@ -176,6 +179,7 @@ final class PremiumFlowRIBTests: XCTestCase {
 
   // MARK: - Private
 
+  /// Opens the flow, and waits until its card stands.
   private func open(_ entry: PremiumFlowEntry, access: PremiumAccessStub = PremiumAccessStub(access: .checking)) {
     dependency = FlowDependencyStub(access: access)
     listener = FlowListenerSpy()
@@ -187,6 +191,7 @@ final class PremiumFlowRIBTests: XCTestCase {
     flow.layout(with: metrics)
     router.load()
     router.interactable.activate()
+    dependency.clock.advance(by: PremiumFlowRunner.cardArrival)
   }
 
   private func tap(_ action: PremiumCardAction, file: StaticString = #filePath, line: UInt = #line) {

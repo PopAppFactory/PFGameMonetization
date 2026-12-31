@@ -143,7 +143,7 @@ buttons and links are disabled, and no element stands for them.
 
 ### End-to-end tests
 
-`E2E/` holds 20 tests of the purchase that every app on this package can run. They cover the first
+`E2E/` holds 21 tests of the purchase that every app on this package can run. They cover the first
 start, both plans, the App Store's own sheet, refunds and Ask to Buy. They also cover a purchase that
 does not go through, the parents' gate, the links and VoiceOver.
 
