@@ -3,7 +3,7 @@
 Every release, newest first: the version, the date, and what a consumer pinning the previous
 version has to change.
 
-## 0.2.5, not tagged yet
+## 0.2.5, 2027-01-01
 
 An app moving from 0.2.4 has nothing to change. Its cards look the same on an iPad and on an iPhone
 held sideways, but for a line of terms that takes two lines: its lines now come out near one length.
