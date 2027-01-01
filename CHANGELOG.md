@@ -43,6 +43,8 @@ There a finger also finds a link of the card from the dot before it to the dot a
   the start card's buttons there, "$1.99 / month" and "$12.99 lifetime", with their terms under them.
 - **The end-to-end tests take more of the cards' words as values**, for an app that words them itself. Their
   defaults are the words the tests had.
+- **`slowAnswer`**, a value of the end-to-end tests: after how many seconds the slow store of `store-slow`
+  answers. An app whose start takes long gives its own.
 
 ## 0.2.4, 2026-12-31
 

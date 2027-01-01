@@ -13,7 +13,7 @@
     { "do": "screenshot", "name": "offline-card", "on": { "id": "premium.card.offline" } },
     { "do": "tap", "on": { "id": "premium.button.ok" } },
     { "do": "use", "steps": "no-card" },
-    { "do": "launch", "arguments": ["-PilotShowAccess", "-PilotReset", "-PilotAnswerAfter", "12"] },
+    { "do": "launch", "arguments": ["-PilotShowAccess", "-PilotReset", "-PilotAnswerAfter", "${slowAnswer}"] },
     { "do": "expect", "on": { "id": "premium.wait" }, "stays": 1 },
     { "do": "screenshot", "name": "wait" },
     { "do": "expect", "on": { "id": "premium.card.start" } },
