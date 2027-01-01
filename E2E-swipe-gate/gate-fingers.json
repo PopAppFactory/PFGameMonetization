@@ -5,7 +5,7 @@
   "launch": { "arguments": ["-PilotReset", "-PilotOwns", "nothing"], "voiceOver": true },
   "store": {},
   "steps": [
-    { "do": "voiceOver.expect", "says": "Try ${name} Premium free for 7 days Heading" },
+    { "do": "voiceOver.expect", "says": "${startTitleBegins}${name}${startTitleEnds} Heading" },
     { "do": "tap", "on": { "id": "premium.button.lifetime" } },
     { "do": "expect", "on": { "id": "gate.text" }, "matches": "^${gateSpoken}$" }
   ]

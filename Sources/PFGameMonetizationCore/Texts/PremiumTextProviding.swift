@@ -17,6 +17,10 @@ public protocol PremiumTextProviding: AnyObject {
   func override(_ text: PremiumText) -> String?
   /// Whether `language` is written right to left. By default its character direction says.
   var isRightToLeft: Bool { get }
+  /// Whether the Premium card words its two plans as the start card does: the price on the button,
+  /// and the plan's terms under it. By default each button names its plan, as in "$1.99/month
+  /// (subscription)", and has no terms.
+  var premiumHasTerms: Bool { get }
 }
 
 public extension PremiumTextProviding {
@@ -30,5 +34,9 @@ public extension PremiumTextProviding {
 
   var isRightToLeft: Bool {
     PremiumTexts.isRightToLeft(language)
+  }
+
+  var premiumHasTerms: Bool {
+    false
   }
 }

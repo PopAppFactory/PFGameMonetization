@@ -156,14 +156,20 @@ public extension PremiumCard {
         buttons: [Button(action: .getPremium, title: texts.text(.endedButton(price: monthly)))],
         arrangement: .single, closeLabel: closeLabel)
     case .premium:
+      // It comes after a subscription has ended, and the App Store gives the free week once.
+      let buttons = texts.premiumHasTerms
+        ? [
+          Button(action: .buy(.monthly), title: texts.text(.startMonthly(price: monthly)), terms: texts.text(.startMonthlyTermsNoOffer)),
+          Button(action: .buy(.lifetime), title: texts.text(.startLifetime(price: lifetime)), terms: texts.text(.startLifetimeTerms)),
+        ]
+        : [
+          Button(action: .buy(.monthly), title: texts.text(.premiumMonthly(price: monthly))),
+          Button(action: .buy(.lifetime), title: texts.text(.premiumLifetime(price: lifetime))),
+        ]
       return PremiumCard(
         kind: .premium, showsArt: true,
         title: texts.text(.premiumTitle), text: texts.text(.premiumText),
-        buttons: [
-          Button(action: .buy(.monthly), title: texts.text(.premiumMonthly(price: monthly))),
-          Button(action: .buy(.lifetime), title: texts.text(.premiumLifetime(price: lifetime))),
-        ],
-        arrangement: .column, links: legal, closeLabel: closeLabel)
+        buttons: buttons, arrangement: .column, links: legal, closeLabel: closeLabel)
     case .pending:
       return PremiumCard(
         kind: .pending, showsArt: false,

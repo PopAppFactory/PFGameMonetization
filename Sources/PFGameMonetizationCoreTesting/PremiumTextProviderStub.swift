@@ -12,6 +12,7 @@ public final class PremiumTextProviderStub: PremiumTextProviding {
   public var overrides: [PremiumText: String] = [:]
   /// `nil` reads the language's character direction.
   public var rightToLeft: Bool?
+  public var premiumHasTerms = false
 
   public init(language: String = "en") {
     self.language = language
