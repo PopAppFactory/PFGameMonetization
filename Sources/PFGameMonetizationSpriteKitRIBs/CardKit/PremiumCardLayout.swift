@@ -89,6 +89,16 @@ public struct PremiumCardLayout: Equatable {
   /// their type shrinks until the line is as wide as the buttons, and no further than `smallestLink`.
   /// Where even that runs off the card, they share the line in equal parts.
   public var linksStayOnOneLine: Bool
+  /// The height of every card, where an app's cards are all as large as its own popups; nil for a card
+  /// as tall as what is on it. The title then stands at the top of the card, the links at its bottom,
+  /// and the buttons between them. On a card without links everything stands together in the middle.
+  /// The type shrinks until it all has room.
+  public var height: CGFloat?
+  /// The room under the links, where it is not `padding`. A link's target is taller than its text, so
+  /// the text stands higher than a button would.
+  public var paddingUnderLinks: CGFloat?
+  /// Whether a card's only button is as wide as `buttonsWidth`. By default its title says how wide.
+  public var isSingleButtonWide: Bool
 
   /// The standard layout for a scene.
   public static func standard(for metrics: PremiumSceneMetrics) -> PremiumCardLayout {
@@ -137,7 +147,10 @@ public struct PremiumCardLayout: Equatable {
       columnStandsInARow: shorterSide <= 700,
       isNarrow: false,
       isTitleUnderArtWide: false,
-      linksStayOnOneLine: false)
+      linksStayOnOneLine: false,
+      height: nil,
+      paddingUnderLinks: nil,
+      isSingleButtonWide: false)
     return sizeClass == .compact && safeArea.width <= narrowWidth ? layout.narrowed : layout
   }
 
@@ -178,9 +191,12 @@ public struct PremiumCardLayout: Equatable {
       layout[keyPath: keyPath] *= factor
     }
     layout.buttonHeight = max(Self.minimumTarget, buttonHeight * factor)
+    layout.paddingUnderLinks = paddingUnderLinks.map { $0 * factor }
     return layout
   }
 
+  /// The height every card has: `height`, as far as the safe area has room for it.
+  var fixedHeight: CGFloat? { height.map { min($0, maximumHeight) } }
   /// The title's width: clear of the close icon on either side.
   public var titleWidth: CGFloat { cardWidth - padding * 2 - closeSide * 2 }
   /// The paragraph's width.

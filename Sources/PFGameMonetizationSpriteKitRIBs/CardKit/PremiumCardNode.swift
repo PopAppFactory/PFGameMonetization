@@ -75,19 +75,22 @@ public final class PremiumCardNode: PremiumPopoverHost {
 
     let art = art(layout, height: layout.artHeight) { skin.art(for: content, height: $0) }
     artNode = art?.node
-    let title = title(content.title, identifier: content.kind.identifier, isUnderArt: art != nil, layout: layout)
+    let title = cardTitle(isUnderArt: art != nil, layout: layout)
     titleLabel = title.label
     let text = paragraph(content.text, identifier: PremiumIdentifier.text, gap: layout.textToButtons, layout: layout)
     textLabel = text.label
     let buttons = buttonGroup(layout)
     let links = content.links.isEmpty ? nil : linkGroup(layout)
 
+    // With links, the free room of a card of a fixed height goes above and below the buttons.
     let pieces = [
-      art, title.piece, text.piece,
-      Piece(node: buttons.node, height: buttons.height, gap: layout.buttonsToLinks),
+      art, title.piece,
+      Piece(node: text.label, height: text.piece.height, gap: text.piece.gap, gapGrows: links != nil),
+      Piece(node: buttons.node, height: buttons.height, gap: layout.buttonsToLinks, gapGrows: links != nil),
       links.map { Piece(node: $0.node, height: $0.height) },
     ]
-    let size = stack(pieces.compactMap { $0 }, on: contentNode, layout: layout)
+    let size = stack(
+      pieces.compactMap { $0 }, on: contentNode, layout: layout, bottom: links == nil ? nil : layout.paddingUnderLinks)
     applyBusy()
     return size
   }
@@ -100,6 +103,17 @@ public final class PremiumCardNode: PremiumPopoverHost {
   // MARK: - Private
 
   private var contentNode = SKNode()
+
+  /// The title in the skin's own lines, or else in the kit's. VoiceOver reads a line end as a space.
+  private func cardTitle(isUnderArt: Bool, layout: PremiumCardLayout) -> (label: PremiumSpokenLabel, piece: Piece) {
+    let lines = skin.titleLines(of: content, layout: layout)
+    guard !lines.isEmpty else {
+      return title(content.title, identifier: content.kind.identifier, isUnderArt: isUnderArt, layout: layout)
+    }
+    return title(
+      lines, reading: content.title.replacingOccurrences(of: "\n", with: " "), identifier: content.kind.identifier,
+      upTo: isUnderArt && layout.isTitleUnderArtWide ? layout.textWidth : layout.titleWidth, layout: layout)
+  }
 
   private func apply(_ card: PremiumCard) {
     name = card.kind.identifier
@@ -126,7 +140,9 @@ public final class PremiumCardNode: PremiumPopoverHost {
       let item = items[0]
       let titleWidth = block(item.title, role: .button, size: layout.buttonTitleSize, lineHeight: layout.buttonTitleSize)
         .size(width: .greatestFiniteMagnitude).width
-      let width = min(layout.buttonsWidth, max(layout.buttonsWidth * 0.45, titleWidth + layout.buttonSidePadding * 2))
+      let width = layout.isSingleButtonWide
+        ? layout.buttonsWidth
+        : min(layout.buttonsWidth, max(layout.buttonsWidth * 0.45, titleWidth + layout.buttonSidePadding * 2))
       let column = buttonColumn(item, width: width, titleSize: titleSize(of: items, width: width, layout: layout), layout: layout)
       column.node.position = CGPoint(x: 0, y: 0)
       group.addChild(column.node)

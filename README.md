@@ -5,7 +5,7 @@ subscription, whose first 7 days are free, and a lifetime purchase, through Stor
 the rule that decides whether a game can be played, and the cards that offer the purchase, with a
 layer for apps built on CombineRIBs and SpriteKit.
 
-**Status, 2026-12-29:** version 0.2.3. [CHANGELOG.md](CHANGELOG.md) says what each version changes, and
+**Status, 2026-12-31:** version 0.2.4. [CHANGELOG.md](CHANGELOG.md) says what each version changes, and
 what an app changes to take it.
 
 Public so that apps and their CI resolve it without credentials. The code is proprietary: see
@@ -40,7 +40,7 @@ Add it to the app's `Package.swift`:
 ```swift
 .package(
   url: "https://github.com/PopAppFactory/PFGameMonetization.git",
-  .upToNextMinor(from: "0.2.3")),
+  .upToNextMinor(from: "0.2.4")),
 ```
 
 A version is a tag `MAJOR.MINOR.PATCH` with no `v`, as the foundation packages tag theirs. While
@@ -88,7 +88,7 @@ The playground in `Playground/` is a complete app that does each step below.
    in the same look that asks for a swipe with two fingers. The app words it in
    `PremiumSwipeGateTextProviding`, and can draw the swipe over its title. An app that is not for
    children can give `PremiumNoGate()`: a price then opens the App Store's sheet at once. Apple asks
-   each app in the Kids category for a gate before purchases and before links out of the app. Three
+   each app in the Kids category for a gate before purchases and before links out of the app. Four
    parts of a skin are easy to miss:
    - **A frame of the app's own.** The cards and the wait stand in the middle of the safe area.
      Override `cardArea(on:)` when the app draws a frame inside it.
@@ -100,6 +100,10 @@ The playground in `Playground/` is a complete app that does each step below.
      and the type are larger than on the same phone held sideways. A skin that sets sizes of its own
      in `layout(for:)` looks at `isNarrow`, and multiplies the sizes it is given rather than name new
      ones.
+   - **Popups of one size.** Where the app's own popups are all of one size, set `height` beside
+     `cardWidth` in `layout(for:)`. Every card is then that large, and its type shrinks until all of it
+     has room. `isNarrow` stands the plans one under the other there too. `titleLines(of:layout:)` letters
+     a title in the app's own lines, such as its name over a smaller line.
 
    While a card is up, the app holds what moves under it. SpriteKit starts every node of a scene
    again when the scene goes on, after the App Store's sheet has closed or the app has come back to
@@ -123,6 +127,8 @@ The playground in `Playground/` is a complete app that does each step below.
    `AccessibleSKView` of your own, from modaal-foundation-spritekit 0.1.4 or later. VoiceOver then
    reads the cards and the wait, and a UI test finds the same elements in every build, with no launch
    argument: see "What VoiceOver and a UI test find". The app does this for its parents' gate:
+   - Lay it out. The flow adds the gate's node to the scene and no more: a gate that waits for the
+     scene's next layout asks for one as it is built, or nobody sees it.
    - Give each key an `accessibilityLabel`, in the app's language, and an identifier.
    - On `PremiumPopoverHost`, return the gate's texts and keys from `readingOrder`. On another node,
      post `.screenChanged` when the gate is up and when it has gone.

@@ -17,7 +17,8 @@ public protocol PremiumGateListener: AnyObject {
 }
 
 /// Builds the app's parents' gate as a node RIB. The flow's router attaches it over the card, and
-/// detaches it when the listener answers.
+/// detaches it when the listener answers. The flow does not lay the gate out: one that waits for its
+/// scene to do so asks for it here.
 ///
 /// While the gate is up VoiceOver finds only what is on it. A gate on `PremiumPopoverHost` also tells
 /// VoiceOver when it is up and when it has gone; any other posts `.screenChanged` for both itself.

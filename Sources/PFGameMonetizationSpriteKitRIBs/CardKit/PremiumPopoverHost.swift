@@ -100,9 +100,11 @@ open class PremiumPopoverHost: SKNode {
     let metrics = metrics.placed(by: skin)
     var layout = skin.layout(for: metrics)
     var size = layoutCard(layout)
+    // A card of a fixed height is full more often, so its type shrinks in finer steps.
+    let (factor, steps): (CGFloat, Int) = layout.height == nil ? (0.88, 3) : (0.95, 7)
     var shrinks = 0
-    while size.height > layout.maximumHeight, shrinks < 3 {
-      layout = layout.scaled(by: 0.88)
+    while size.height > layout.fixedHeight ?? layout.maximumHeight, shrinks < steps {
+      layout = layout.scaled(by: factor)
       size = layoutCard(layout)
       shrinks += 1
     }

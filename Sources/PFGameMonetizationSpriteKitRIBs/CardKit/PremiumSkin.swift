@@ -37,6 +37,23 @@ public struct PremiumTextStyle: Equatable, Sendable {
   public static let plain = PremiumTextStyle()
 }
 
+/// One line of a title that a skin letters itself.
+public struct PremiumTitleLine {
+  public var text: String
+  public var font: UIFont
+  public var color: UIColor
+  public var style: PremiumTextStyle
+  public var lineHeight: CGFloat
+
+  public init(text: String, font: UIFont, color: UIColor, style: PremiumTextStyle = .plain, lineHeight: CGFloat) {
+    self.text = text
+    self.font = font
+    self.color = color
+    self.style = style
+    self.lineHeight = lineHeight
+  }
+}
+
 /// The cards' look and sound, which each app gives: the card, the buttons, the close icon, the
 /// art over the title, the type and its colours, the wash behind the card, the activity indicator,
 /// the buttons' sound, and the layout. `PlainPremiumSkin` draws a plain one; an app subclasses it,
@@ -60,6 +77,11 @@ public protocol PremiumSkin: AnyObject {
   /// The art of one card. The default is `art(height:)` on a card that `showsArt`, and none on the
   /// pending and the offline card. A skin can give these two, or any card, a picture of its own.
   func art(for card: PremiumCard, height: CGFloat) -> SKNode?
+  /// The title's lines, where the skin letters them itself, such as the app's name over a smaller line
+  /// with what Premium gives. Each line stays whole: one that is wider than the card's room gets
+  /// smaller. The app can end a line in the title's text with "\n", which VoiceOver reads as a space. The
+  /// default is none: the kit sets the title in its role's type, in lines near one length.
+  func titleLines(of card: PremiumCard, layout: PremiumCardLayout) -> [PremiumTitleLine]
   func font(for role: PremiumTextRole, size: CGFloat) -> UIFont
   /// Letter spacing, capitals and the underline. The default is `.plain`.
   func style(for role: PremiumTextRole) -> PremiumTextStyle
@@ -82,6 +104,7 @@ public extension PremiumSkin {
   func coveredRegions(in scene: SKScene) -> [CGRect] { [] }
   func art(height: CGFloat) -> SKNode? { nil }
   func art(for card: PremiumCard, height: CGFloat) -> SKNode? { card.showsArt ? art(height: height) : nil }
+  func titleLines(of card: PremiumCard, layout: PremiumCardLayout) -> [PremiumTitleLine] { [] }
   func style(for role: PremiumTextRole) -> PremiumTextStyle { .plain }
   func playButtonSound() {}
   func prepare() {}
@@ -170,6 +193,10 @@ open class PlainPremiumSkin: @preconcurrency PremiumSkin {
 
   open func art(for card: PremiumCard, height: CGFloat) -> SKNode? {
     card.showsArt ? art(height: height) : nil
+  }
+
+  open func titleLines(of card: PremiumCard, layout: PremiumCardLayout) -> [PremiumTitleLine] {
+    []
   }
 
   open func font(for role: PremiumTextRole, size: CGFloat) -> UIFont {
