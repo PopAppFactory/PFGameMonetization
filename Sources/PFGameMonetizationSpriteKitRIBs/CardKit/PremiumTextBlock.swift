@@ -68,15 +68,18 @@ struct PremiumTextBlock {
 
   /// Whether the text stands on at most `lines` lines of `width`, with every word whole.
   func fits(width: CGFloat, lines: Int) -> Bool {
-    (parts.map(lineWidth(of:)).max() ?? 0) <= width && lineCount(width: width) <= lines
+    longestPart <= width && lineCount(width: width) <= lines
   }
+
+  /// The width of the longest word, or in Japanese and Chinese of the longest part that no line ends in.
+  var longestPart: CGFloat { parts.map(lineWidth(of:)).max() ?? 0 }
 
   /// The narrowest width, up to `width`, that keeps the text on as few lines as `width` does, and
   /// every word whole: the lines come out near one length, with no word left alone on the last.
   func balancedWidth(upTo width: CGFloat) -> CGFloat {
     let lines = lineCount(width: width)
     guard lines > 1 else { return min(width, size(width: width).width) }
-    var low = min(width, max(width / CGFloat(lines), parts.map(lineWidth(of:)).max() ?? 0))
+    var low = min(width, max(width / CGFloat(lines), longestPart))
     var high = width
     while high - low > 2 {
       let middle = (low + high) / 2

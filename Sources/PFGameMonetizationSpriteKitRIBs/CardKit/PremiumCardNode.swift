@@ -311,42 +311,72 @@ public final class PremiumCardNode: PremiumPopoverHost {
     return (group, height)
   }
 
-  /// The links of a narrow card, without dots: each line in equal parts, and each link on at most two
-  /// lines of its part. The three share one line, or the first takes a line of its own where a word is
-  /// too long for a third, as in Russian.
+  /// The links of a narrow card, without dots, each on at most two lines of its column. The three share
+  /// one line, or the first takes a line of its own where their longest words have no room side by side.
   private func narrowLinkGroup(_ layout: PremiumCardLayout) -> (node: SKNode, height: CGFloat) {
     let links = content.links.map {
-      (link: $0, block: block($0.title, role: .link, size: layout.termsSize, lineHeight: layout.termsLineHeight))
+      LinkColumn(
+        link: $0, block: block($0.title, role: .link, size: layout.termsSize, lineHeight: layout.termsLineHeight),
+        width: layout.textWidth)
     }
-    func part(of count: Int) -> CGFloat {
-      ((layout.textWidth - Self.narrowLinkGap * CGFloat(count - 1)) / CGFloat(count)).rounded(.down)
-    }
-    let rows = [[links], [Array(links.prefix(1)), Array(links.dropFirst())]].first { rows in
-      rows.allSatisfy { row in row.allSatisfy { $0.block.fits(width: part(of: row.count), lines: 2) } }
-    } ?? links.map { [$0] }
+    let rows = [[links], [Array(links.prefix(1)), Array(links.dropFirst())]].lazy.compactMap { rows in
+      let spread = rows.compactMap { Self.spread($0, over: layout.textWidth) }
+      return spread.count == rows.count ? spread : nil
+    }.first ?? links.map { [$0] }
 
     let group = SKNode()
     let heights = rows.map { row in
-      max(layout.linkLineHeight, row.map { $0.block.size(width: part(of: row.count)).height }.max() ?? 0)
+      max(layout.linkLineHeight, row.map { $0.block.size(width: $0.width).height }.max() ?? 0)
     }
     let height = heights.reduce(0, +)
     var top = height / 2
     for (row, rowHeight) in zip(rows, heights) {
-      let width = part(of: row.count)
-      let step = width + Self.narrowLinkGap
-      for (index, item) in row.enumerated() {
-        let button = Button(texture: nil, size: CGSize(width: width, height: rowHeight))
-        configure(button, action: item.link.action, label: item.link.title)
-        let label = item.block.label(width: item.block.balancedWidth(upTo: width))
+      var left = -row.reduce(Self.narrowLinkGap * CGFloat(row.count - 1)) { $0 + $1.width } / 2
+      for column in row {
+        let button = Button(texture: nil, size: CGSize(width: column.width, height: rowHeight))
+        configure(button, action: column.link.action, label: column.link.title)
+        let label = column.block.label(width: column.block.balancedWidth(upTo: column.width))
         label.zPosition = 1
         button.addChild(label)
-        let x = (CGFloat(index) - CGFloat(row.count - 1) / 2) * step
+        let x = left + column.width / 2
         button.position = CGPoint(x: isRightToLeft ? -x : x, y: top - rowHeight / 2)
         group.addChild(button)
+        left += column.width + Self.narrowLinkGap
       }
       top -= rowHeight
     }
     return (group, height)
+  }
+
+  /// A link of a narrow card, in its column.
+  private struct LinkColumn {
+    let link: PremiumCard.Link
+    let block: PremiumTextBlock
+    var width: CGFloat
+  }
+
+  /// One line of links in columns of one width, as long as each holds its longest word. A link with a
+  /// longer one, such as "конфиденциальности", gets a column as wide as that word, and the others share
+  /// the rest. Nil where the longest words have no room side by side, or a link needs a third line.
+  private static func spread(_ links: [LinkColumn], over width: CGFloat) -> [LinkColumn]? {
+    var links = links
+    let words = links.map { $0.block.longestPart.rounded(.up) }
+    var room = width - narrowLinkGap * CGFloat(links.count - 1)
+    var equal = Array(links.indices)
+    while !equal.isEmpty {
+      let part = (room / CGFloat(equal.count)).rounded(.down)
+      let wider = equal.filter { words[$0] > part }
+      guard !wider.isEmpty else {
+        equal.forEach { links[$0].width = part }
+        return links.allSatisfy { $0.block.fits(width: $0.width, lines: 2) } ? links : nil
+      }
+      for index in wider {
+        links[index].width = words[index]
+        room -= words[index]
+      }
+      equal.removeAll(where: wider.contains)
+    }
+    return nil
   }
 
   /// Between two links of a narrow card.

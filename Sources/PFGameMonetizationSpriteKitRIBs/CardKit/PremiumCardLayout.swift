@@ -80,14 +80,14 @@ public struct PremiumCardLayout: Equatable {
   /// Whether a column of buttons, the Premium card's, stands side by side instead.
   public var columnStandsInARow: Bool
   /// Whether the card is narrow with height to spare, as on an iPhone held upright. Its two plans
-  /// then stand one under the other on every card, and the links share their line in equal parts.
+  /// then stand one under the other on every card, and the links share one line, in columns.
   public var isNarrow: Bool
   /// Whether a title under art is as wide as the paragraph: it stands below the close icon. On a
   /// narrow card it is; on a wide one, when a skin says so. Any other title clears the icon.
   public var isTitleUnderArtWide: Bool
   /// Whether the links of a narrow card stay on one line, with a dot between two, as on a wide card:
   /// their type shrinks until the line is as wide as the buttons, and no further than `smallestLink`.
-  /// Where even that runs off the card, they share the line in equal parts.
+  /// Where even that runs off the card, they share the line in columns.
   public var linksStayOnOneLine: Bool
   /// The height of every card, where an app's cards are all as large as its own popups; nil for a card
   /// as tall as what is on it. The title then stands at the top of the card, the links at its bottom,

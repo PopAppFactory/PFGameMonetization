@@ -11,8 +11,8 @@ There a finger also finds a link of the card from the dot before it to the dot a
 
 - **Cards on a phone held upright.** 0.2.4 set the start card's two prices side by side on a card 368
   points wide. On such a card the plans now stand one under the other, the art and the type are larger,
-  a title under art is as wide as the paragraph, and the three links share their line in equal parts.
-  `PremiumCardLayout.isNarrow` says so to a skin.
+  a title under art is as wide as the paragraph, and the three links share one line, in columns with room
+  for their longest words. `PremiumCardLayout.isNarrow` says so to a skin.
 - **Letter spacing, capitals and underlines.** A skin gives each kind of text a `PremiumTextStyle`, from
   `style(for:)`. VoiceOver reads a text in capitals as it is written.
 - **Art never runs under the close icon.** Where it would, the card asks the skin for it again, lower.
