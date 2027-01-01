@@ -69,7 +69,8 @@ final class PremiumFixedHeightCardTests: XCTestCase {
         let tag = "\(kind) on \(screen)"
         XCTAssertEqual(pieces[0].maxY, -pieces[3].minY, accuracy: 1, tag)
         XCTAssertGreaterThan(card.cardSize.height / 2 - pieces[0].maxY, layout.padding + 3, tag)
-        XCTAssertEqual(pieces[2].minY - pieces[3].maxY, layout.textToButtons, accuracy: 3, tag)
+        XCTAssertEqual(
+          pieces[2].minY - pieces[3].maxY, try XCTUnwrap(layout.textToButtonWithoutLinks), accuracy: 3, tag)
       }
     }
   }
@@ -237,6 +238,7 @@ private final class OneSizeSkin: PlainPremiumSkin {
     layout.textSize = size(20, least: 13)
     layout.textLineHeight = layout.textSize * 1.3
     layout.textToButtons = size(12)
+    layout.textToButtonWithoutLinks = size(36)
     layout.buttonHeight = size(64, least: PremiumCardLayout.minimumTarget)
     layout.buttonTitleSize = size(24, least: 16)
     layout.buttonGap = size(14)

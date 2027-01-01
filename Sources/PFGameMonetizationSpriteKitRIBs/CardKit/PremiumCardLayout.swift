@@ -97,6 +97,9 @@ public struct PremiumCardLayout: Equatable {
   /// The room under the links, where it is not `padding`. A link's target is taller than its text, so
   /// the text stands higher than a button would.
   public var paddingUnderLinks: CGFloat?
+  /// Between the paragraph and the button of a card without links, where it is not `textToButtons`. On a
+  /// card of a fixed height such a card has more room.
+  public var textToButtonWithoutLinks: CGFloat?
   /// Whether a card's only button is as wide as `buttonsWidth`. By default its title says how wide.
   public var isSingleButtonWide: Bool
 
@@ -150,6 +153,7 @@ public struct PremiumCardLayout: Equatable {
       linksStayOnOneLine: false,
       height: nil,
       paddingUnderLinks: nil,
+      textToButtonWithoutLinks: nil,
       isSingleButtonWide: false)
     return sizeClass == .compact && safeArea.width <= narrowWidth ? layout.narrowed : layout
   }
@@ -192,6 +196,7 @@ public struct PremiumCardLayout: Equatable {
     }
     layout.buttonHeight = max(Self.minimumTarget, buttonHeight * factor)
     layout.paddingUnderLinks = paddingUnderLinks.map { $0 * factor }
+    layout.textToButtonWithoutLinks = textToButtonWithoutLinks.map { $0 * factor }
     return layout
   }
 

@@ -77,10 +77,11 @@ public final class PremiumCardNode: PremiumPopoverHost {
     artNode = art?.node
     let title = cardTitle(isUnderArt: art != nil, layout: layout)
     titleLabel = title.label
-    let text = paragraph(content.text, identifier: PremiumIdentifier.text, gap: layout.textToButtons, layout: layout)
+    let links = content.links.isEmpty ? nil : linkGroup(layout)
+    let textToButtons = (links == nil ? layout.textToButtonWithoutLinks : nil) ?? layout.textToButtons
+    let text = paragraph(content.text, identifier: PremiumIdentifier.text, gap: textToButtons, layout: layout)
     textLabel = text.label
     let buttons = buttonGroup(layout)
-    let links = content.links.isEmpty ? nil : linkGroup(layout)
 
     // With links, the free room of a card of a fixed height goes above and below the buttons.
     let pieces = [

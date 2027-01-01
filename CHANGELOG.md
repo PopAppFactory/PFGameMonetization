@@ -33,8 +33,9 @@ There a finger also finds a link of the card from the dot before it to the dot a
   type shrinks, down to 11 points, until the line is no wider than the buttons, with a dot between two.
 - **Cards of one height**, for an app whose own popups are all of one size: `PremiumCardLayout.height`. The
   title stands at the top of each card, the links at its bottom, and the free room is above and below the
-  buttons. On a card without links everything stands in the middle. `paddingUnderLinks` sets the links
-  lower, and `isSingleButtonWide` makes a card's only button as wide as `buttonsWidth`.
+  buttons. On a card without links everything stands in the middle. `paddingUnderLinks` and
+  `textToButtonWithoutLinks` set two gaps that such popups have otherwise, and `isSingleButtonWide` makes a
+  card's only button as wide as `buttonsWidth`.
 - **A title in the skin's own lines.** `PremiumSkin.titleLines(of:layout:)` gives each line its font, colour,
   letter spacing and height, such as the app's name over a smaller line. A line too long for the card gets
   smaller and stays whole. Its default is none, which leaves the title to the card.
