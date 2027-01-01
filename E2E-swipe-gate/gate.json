@@ -1,0 +1,16 @@
+{
+  "schema": "e2e/1.0",
+  "title": "The parents' gate itself, failed",
+  "about": "It asks for a swipe with two fingers, which XCTest cannot make: passing it stays a check by hand",
+  "launch": { "arguments": ["-PilotReset", "-PilotShowAccess"] },
+  "store": {},
+  "steps": [
+    { "do": "expect", "on": { "id": "premium.card.start" } },
+    { "do": "tap", "on": { "id": "premium.button.lifetime" } },
+    { "do": "expect", "on": { "id": "gate.text" } },
+    { "do": "screenshot", "name": "gate", "on": { "id": "gate.text" } },
+    { "do": "use", "steps": "gate-fail" },
+    { "do": "expect", "on": { "id": "premium.card.start" } },
+    { "do": "store.expect", "owned": [] }
+  ]
+}

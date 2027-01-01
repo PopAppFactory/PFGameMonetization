@@ -84,13 +84,20 @@ The playground in `Playground/` is a complete app that does each step below.
 4. **The app's parts.** The flow's dependency asks for the app's four texts
    (`PremiumTextProviding`), its parental gate (`PremiumGateBuildable`), and its look
    (`PremiumSkin`; `PlaygroundSkin` subclasses `PlainPremiumSkin`). The package words the other
-   20 texts in 22 languages. Two parts of a skin are easy to miss:
+   20 texts in 22 languages. An app without a gate takes `PremiumSwipeGateBuilder`: a card in the
+   same look that asks for a swipe with two fingers. The app words it in
+   `PremiumSwipeGateTextProviding`, and can draw the swipe over its title. Three parts of a skin are
+   easy to miss:
    - **A frame of the app's own.** The cards and the wait stand in the middle of the safe area.
      Override `cardArea(on:)` when the app draws a frame inside it.
    - **A font that lacks a script.** iOS sets the missing letters in another font. Where that font
      has more leading, as Hiragino has for Japanese, the card kit takes the system font for them,
      so a title of two lines stays off the text under it. To choose the font yourself, return it
      from `font(for:size:)` for that language, or name it in the font's cascade list.
+   - **A phone held upright.** Its cards are narrow: the plans stand one under the other, and the art
+     and the type are larger than on the same phone held sideways. A skin that sets sizes of its own
+     in `layout(for:)` looks at `isNarrow`, and multiplies the sizes it is given rather than name new
+     ones.
 5. **The pilot.** In a DEBUG build, `PremiumServices` reads launch arguments such as
    `-PilotPremium ended` or `-PilotOwns subscribed`, and stands `SimulatedPremiumStore` in for the
    App Store. `-PilotPopup premium` asks the menu to open that card at once: the menu opens
@@ -115,7 +122,8 @@ The playground in `Playground/` is a complete app that does each step below.
    - VoiceOver keeps two-finger swipes for itself. A gate that asks for a swipe takes VoiceOver's
      three-finger swipe in `accessibilityScroll(_:)`, says so in its label, and offers the same
      answers as `accessibilityCustomActions`, for Switch Control and Voice Control. iOS reports the
-     direction the content scrolls: `.down` is three fingers moving up.
+     direction the content scrolls: `.down` is three fingers moving up, and
+     `PremiumSwipeDirection(scroll:)` says so. The package's swipe gate does all of this.
    - A gate that closes by itself stays up while VoiceOver or Switch Control is on.
 
 ### What VoiceOver and a UI test find
@@ -196,7 +204,15 @@ The app also gives the steps that depend on its screens, a file each in `shared/
 
 A file in the app's folder replaces the file of `E2E/` with the same name. An app writes its own
 `play` when its unlocked touch does more than the locked one. An app whose gate asks for no year of
-birth writes its own `gate-fail`, `gate` and `voiceover-purchase`.
+birth writes its own `gate-fail`, `gate` and `voiceover-purchase`. For the package's swipe gate they
+are in `E2E-swipe-gate/`, which the app includes after `E2E`:
+
+```json
+"include": [
+  { "package": "PFGameMonetization", "folder": "E2E" },
+  { "package": "PFGameMonetization", "folder": "E2E-swipe-gate" }
+]
+```
 
 ### An app with its own UI
 
@@ -238,6 +254,7 @@ Where the tests live decides how they link `PFGameMonetizationTesting`:
 | `Sources/PFGameMonetizationTesting` | the same, with the parents' gate's stub |
 | `Tests/` | the package's tests |
 | `E2E/` | end-to-end tests of the purchase that every app on the package takes in; `shared/` holds their steps |
+| `E2E-swipe-gate/` | the same for the package's swipe gate, in place of the tests of a gate that asks for a year of birth |
 | `Playground/` | an app on the package, with its unit and UI tests; `project.yml` is its XcodeGen spec |
 | `Playground/scripts/generate-project.sh` | writes `Playground.xcodeproj` and pins it to the root `Package.resolved` |
 | `Playground/scripts/draw-textures.swift` | draws the playground's plain textures into `Resources/Assets.xcassets` |

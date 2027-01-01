@@ -29,6 +29,21 @@ final class PremiumCardKitTests: XCTestCase {
     }
   }
 
+  /// A scene counts as upright by the width of its safe area, which the landscape phones exceed.
+  func testAPhoneHeldUprightGetsANarrowCard() {
+    for (size, isNarrow) in [
+      (CGSize(width: 320, height: 568), true), (CGSize(width: 375, height: 667), true), (CGSize(width: 440, height: 956), true),
+      (CGSize(width: 520, height: 900), true), (CGSize(width: 521, height: 900), false),
+      (CGSize(width: 568, height: 320), false), (CGSize(width: 750, height: 402), false),
+    ] {
+      let layout = PremiumCardLayout.standard(shorterSide: min(size.width, size.height), safeArea: size)
+      XCTAssertEqual(layout.isNarrow, isNarrow, "\(size)")
+      XCTAssertEqual(layout.scaled(by: 0.5).isNarrow, isNarrow, "\(size)")
+    }
+    // An iPad's card never is, also where a skin leaves it little room.
+    XCTAssertFalse(PremiumCardLayout.standard(shorterSide: 744, safeArea: CGSize(width: 500, height: 1100)).isNarrow)
+  }
+
   func testNoCardIsWiderThanTheSafeAreaLessItsMargins() {
     let layout = PremiumCardLayout.standard(shorterSide: 375, safeArea: CGSize(width: 360, height: 600))
     XCTAssertEqual(layout.cardWidth, 360 - 34)
@@ -85,13 +100,18 @@ final class PremiumCardKitTests: XCTestCase {
     }
   }
 
-  func testTheStartCardsButtonsStandInARowEverywhere() {
+  func testTheStartCardsButtonsStandInARowUnlessTheCardIsNarrow() {
     for screen in TestScreen.allCases {
       let (card, scene) = laidOut(.start, on: screen)
       let monthly = card.controls[.choose(.monthly)]!.convert(CGPoint.zero, to: scene)
       let lifetime = card.controls[.choose(.lifetime)]!.convert(CGPoint.zero, to: scene)
-      XCTAssertEqual(monthly.y, lifetime.y, accuracy: 0.5, "\(screen)")
-      XCTAssertLessThan(monthly.x, lifetime.x, "\(screen)")
+      if screen.isUpright {
+        XCTAssertEqual(monthly.x, lifetime.x, accuracy: 0.5, "\(screen)")
+        XCTAssertGreaterThan(monthly.y, lifetime.y, "\(screen)")
+      } else {
+        XCTAssertEqual(monthly.y, lifetime.y, accuracy: 0.5, "\(screen)")
+        XCTAssertLessThan(monthly.x, lifetime.x, "\(screen)")
+      }
     }
   }
 
@@ -100,7 +120,7 @@ final class PremiumCardKitTests: XCTestCase {
       let (card, scene) = laidOut(.premium, on: screen)
       let monthly = card.controls[.buy(.monthly)]!.convert(CGPoint.zero, to: scene)
       let lifetime = card.controls[.buy(.lifetime)]!.convert(CGPoint.zero, to: scene)
-      if screen.metrics.shorterSide <= 700 {
+      if screen.metrics.shorterSide <= 700, !screen.isUpright {
         XCTAssertEqual(monthly.y, lifetime.y, accuracy: 0.5, "\(screen)")
       } else {
         XCTAssertEqual(monthly.x, lifetime.x, accuracy: 0.5, "\(screen)")
@@ -182,8 +202,7 @@ final class PremiumCardKitTests: XCTestCase {
             try XCTUnwrap(label.attributedText?.attribute(.font, at: 0, effectiveRange: nil) as? UIFont).pointSize
           }
           XCTAssertEqual(Set(sizes).count, 1, "\(tag): \(sizes)")
-          // A phone held upright has no room for this price at the least size, 10 points.
-          for (action, label) in node.buttonTitleLabels where screen != .iPhonePortrait {
+          for (action, label) in node.buttonTitleLabels {
             let button = try XCTUnwrap(node.controls[action])
             XCTAssertLessThanOrEqual(label.frame.width, button.size.width, tag)
           }

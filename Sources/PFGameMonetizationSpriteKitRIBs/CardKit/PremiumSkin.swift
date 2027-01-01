@@ -18,8 +18,27 @@ public enum PremiumTextRole: CaseIterable, Sendable {
   case button
 }
 
+/// How the texts of a role are set, besides their font, size and colour.
+public struct PremiumTextStyle: Equatable, Sendable {
+  /// The space after each letter, in parts of the type's size. A right-to-left text takes none: its
+  /// letters join.
+  public var tracking: CGFloat
+  /// Whether the text is drawn in capitals. VoiceOver reads it as it is written.
+  public var isCapitals: Bool
+  public var isUnderlined: Bool
+
+  public init(tracking: CGFloat = 0, isCapitals: Bool = false, isUnderlined: Bool = false) {
+    self.tracking = tracking
+    self.isCapitals = isCapitals
+    self.isUnderlined = isUnderlined
+  }
+
+  /// The text as it is written.
+  public static let plain = PremiumTextStyle()
+}
+
 /// The cards' look and sound, which each app gives: the card, the buttons, the close icon, the
-/// art over the title, the fonts and colours, the wash behind the card, the activity indicator,
+/// art over the title, the type and its colours, the wash behind the card, the activity indicator,
 /// the buttons' sound, and the layout. `PlainPremiumSkin` draws a plain one; an app subclasses it,
 /// or writes its own from its textures. SpriteKit calls it on the main thread.
 public protocol PremiumSkin: AnyObject {
@@ -35,9 +54,12 @@ public protocol PremiumSkin: AnyObject {
   func cardBackground(size: CGSize, cornerRadius: CGFloat) -> SKNode
   func buttonTexture(size: CGSize, cornerRadius: CGFloat, pressed: Bool) -> SKTexture
   func closeIconTexture(side: CGFloat, pressed: Bool) -> SKTexture
-  /// The app's art over the title, `height` tall and centred on its origin; nil for none.
+  /// The app's art over the title, `height` tall and centred on its origin; nil for none. Art that
+  /// would run under the close icon is asked for again, lower.
   func art(height: CGFloat) -> SKNode?
   func font(for role: PremiumTextRole, size: CGFloat) -> UIFont
+  /// Letter spacing, capitals and the underline. The default is `.plain`.
+  func style(for role: PremiumTextRole) -> PremiumTextStyle
   func color(for role: PremiumTextRole) -> UIColor
   /// What dims the scene behind a card, centred on its origin.
   func wash(size: CGSize) -> SKNode
@@ -56,6 +78,7 @@ public extension PremiumSkin {
   func cardArea(on metrics: PremiumSceneMetrics) -> CGRect { metrics.safeArea }
   func coveredRegions(in scene: SKScene) -> [CGRect] { [] }
   func art(height: CGFloat) -> SKNode? { nil }
+  func style(for role: PremiumTextRole) -> PremiumTextStyle { .plain }
   func playButtonSound() {}
   func prepare() {}
   func release() {}
@@ -151,6 +174,10 @@ open class PlainPremiumSkin: @preconcurrency PremiumSkin {
     let font = UIFont.systemFont(ofSize: size, weight: weight)
     guard let rounded = font.fontDescriptor.withDesign(.rounded) else { return font }
     return UIFont(descriptor: rounded, size: size)
+  }
+
+  open func style(for role: PremiumTextRole) -> PremiumTextStyle {
+    .plain
   }
 
   open func color(for role: PremiumTextRole) -> UIColor {

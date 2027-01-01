@@ -27,7 +27,10 @@ final class SkinSpy: PlainPremiumSkin {
 
 /// Screens the cards are laid out on, in points, landscape unless named so.
 enum TestScreen: CaseIterable {
-  case iPad13, iPad11, iPadMini, shortTablet, iPhoneProMax, iPhone, iPhoneSE, iPhonePortrait
+  case iPad13, iPad11, iPadMini, shortTablet, iPhoneProMax, iPhone, iPhoneSE, iPhonePortrait, iPhoneSEPortrait
+
+  /// Whether the screen is a phone held upright, whose cards are narrow.
+  var isUpright: Bool { self == .iPhonePortrait || self == .iPhoneSEPortrait }
 
   var metrics: PremiumSceneMetrics {
     switch self {
@@ -39,6 +42,7 @@ enum TestScreen: CaseIterable {
     case .iPhone: Self.metrics(874, 402, UIEdgeInsets(top: 0, left: 62, bottom: 21, right: 62))
     case .iPhoneSE: Self.metrics(667, 375, .zero)
     case .iPhonePortrait: Self.metrics(402, 874, UIEdgeInsets(top: 62, left: 0, bottom: 34, right: 0))
+    case .iPhoneSEPortrait: Self.metrics(375, 667, .zero)
     }
   }
 

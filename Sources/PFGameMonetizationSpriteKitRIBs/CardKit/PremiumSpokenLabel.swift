@@ -15,6 +15,8 @@ final class PremiumSpokenLabel: SKLabelNode, UIAccessibilityIdentification {
   var accessibilityIdentifier: String?
   /// What the label says: its text, without the line ends it is drawn with.
   var spoken = ""
+  /// What it says in place of `spoken`, asked each time it is read; nil for `spoken`.
+  var spokenInstead: () -> String? = { nil }
 
   /// Makes the label an element of its own. One that stands on a button is left out: its button
   /// speaks for it.
@@ -30,7 +32,7 @@ final class PremiumSpokenLabel: SKLabelNode, UIAccessibilityIdentification {
   }
 
   override var accessibilityLabel: String? {
-    get { spoken }
+    get { spokenInstead() ?? spoken }
     set {}
   }
 

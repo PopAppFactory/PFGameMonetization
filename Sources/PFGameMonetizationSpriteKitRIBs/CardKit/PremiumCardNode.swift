@@ -73,47 +73,23 @@ public final class PremiumCardNode: PremiumPopoverHost {
     termsLabels = [:]
     buttonTitleLabels = [:]
 
-    var pieces: [(node: SKNode, height: CGFloat, gapAfter: CGFloat)] = []
-    artNode = nil
-    if content.showsArt, let art = skin.art(height: layout.artHeight) {
-      artNode = art
-      pieces.append((art, layout.artHeight, layout.artToTitle))
-    }
-
-    let title = block(content.title, role: .title, size: layout.titleSize, lineHeight: layout.titleLineHeight)
-    let titleWidth = title.balancedWidth(upTo: layout.titleWidth)
-    let titleLabel = title.label(width: titleWidth)
-    titleLabel.name = "premium.title"
-    titleLabel.readAloud(as: [.header, .staticText], identifier: content.kind.identifier)
-    self.titleLabel = titleLabel
-    pieces.append((titleLabel, title.size(width: titleWidth).height, layout.titleToText))
-
-    let text = block(content.text, role: .text, size: layout.textSize, lineHeight: layout.textLineHeight)
-    let textWidth = text.balancedWidth(upTo: layout.textWidth)
-    let textLabel = text.label(width: textWidth)
-    textLabel.name = PremiumIdentifier.text
-    textLabel.readAloud(as: .staticText, identifier: PremiumIdentifier.text)
-    self.textLabel = textLabel
-    pieces.append((textLabel, text.size(width: textWidth).height, layout.textToButtons))
-
+    let art = content.showsArt ? art(layout, height: layout.artHeight, draw: skin.art(height:)) : nil
+    artNode = art?.node
+    let title = title(content.title, identifier: content.kind.identifier, isUnderArt: art != nil, layout: layout)
+    titleLabel = title.label
+    let text = paragraph(content.text, identifier: PremiumIdentifier.text, gap: layout.textToButtons, layout: layout)
+    textLabel = text.label
     let buttons = buttonGroup(layout)
-    pieces.append((buttons.node, buttons.height, content.links.isEmpty ? 0 : layout.buttonsToLinks))
+    let links = content.links.isEmpty ? nil : layout.isNarrow ? narrowLinkGroup(layout) : linkGroup(layout)
 
-    if !content.links.isEmpty {
-      let links = linkGroup(layout)
-      pieces.append((links.node, links.height, 0))
-    }
-
-    let contentHeight = pieces.reduce(0) { $0 + $1.height + $1.gapAfter }
-    let height = (contentHeight + layout.padding * 2).rounded(.up)
-    var top = height / 2 - layout.padding
-    for piece in pieces {
-      piece.node.position = CGPoint(x: 0, y: top - piece.height / 2)
-      contentNode.addChild(piece.node)
-      top -= piece.height + piece.gapAfter
-    }
+    let pieces = [
+      art, title.piece, text.piece,
+      Piece(node: buttons.node, height: buttons.height, gap: layout.buttonsToLinks),
+      links.map { Piece(node: $0.node, height: $0.height) },
+    ]
+    let size = stack(pieces.compactMap { $0 }, on: contentNode, layout: layout)
     applyBusy()
-    return CGSize(width: layout.cardWidth, height: height)
+    return size
   }
 
   public override var readingOrder: [SKNode] {
@@ -138,22 +114,13 @@ public final class PremiumCardNode: PremiumPopoverHost {
     }
   }
 
-  private func block(_ text: String, role: PremiumTextRole, size: CGFloat, lineHeight: CGFloat) -> PremiumTextBlock {
-    PremiumTextBlock(
-      text: text,
-      font: skin.font(for: role, size: size),
-      color: skin.color(for: role),
-      lineHeight: lineHeight,
-      isRightToLeft: isRightToLeft)
-  }
-
   /// The buttons, each with its terms under it, centred on the group's origin.
   private func buttonGroup(_ layout: PremiumCardLayout) -> (node: SKNode, height: CGFloat) {
     let group = SKNode()
     let items = content.buttons
     guard !items.isEmpty else { return (group, 0) }
-    let inRow = content.arrangement == .row
-      || (content.arrangement == .column && layout.columnStandsInARow)
+    let inRow = !layout.isNarrow
+      && (content.arrangement == .row || (content.arrangement == .column && layout.columnStandsInARow))
 
     if content.arrangement == .single || items.count == 1 {
       let item = items[0]
@@ -231,9 +198,10 @@ public final class PremiumCardNode: PremiumPopoverHost {
     var height = layout.buttonHeight
     if let terms = item.terms, !terms.isEmpty {
       let block = block(terms, role: .terms, size: layout.termsSize, lineHeight: layout.termsLineHeight)
-      let termsHeight = block.size(width: width).height
+      let termsWidth = block.balancedWidth(upTo: width)
+      let termsHeight = block.size(width: termsWidth).height
       height += layout.termsGap + termsHeight
-      let node = block.label(width: width)
+      let node = block.label(width: termsWidth)
       node.name = item.action.identifier + ".terms"
       node.position = CGPoint(x: 0, y: layout.buttonHeight / 2 - height + termsHeight / 2)
       button.addChild(node)
@@ -299,6 +267,47 @@ public final class PremiumCardNode: PremiumPopoverHost {
     }
     return (group, height)
   }
+
+  /// The links of a narrow card, without dots: each line in equal parts, and each link on at most two
+  /// lines of its part. The three share one line, or the first takes a line of its own where a word is
+  /// too long for a third, as in Russian.
+  private func narrowLinkGroup(_ layout: PremiumCardLayout) -> (node: SKNode, height: CGFloat) {
+    let links = content.links.map {
+      (link: $0, block: block($0.title, role: .link, size: layout.termsSize, lineHeight: layout.termsLineHeight))
+    }
+    func part(of count: Int) -> CGFloat {
+      ((layout.textWidth - Self.narrowLinkGap * CGFloat(count - 1)) / CGFloat(count)).rounded(.down)
+    }
+    let rows = [[links], [Array(links.prefix(1)), Array(links.dropFirst())]].first { rows in
+      rows.allSatisfy { row in row.allSatisfy { $0.block.fits(width: part(of: row.count), lines: 2) } }
+    } ?? links.map { [$0] }
+
+    let group = SKNode()
+    let heights = rows.map { row in
+      max(layout.linkLineHeight, row.map { $0.block.size(width: part(of: row.count)).height }.max() ?? 0)
+    }
+    let height = heights.reduce(0, +)
+    var top = height / 2
+    for (row, rowHeight) in zip(rows, heights) {
+      let width = part(of: row.count)
+      let step = width + Self.narrowLinkGap
+      for (index, item) in row.enumerated() {
+        let button = Button(texture: nil, size: CGSize(width: width, height: rowHeight))
+        configure(button, action: item.link.action, label: item.link.title)
+        let label = item.block.label(width: item.block.balancedWidth(upTo: width))
+        label.zPosition = 1
+        button.addChild(label)
+        let x = (CGFloat(index) - CGFloat(row.count - 1) / 2) * step
+        button.position = CGPoint(x: isRightToLeft ? -x : x, y: top - rowHeight / 2)
+        group.addChild(button)
+      }
+      top -= rowHeight
+    }
+    return (group, height)
+  }
+
+  /// Between two links of a narrow card.
+  private static let narrowLinkGap: CGFloat = 8
 
   private func configure(_ button: Button, action: PremiumCardAction, label: String) {
     button.name = action.identifier

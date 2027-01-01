@@ -1,0 +1,8 @@
+{
+  "schema": "e2e/1.0",
+  "title": "The parents' gate, failed: nobody swipes, and it goes after 5 s",
+  "steps": [
+    { "do": "expect", "on": { "id": "gate.text" } },
+    { "do": "expect", "on": { "id": "gate.text" }, "gone": true, "timeout": 10 }
+  ]
+}

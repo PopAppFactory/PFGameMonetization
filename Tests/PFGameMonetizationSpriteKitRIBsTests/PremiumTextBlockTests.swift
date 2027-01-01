@@ -77,6 +77,56 @@ final class PremiumTextBlockTests: XCTestCase {
     XCTAssertEqual(fallback.pointSize, 44)
   }
 
+  // MARK: - Styles
+
+  func testCapitalsAreDrawnAndTheTextIsSaidAsItIsWritten() {
+    let block = block("Try it free for 7 days", style: PremiumTextStyle(isCapitals: true))
+    let label = block.label(width: 500)
+    XCTAssertEqual(label.attributedText?.string, "TRY IT FREE FOR 7 DAYS")
+    XCTAssertEqual(label.accessibilityLabel, "Try it free for 7 days")
+    // ß becomes two letters: the lines are measured on what is drawn.
+    let german = self.block("Schließen und weiterspielen", style: PremiumTextStyle(isCapitals: true))
+    XCTAssertEqual(german.size(width: 1000).width, self.block("SCHLIESSEN UND WEITERSPIELEN").size(width: 1000).width, accuracy: 1)
+  }
+
+  func testLetterSpacingWidensALineByASpaceBetweenEachTwoLetters() {
+    let text = "Premium"
+    let plain = block(text).size(width: 1000).width
+    let spaced = block(text, style: PremiumTextStyle(tracking: 0.1)).size(width: 1000).width
+    XCTAssertEqual(spaced - plain, 44 * 0.1 * CGFloat(text.count - 1), accuracy: 1.5)
+  }
+
+  func testAnArabicTextTakesNoLetterSpacing() {
+    let text = "سياسة الخصوصية"
+    XCTAssertEqual(
+      block(text, isRightToLeft: true, style: PremiumTextStyle(tracking: 0.1)).attributed,
+      block(text, isRightToLeft: true).attributed)
+  }
+
+  func testTheUnderlineRunsUnderTheWholeText() {
+    var range = NSRange()
+    let text = block("Privacy Policy", style: PremiumTextStyle(isUnderlined: true)).attributed
+    XCTAssertEqual(text.attribute(.underlineStyle, at: 0, effectiveRange: &range) as? Int, NSUnderlineStyle.single.rawValue)
+    XCTAssertEqual(range, NSRange(location: 0, length: text.length))
+  }
+
+  func testACardTakesTheSkinsStyles() throws {
+    let card = PremiumCardNode(
+      card: PremiumCard.make(
+        .start, texts: PremiumTexts(provider: PremiumTextProviderStub(language: "en")),
+        prices: PremiumPrices(monthly: "$1.99", lifetime: "$12.99", monthlyOfferOpen: true),
+        links: PremiumLinks(privacy: URL(string: "https://example.com/p"), terms: nil)),
+      skin: StyledSkin(), isRightToLeft: false)
+    card.layout(with: TestScreen.iPhone.metrics)
+    let title = try XCTUnwrap(card.buttonTitleLabels[.choose(.monthly)]?.attributedText)
+    XCTAssertEqual(title.string, "$1.99 / MONTH")
+    XCTAssertNotNil(title.attribute(.kern, at: 0, effectiveRange: nil))
+    XCTAssertEqual(card.controls[.choose(.monthly)]?.accessibilityLabel, "$1.99 / month")
+    let link = try XCTUnwrap(card.controls[.privacy]?.children.compactMap { ($0 as? SKLabelNode)?.attributedText }.first)
+    XCTAssertEqual(link.string, "Privacy Policy")
+    XCTAssertNotNil(link.attribute(.underlineStyle, at: 0, effectiveRange: nil))
+  }
+
   /// The shorter side and the safe area of a 13-inch and an 11-inch iPad, an iPad mini, an open
   /// iPhone Duo, an iPhone Pro Max and an iPhone SE, held sideways.
   private let screens: [(CGFloat, CGSize)] = [
@@ -99,7 +149,20 @@ final class PremiumTextBlockTests: XCTestCase {
     }
   }
 
-  private func block(_ text: String, font: UIFont, isRightToLeft: Bool = false) -> PremiumTextBlock {
-    PremiumTextBlock(text: text, font: font, color: .black, lineHeight: 52, isRightToLeft: isRightToLeft)
+  private func block(
+    _ text: String, font: UIFont = .systemFont(ofSize: 44), isRightToLeft: Bool = false, style: PremiumTextStyle = .plain
+  ) -> PremiumTextBlock {
+    PremiumTextBlock(text: text, font: font, color: .black, lineHeight: 52, isRightToLeft: isRightToLeft, style: style)
+  }
+}
+
+/// Spaced capitals on the buttons, and underlined links.
+private final class StyledSkin: PlainPremiumSkin {
+  override func style(for role: PremiumTextRole) -> PremiumTextStyle {
+    switch role {
+    case .title, .button: PremiumTextStyle(tracking: 0.04, isCapitals: true)
+    case .link: PremiumTextStyle(isUnderlined: true)
+    case .text, .terms: .plain
+    }
   }
 }

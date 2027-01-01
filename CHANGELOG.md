@@ -3,6 +3,24 @@
 Every release, newest first: the version, the date, and what a consumer pinning the previous
 version has to change.
 
+## 0.2.5, not tagged yet
+
+An app moving from 0.2.4 has nothing to change. Its cards look the same on an iPad and on an iPhone
+held sideways, but for a line of terms that takes two lines: its lines now come out near one length.
+
+- **Cards on a phone held upright.** 0.2.4 set the start card's two prices side by side on a card 368
+  points wide. On such a card the plans now stand one under the other, the art and the type are larger,
+  a title under art is as wide as the paragraph, and the three links share their line in equal parts.
+  `PremiumCardLayout.isNarrow` says so to a skin.
+- **Letter spacing, capitals and underlines.** A skin gives each kind of text a `PremiumTextStyle`, from
+  `style(for:)`. VoiceOver reads a text in capitals as it is written.
+- **Art never runs under the close icon.** Where it would, the card asks the skin for it again, lower.
+- **A gate for an app without one**, `PremiumSwipeGateBuilder`: a card in the skin's look that asks for a
+  swipe with two fingers in a random direction, and closes after 5 seconds without a finger on it.
+  VoiceOver asks for three fingers, and offers the four directions as actions. The app gives its words in
+  `PremiumSwipeGateTextProviding`, and the picture over its title.
+- **`E2E-swipe-gate/`** holds the gate's part of the end-to-end tests, for an app on that gate.
+
 ## 0.2.4, 2026-12-31
 
 An app moving from 0.2.3 has nothing to change. A unit test that passes the gate and then expects the
