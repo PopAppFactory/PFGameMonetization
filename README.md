@@ -203,6 +203,7 @@ The app gives these values:
 | `startText`, `premiumTitle`, `premiumText` | the app's own English texts on the cards |
 | `menuSays` | what VoiceOver says once a card has closed and the menu is back; `""` for a menu without elements |
 | `offlineText`, `manage`, `link` | where they differ from `E2E/settings.json`: the offline card's text, the identifier of Manage subscription, and what VoiceOver says after a link's name |
+| `slowAnswer` | for an app whose first card comes late, after a film say: how many seconds after its start the slow store of `store-slow` answers. They are 12. The wait has to be up by then, and ends by itself after 10 s |
 | `startTitleBegins`, `startTitleEnds` | where the start card's title differs: what it says before and after `name` |
 | `renewsMonthly`, `premiumMonthlyEnds`, `premiumLifetimeEnds` | where the app words them itself: the monthly plan's terms without a free week, and what follows the price on the Premium card's two buttons |
 
