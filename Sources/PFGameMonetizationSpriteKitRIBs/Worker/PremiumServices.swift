@@ -25,7 +25,7 @@ public final class PremiumServices {
 
   /// - Parameters:
   ///   - becameActive: Sends each time the app returns to the front; each asks the store
-  ///     the store.
+  ///     to validate again.
   ///   - clock: Schedules the wait's limit.
   ///   - keychain: Keeps the earlier buyers' answer.
   public init(
