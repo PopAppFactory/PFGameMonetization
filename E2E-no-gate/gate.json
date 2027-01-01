@@ -1,0 +1,15 @@
+{
+  "schema": "e2e/1.0",
+  "title": "No gate stands before a price",
+  "about": "For an app that is not for children. A gate would keep the access as it is",
+  "launch": { "arguments": ["-PilotReset", "-PilotShowAccess"] },
+  "store": {},
+  "steps": [
+    { "do": "expect", "on": { "id": "premium.card.start" } },
+    { "do": "tap", "on": { "id": "premium.button.lifetime" } },
+    { "do": "expect", "on": { "id": "premium.access" }, "value": "lifetime" },
+    { "do": "store.expect", "owned": ["${lifetime}"] },
+    { "do": "expect", "on": { "id": "premium.text" }, "gone": true, "note": "The card leaves" },
+    { "do": "use", "steps": "menu" }
+  ]
+}

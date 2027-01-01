@@ -48,6 +48,8 @@ public struct PremiumCardLayout: Equatable {
   public static let sideMargin: CGFloat = 17
   /// The widest safe area whose card is narrow.
   public static let narrowWidth: CGFloat = 520
+  /// The smallest type of links that stay on one line.
+  public static let smallestLink: CGFloat = 11
 
   public var sizeClass: SizeClass
   public var cardWidth: CGFloat
@@ -78,9 +80,15 @@ public struct PremiumCardLayout: Equatable {
   /// Whether a column of buttons, the Premium card's, stands side by side instead.
   public var columnStandsInARow: Bool
   /// Whether the card is narrow with height to spare, as on an iPhone held upright. Its two plans
-  /// then stand one under the other on every card, a title under art is as wide as the paragraph, and
-  /// the links share their line in equal parts.
+  /// then stand one under the other on every card, and the links share their line in equal parts.
   public var isNarrow: Bool
+  /// Whether a title under art is as wide as the paragraph: it stands below the close icon. On a
+  /// narrow card it is; on a wide one, when a skin says so. Any other title clears the icon.
+  public var isTitleUnderArtWide: Bool
+  /// Whether the links of a narrow card stay on one line, with a dot between two, as on a wide card:
+  /// their type shrinks until the line is as wide as the buttons, and no further than `smallestLink`.
+  /// Where even that runs off the card, they share the line in equal parts.
+  public var linksStayOnOneLine: Bool
 
   /// The standard layout for a scene.
   public static func standard(for metrics: PremiumSceneMetrics) -> PremiumCardLayout {
@@ -127,7 +135,9 @@ public struct PremiumCardLayout: Equatable {
       termsSize: pick(20, 18, 18, 16, 13),
       buttonsToLinks: pick(40, 32, 32, 20, 8),
       columnStandsInARow: shorterSide <= 700,
-      isNarrow: false)
+      isNarrow: false,
+      isTitleUnderArtWide: false,
+      linksStayOnOneLine: false)
     return sizeClass == .compact && safeArea.width <= narrowWidth ? layout.narrowed : layout
   }
 
@@ -135,6 +145,7 @@ public struct PremiumCardLayout: Equatable {
   private var narrowed: PremiumCardLayout {
     var layout = self
     layout.isNarrow = true
+    layout.isTitleUnderArtWide = true
     layout.columnStandsInARow = false
     layout.padding = 20
     layout.artHeight = 84
@@ -176,7 +187,7 @@ public struct PremiumCardLayout: Equatable {
   public var textWidth: CGFloat { cardWidth - padding * 2 }
   public var termsLineHeight: CGFloat { (termsSize * 1.3).rounded(.up) }
   /// Between two links, either side of the dot.
-  public var linkGap: CGFloat { termsSize * 0.9 }
+  public var linkGap: CGFloat { termsSize * (isNarrow ? 0.3 : 0.9) }
   /// A line of links, and each link's target.
   public var linkLineHeight: CGFloat { max(Self.minimumTarget, termsSize * 1.4) }
   /// The room either side of a button's title.

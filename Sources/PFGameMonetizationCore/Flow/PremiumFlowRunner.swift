@@ -74,7 +74,9 @@ public final class PremiumFlowRunner {
   public func start() {
     guard !isRunning else { return }
     isRunning = true
+    isStarting = true
     send(.started)
+    isStarting = false
     // Changes only: a flow opened while play is open, as Manage subscription is, stays up.
     access.access
       .dropFirst()
@@ -114,6 +116,7 @@ public final class PremiumFlowRunner {
   /// `-PilotGate`'s answer to each gate; `nil` leaves the gate to the player.
   private let pilotAnswer: PremiumFlowEvent?
   private var isRunning = false
+  private var isStarting = false
   private var subscriptions = Set<AnyCancellable>()
   private var queue: [PremiumFlowEffect] = []
   private var draining = false
@@ -194,6 +197,12 @@ public final class PremiumFlowRunner {
         self?.send(.closeDelayEnded)
       }
     case .close:
+      // Manage subscription without a gate closes as it starts. Its parent may still be attaching the
+      // flow, and could not take it down yet.
+      guard !isStarting else {
+        closeTimer = clock.schedule(after: 0) { [weak self] in self?.run(.close) }
+        return
+      }
       output?.hideCard { [weak self] in
         self?.output?.flowDidClose()
       }

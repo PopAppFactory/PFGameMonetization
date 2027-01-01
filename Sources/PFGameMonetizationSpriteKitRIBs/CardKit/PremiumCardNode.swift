@@ -73,14 +73,14 @@ public final class PremiumCardNode: PremiumPopoverHost {
     termsLabels = [:]
     buttonTitleLabels = [:]
 
-    let art = content.showsArt ? art(layout, height: layout.artHeight, draw: skin.art(height:)) : nil
+    let art = art(layout, height: layout.artHeight) { skin.art(for: content, height: $0) }
     artNode = art?.node
     let title = title(content.title, identifier: content.kind.identifier, isUnderArt: art != nil, layout: layout)
     titleLabel = title.label
     let text = paragraph(content.text, identifier: PremiumIdentifier.text, gap: layout.textToButtons, layout: layout)
     textLabel = text.label
     let buttons = buttonGroup(layout)
-    let links = content.links.isEmpty ? nil : layout.isNarrow ? narrowLinkGroup(layout) : linkGroup(layout)
+    let links = content.links.isEmpty ? nil : linkGroup(layout)
 
     let pieces = [
       art, title.piece, text.piece,
@@ -215,8 +215,33 @@ public final class PremiumCardNode: PremiumPopoverHost {
     return (column, height)
   }
 
-  /// The links in lines, a dot between two, centred on the group's origin.
   private func linkGroup(_ layout: PremiumCardLayout) -> (node: SKNode, height: CGFloat) {
+    guard layout.isNarrow else { return dottedLinkGroup(layout, upTo: layout.textWidth) }
+    return oneLinkLine(layout) ?? narrowLinkGroup(layout)
+  }
+
+  /// The links of a narrow card whose layout keeps them on one line, in type that makes the line no
+  /// wider than the buttons. Nil where the smallest type still runs off the card.
+  private func oneLinkLine(_ layout: PremiumCardLayout) -> (node: SKNode, height: CGFloat)? {
+    guard layout.linksStayOnOneLine else { return nil }
+    var line = layout
+    func length() -> CGFloat {
+      let dots = Array(repeating: ("·", PremiumTextRole.terms), count: content.links.count - 1)
+      return (content.links.map { ($0.title, .link) } + dots).reduce(line.linkGap * 2 * CGFloat(dots.count)) {
+        $0 + block($1.0, role: $1.1, size: line.termsSize, lineHeight: line.termsLineHeight)
+          .size(width: .greatestFiniteMagnitude).width
+      }
+    }
+    line.termsSize *= min(1, layout.buttonsWidth / length())
+    // The system font sets smaller type wider, for its size.
+    while length() > layout.buttonsWidth { line.termsSize -= 0.1 }
+    line.termsSize = max(PremiumCardLayout.smallestLink, line.termsSize)
+    let room = layout.cardWidth - Self.linkMargin * 2
+    return length() <= room ? dottedLinkGroup(line, upTo: room) : nil
+  }
+
+  /// The links in lines no longer than `width`, a dot between two, centred on the group's origin.
+  private func dottedLinkGroup(_ layout: PremiumCardLayout, upTo width: CGFloat) -> (node: SKNode, height: CGFloat) {
     let group = SKNode()
     let blocks = content.links.map {
       (link: $0, block: block($0.title, role: .link, size: layout.termsSize, lineHeight: layout.termsLineHeight))
@@ -228,15 +253,15 @@ public final class PremiumCardNode: PremiumPopoverHost {
     var lines: [[(link: PremiumCard.Link, block: PremiumTextBlock, width: CGFloat)]] = [[]]
     var lineWidth: CGFloat = 0
     for item in blocks {
-      let width = min(layout.textWidth, item.block.size(width: layout.textWidth).width)
-      let extra = lines[lines.count - 1].isEmpty ? width : spacer + width
-      if lineWidth + extra > layout.textWidth, !lines[lines.count - 1].isEmpty {
+      let linkWidth = min(width, item.block.size(width: width).width)
+      let extra = lines[lines.count - 1].isEmpty ? linkWidth : spacer + linkWidth
+      if lineWidth + extra > width, !lines[lines.count - 1].isEmpty {
         lines.append([])
-        lineWidth = width
+        lineWidth = linkWidth
       } else {
         lineWidth += extra
       }
-      lines[lines.count - 1].append((item.link, item.block, width))
+      lines[lines.count - 1].append((item.link, item.block, linkWidth))
     }
 
     let lineHeight = layout.linkLineHeight
@@ -253,7 +278,8 @@ public final class PremiumCardNode: PremiumPopoverHost {
           group.addChild(dotLabel)
           x += spacer
         }
-        let target = CGSize(width: max(item.width, PremiumCardLayout.minimumTarget), height: lineHeight)
+        // A finger finds a link from the dot before it to the dot after it.
+        let target = CGSize(width: max(item.width + spacer, PremiumCardLayout.minimumTarget), height: lineHeight)
         let button = Button(texture: nil, size: target)
         configure(button, action: item.link.action, label: item.link.title)
         let label = item.block.label(width: item.width)
@@ -308,6 +334,8 @@ public final class PremiumCardNode: PremiumPopoverHost {
 
   /// Between two links of a narrow card.
   private static let narrowLinkGap: CGFloat = 8
+  /// Between one line of links and the card's edge.
+  private static let linkMargin: CGFloat = 8
 
   private func configure(_ button: Button, action: PremiumCardAction, label: String) {
     button.name = action.identifier

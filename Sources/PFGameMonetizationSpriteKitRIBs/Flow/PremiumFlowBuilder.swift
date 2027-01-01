@@ -10,6 +10,7 @@ public protocol PremiumFlowDependency: Dependency {
   var premiumAccess: PremiumAccessing { get }
   /// This launch's policy; the flow tells it when the start card closes.
   var premiumPromptPolicy: PremiumPromptPolicy { get }
+  /// The app's parents' gate; `PremiumNoGate()` for an app that is not for children.
   var premiumGateBuilder: PremiumGateBuildable { get }
   /// The cards' pictures, fonts, colours and sound, and their layout.
   var premiumSkin: PremiumSkin { get }
@@ -57,11 +58,13 @@ public final class PremiumFlowBuilder: Builder<PremiumFlowDependency>, PremiumFl
   ) -> PremiumFlowRouting {
     let dependency = dependency
     let access = dependency.premiumAccess
+    let gateBuilder = dependency.premiumGateBuilder
     let machine = PremiumFlowMachine(
       entry: entry,
       texts: PremiumTexts(provider: dependency.premiumTextProvider),
       links: dependency.premiumLinks,
-      prices: access.currentPrices)
+      prices: access.currentPrices,
+      hasGate: !(gateBuilder is PremiumNoGate))
     let interactor = PremiumFlowInteractor(
       presenter: presenter,
       runner: PremiumFlowRunner(
@@ -73,6 +76,6 @@ public final class PremiumFlowBuilder: Builder<PremiumFlowDependency>, PremiumFl
       openLink: dependency.premiumOpenURL,
       windowScene: { [weak dependency] in dependency?.premiumWindowScene })
     interactor.listener = listener
-    return PremiumFlowRouter(interactor: interactor, view: presenter, gateBuilder: dependency.premiumGateBuilder)
+    return PremiumFlowRouter(interactor: interactor, view: presenter, gateBuilder: gateBuilder)
   }
 }

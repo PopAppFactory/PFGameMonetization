@@ -57,6 +57,9 @@ public protocol PremiumSkin: AnyObject {
   /// The app's art over the title, `height` tall and centred on its origin; nil for none. Art that
   /// would run under the close icon is asked for again, lower.
   func art(height: CGFloat) -> SKNode?
+  /// The art of one card. The default is `art(height:)` on a card that `showsArt`, and none on the
+  /// pending and the offline card. A skin can give these two, or any card, a picture of its own.
+  func art(for card: PremiumCard, height: CGFloat) -> SKNode?
   func font(for role: PremiumTextRole, size: CGFloat) -> UIFont
   /// Letter spacing, capitals and the underline. The default is `.plain`.
   func style(for role: PremiumTextRole) -> PremiumTextStyle
@@ -78,6 +81,7 @@ public extension PremiumSkin {
   func cardArea(on metrics: PremiumSceneMetrics) -> CGRect { metrics.safeArea }
   func coveredRegions(in scene: SKScene) -> [CGRect] { [] }
   func art(height: CGFloat) -> SKNode? { nil }
+  func art(for card: PremiumCard, height: CGFloat) -> SKNode? { card.showsArt ? art(height: height) : nil }
   func style(for role: PremiumTextRole) -> PremiumTextStyle { .plain }
   func playButtonSound() {}
   func prepare() {}
@@ -162,6 +166,10 @@ open class PlainPremiumSkin: @preconcurrency PremiumSkin {
 
   open func art(height: CGFloat) -> SKNode? {
     nil
+  }
+
+  open func art(for card: PremiumCard, height: CGFloat) -> SKNode? {
+    card.showsArt ? art(height: height) : nil
   }
 
   open func font(for role: PremiumTextRole, size: CGFloat) -> UIFont {
