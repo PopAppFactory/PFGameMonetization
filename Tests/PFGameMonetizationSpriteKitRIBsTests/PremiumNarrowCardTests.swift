@@ -24,8 +24,32 @@ final class PremiumNarrowCardTests: XCTestCase {
     }
   }
 
-  /// "конфиденциальности" alone is wider than a third of the card.
-  func testALongWordGivesTheFirstLinkALineOfItsOwn() throws {
+  /// "Datenschutzrichtlinie" is wider than a third of the card, and so is "конфиденциальности" even in
+  /// small type.
+  func testALongWordGetsTheRoomItNeedsAndTheOtherLinksShareTheRest() throws {
+    let cases: [(TestScreen, String, PremiumSkin)] = [
+      (.iPhonePortrait, "de", PlainPremiumSkin()), (.iPhoneSEPortrait, "de", PlainPremiumSkin()),
+      (.iPhonePortrait, "ru", SmallLinksSkin()),
+    ]
+    for (screen, language, skin) in cases {
+      let (card, scene) = laidOut(.start, on: screen, language: language, skin: skin)
+      let tag = "\(screen) in \(language)"
+      let layout = try XCTUnwrap(card.layout)
+      let frames = try links.map { try frame(of: $0, on: card, in: scene) }
+      XCTAssertEqual(Set(frames.map(\.midY)).count, 1, tag)
+      let third = (layout.textWidth - 16) / 3
+      XCTAssertGreaterThan(frames[0].width, third, tag)
+      XCTAssertLessThan(frames[1].width, third, tag)
+      XCTAssertEqual(frames[1].minX - frames[0].maxX, 8, accuracy: 0.5, tag)
+      XCTAssertEqual(frames[2].minX - frames[1].maxX, 8, accuracy: 0.5, tag)
+      XCTAssertEqual((frames[0].minX + frames[2].maxX) / 2, card.cardCentre.x, accuracy: 0.5, tag)
+      XCTAssertEqual(frames[2].maxX - frames[0].minX, layout.textWidth, accuracy: 3, tag)
+      for link in links { XCTAssertLessThan(try label(of: link, on: card).frame.height, layout.termsLineHeight * 2.5, tag) }
+    }
+  }
+
+  /// The longest words of the three Russian links have no room side by side.
+  func testLongWordsWithoutRoomGiveTheFirstLinkALineOfItsOwn() throws {
     let (card, scene) = laidOut(.start, on: .iPhonePortrait, language: "ru")
     let frames = try links.map { try frame(of: $0, on: card, in: scene) }
     XCTAssertEqual(frames[0].midX, card.cardCentre.x, accuracy: 0.5)
@@ -73,7 +97,7 @@ final class PremiumNarrowCardTests: XCTestCase {
   }
 
   /// The smallest type is still too long for a phone of 320 points, and for most languages.
-  func testLinksTooLongForOneLineShareTheCardInEqualParts() throws {
+  func testLinksTooLongForOneLineShareTheCardInColumns() throws {
     let zoomed = PremiumSceneMetrics(
       sceneSize: CGSize(width: 320, height: 568), safeArea: CGRect(x: 0, y: 0, width: 320, height: 568))
     for (metrics, language) in [(zoomed, "en"), (TestScreen.iPhonePortrait.metrics, "ru")] {
@@ -209,6 +233,15 @@ private final class OneLineSkin: PlainPremiumSkin {
   override func layout(for metrics: PremiumSceneMetrics) -> PremiumCardLayout {
     var layout = super.layout(for: metrics)
     layout.linksStayOnOneLine = true
+    return layout
+  }
+}
+
+/// A skin with the links of a narrow card in its smallest type.
+private final class SmallLinksSkin: PlainPremiumSkin {
+  override func layout(for metrics: PremiumSceneMetrics) -> PremiumCardLayout {
+    var layout = super.layout(for: metrics)
+    layout.termsSize = PremiumCardLayout.smallestLink
     return layout
   }
 }
