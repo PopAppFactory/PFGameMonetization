@@ -35,10 +35,63 @@ final class PremiumNarrowCardTests: XCTestCase {
   }
 
   func testTheLinksMirrorInARightToLeftLanguage() throws {
-    let (card, scene) = laidOut(.start, on: .iPhonePortrait, language: "ar")
-    let frames = try links.map { try frame(of: $0, on: card, in: scene) }
-    XCTAssertGreaterThan(frames[0].minX, frames[1].maxX)
-    XCTAssertGreaterThan(frames[1].minX, frames[2].maxX)
+    for skin in [PlainPremiumSkin(), OneLineSkin()] {
+      let (card, scene) = laidOut(.start, on: .iPhonePortrait, language: "ar", skin: skin)
+      let frames = try links.map { try frame(of: $0, on: card, in: scene) }
+      XCTAssertGreaterThan(frames[0].minX + 0.5, frames[1].maxX)
+      XCTAssertGreaterThan(frames[1].minX + 0.5, frames[2].maxX)
+    }
+  }
+
+  /// On the smallest phone the type stops at its least size, and the line runs a little wider than the
+  /// buttons.
+  func testLinksOnOneLineAreAsWideAsTheButtonsWithADotBetweenTwo() throws {
+    for screen in [TestScreen.iPhonePortrait, .iPhoneSEPortrait] {
+      let (card, scene) = laidOut(.start, on: screen, skin: OneLineSkin())
+      let layout = try XCTUnwrap(card.layout)
+      let labels = try links.map { try label(of: $0, on: card) }
+      let size = try pointSize(labels[0])
+      XCTAssertLessThan(size, layout.termsSize, "\(screen)")
+      XCTAssertEqual(size > PremiumCardLayout.smallestLink, screen == .iPhonePortrait, "\(screen)")
+      let words = labels.map { $0.rect(size: $0.frame.size, in: scene) }
+      XCTAssertEqual(Set(words.map(\.midY)).count, 1, "\(screen)")
+      for word in words { XCTAssertLessThan(word.height, size * 1.6, "\(screen)") }
+      let length = words[2].maxX - words[0].minX
+      if screen == .iPhonePortrait {
+        XCTAssertEqual(length, layout.buttonsWidth, accuracy: 4)
+      } else {
+        XCTAssertGreaterThan(length, layout.buttonsWidth)
+        XCTAssertLessThan(length, layout.cardWidth - 16 + 3)
+      }
+      XCTAssertEqual((words[0].minX + words[2].maxX) / 2, card.cardCentre.x, accuracy: 1, "\(screen)")
+      let frames = try links.map { try frame(of: $0, on: card, in: scene) }
+      XCTAssertEqual(frames[0].maxX, frames[1].minX, accuracy: 0.5, "a finger between two links finds one")
+      XCTAssertEqual(frames[1].maxX, frames[2].minX, accuracy: 0.5, "a finger between two links finds one")
+      let row = try XCTUnwrap(card.controls[.privacy]?.parent)
+      XCTAssertEqual(row.children.filter { $0 is SKLabelNode }.count, 2, "\(screen)")
+    }
+  }
+
+  /// The smallest type is still too long for a phone of 320 points, and for most languages.
+  func testLinksTooLongForOneLineShareTheCardInEqualParts() throws {
+    let zoomed = PremiumSceneMetrics(
+      sceneSize: CGSize(width: 320, height: 568), safeArea: CGRect(x: 0, y: 0, width: 320, height: 568))
+    for (metrics, language) in [(zoomed, "en"), (TestScreen.iPhonePortrait.metrics, "ru")] {
+      let frames = [PlainPremiumSkin(), OneLineSkin()].map { skin in
+        let (card, scene) = laidOut(.start, on: metrics, language: language, skin: skin)
+        return links.compactMap { try? frame(of: $0, on: card, in: scene) }
+      }
+      XCTAssertEqual(frames[0].count, 3)
+      XCTAssertEqual(frames[0], frames[1], language)
+    }
+  }
+
+  private func label(of action: PremiumCardAction, on card: PremiumCardNode) throws -> SKLabelNode {
+    try XCTUnwrap(card.controls[action]?.children.lazy.compactMap { $0 as? SKLabelNode }.first)
+  }
+
+  private func pointSize(_ label: SKLabelNode) throws -> CGFloat {
+    try XCTUnwrap(label.attributedText?.attribute(.font, at: 0, effectiveRange: nil) as? UIFont).pointSize
   }
 
   /// In each of the package's languages: no text runs over its button or link, off the card, or into
@@ -107,14 +160,20 @@ final class PremiumNarrowCardTests: XCTestCase {
   private func laidOut(
     _ kind: PremiumCard.Kind, on screen: TestScreen, language: String = "en", skin: PremiumSkin = PlainPremiumSkin()
   ) -> (card: PremiumCardNode, scene: SKScene) {
+    laidOut(kind, on: screen.metrics, language: language, skin: skin)
+  }
+
+  private func laidOut(
+    _ kind: PremiumCard.Kind, on metrics: PremiumSceneMetrics, language: String, skin: PremiumSkin
+  ) -> (card: PremiumCardNode, scene: SKScene) {
     let card = PremiumCard.make(
       kind, texts: PremiumTexts(provider: PremiumTextProviderStub(language: language)),
       prices: PremiumPrices(monthly: "$1.99", lifetime: "$12.99", monthlyOfferOpen: true),
       links: PremiumLinks(privacy: URL(string: "https://example.com/p"), terms: URL(string: "https://example.com/t")))
     let node = PremiumCardNode(card: card, skin: skin, isRightToLeft: PremiumTexts.isRightToLeft(language))
-    let scene = SKScene(size: screen.metrics.sceneSize)
+    let scene = SKScene(size: metrics.sceneSize)
     scene.addChild(node)
-    node.layout(with: screen.metrics)
+    node.layout(with: metrics)
     node.slideIn()
     return (node, scene)
   }
@@ -143,4 +202,13 @@ private final class WideArtSkin: PlainPremiumSkin {
   }
 
   private let ratio: CGFloat
+}
+
+/// A skin that keeps the links of a narrow card on one line.
+private final class OneLineSkin: PlainPremiumSkin {
+  override func layout(for metrics: PremiumSceneMetrics) -> PremiumCardLayout {
+    var layout = super.layout(for: metrics)
+    layout.linksStayOnOneLine = true
+    return layout
+  }
 }

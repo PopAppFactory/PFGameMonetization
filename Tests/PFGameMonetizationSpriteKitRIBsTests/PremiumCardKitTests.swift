@@ -298,6 +298,34 @@ final class PremiumCardKitTests: XCTestCase {
     }
   }
 
+  /// Art stands beside the close icon, so a title under it can have the card's width.
+  func testASkinCanGiveATitleUnderArtTheCardsWidth() throws {
+    for screen in TestScreen.allCases where !screen.isUpright {
+      for (isWide, lines) in [(false, CGFloat(2)), (true, 1)] {
+        let card = card(.offline)
+        let node = PremiumCardNode(
+          card: card, skin: WideTitleSkin(isWide: isWide, title: card.title), isRightToLeft: false)
+        node.layout(with: screen.metrics)
+        let layout = try XCTUnwrap(node.layout)
+        let title = try XCTUnwrap(node.titleLabel)
+        XCTAssertEqual((title.frame.height / layout.titleLineHeight).rounded(), lines, "\(screen)")
+        let icon = try XCTUnwrap(node.closeButton)
+        // SpriteKit pads a label's frame by a point or so on each side.
+        XCTAssertLessThan(title.frame.maxY - 2, icon.position.y - icon.size.height / 2, "\(screen)")
+      }
+    }
+  }
+
+  func testASkinCanGiveEachCardArtOfItsOwn() {
+    let skin = OfflineArtSkin()
+    for (kind, name) in [(PremiumCard.Kind.start, "animals"), (.premium, "animals"), (.ended, "animals"),
+                         (.offline, "no connection"), (.pending, nil)] {
+      let node = PremiumCardNode(card: card(kind), skin: skin, isRightToLeft: false)
+      node.layout(with: TestScreen.iPhone.metrics)
+      XCTAssertEqual(node.artNode?.name, name, "\(kind)")
+    }
+  }
+
   func testFollowingTheSceneWatchesItsSizeAndSafeArea() {
     let node = PremiumCardNode(card: card(.start), skin: PlainPremiumSkin(), isRightToLeft: false)
     XCTAssertNil(node.action(forKey: "premium.watchScene"))
@@ -428,5 +456,45 @@ private final class SizedSkin: PlainPremiumSkin {
     layout.titleSize *= 0.8
     layout.titleLineHeight *= 0.8
     return layout
+  }
+}
+
+/// A skin with art on every card, in whose type `title` is nearly as long as the card is wide. The title
+/// gets that width or not.
+private final class WideTitleSkin: PlainPremiumSkin {
+  init(isWide: Bool, title: String) {
+    self.isWide = isWide
+    self.title = title
+    super.init()
+  }
+
+  override func layout(for metrics: PremiumSceneMetrics) -> PremiumCardLayout {
+    var layout = super.layout(for: metrics)
+    layout.isTitleUnderArtWide = isWide
+    let length = (title as NSString).size(withAttributes: [.font: font(for: .title, size: layout.titleSize)]).width
+    layout.titleSize *= layout.textWidth * 0.97 / length
+    return layout
+  }
+
+  override func art(for card: PremiumCard, height: CGFloat) -> SKNode? {
+    SKSpriteNode(color: .orange, size: CGSize(width: height, height: height))
+  }
+
+  private let isWide: Bool
+  private let title: String
+}
+
+/// A skin with one picture for the cards that show art, and another for the offline card.
+private final class OfflineArtSkin: PlainPremiumSkin {
+  override func art(height: CGFloat) -> SKNode? { picture("animals", height) }
+
+  override func art(for card: PremiumCard, height: CGFloat) -> SKNode? {
+    card.kind == .offline ? picture("no connection", height) : super.art(for: card, height: height)
+  }
+
+  private func picture(_ name: String, _ height: CGFloat) -> SKNode {
+    let node = SKSpriteNode(color: .orange, size: CGSize(width: height, height: height))
+    node.name = name
+    return node
   }
 }

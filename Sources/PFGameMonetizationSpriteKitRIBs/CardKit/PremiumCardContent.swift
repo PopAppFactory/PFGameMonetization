@@ -46,12 +46,12 @@ extension PremiumPopoverHost {
     return draw(lower).map { Piece(node: $0, height: lower, gap: layout.artToTitle) }
   }
 
-  /// The card's title, in lines near one length: clear of the close icon beside it, and on a narrow
-  /// card as wide as the paragraph where art stands over it.
+  /// The card's title, in lines near one length: clear of the close icon beside it, or as wide as the
+  /// paragraph under art that stands beside the icon.
   func title(_ text: String, identifier: String, isUnderArt: Bool, layout: PremiumCardLayout) -> (label: PremiumSpokenLabel, piece: Piece) {
     let (label, height) = label(
       text, role: .title, size: layout.titleSize, lineHeight: layout.titleLineHeight,
-      upTo: layout.isNarrow && isUnderArt ? layout.textWidth : layout.titleWidth)
+      upTo: isUnderArt && layout.isTitleUnderArtWide ? layout.textWidth : layout.titleWidth)
     label.name = "premium.title"
     label.readAloud(as: [.header, .staticText], identifier: identifier)
     return (label, Piece(node: label, height: height, gap: layout.titleToText))

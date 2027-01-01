@@ -7,6 +7,7 @@ version has to change.
 
 An app moving from 0.2.4 has nothing to change. Its cards look the same on an iPad and on an iPhone
 held sideways, but for a line of terms that takes two lines: its lines now come out near one length.
+There a finger also finds a link of the card from the dot before it to the dot after it.
 
 - **Cards on a phone held upright.** 0.2.4 set the start card's two prices side by side on a card 368
   points wide. On such a card the plans now stand one under the other, the art and the type are larger,
@@ -24,6 +25,12 @@ held sideways, but for a line of terms that takes two lines: its lines now come 
   `premiumGateBuilder`. The card then stays up, and a price opens the App Store's sheet over it, a link
   its page, and Get Premium the Premium card. An app with its own cards builds its `PremiumFlowMachine`
   with `hasGate: false`. `E2E-no-gate/` holds the tests that differ.
+- **Art for each card.** `PremiumSkin.art(for:height:)` gives one card a picture of its own, also the
+  offline and the pending card, which had none. Its default is what 0.2.4 drew.
+- **A title as wide as the card.** With `PremiumCardLayout.isTitleUnderArtWide`, a title under art takes
+  the paragraph's width on every screen, as it does on a phone held upright.
+- **Three links on one line of a phone held upright.** With `PremiumCardLayout.linksStayOnOneLine` their
+  type shrinks, down to 11 points, until the line is no wider than the buttons, with a dot between two.
 
 ## 0.2.4, 2026-12-31
 
