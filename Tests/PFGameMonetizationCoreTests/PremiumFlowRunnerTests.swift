@@ -112,6 +112,24 @@ final class PremiumFlowRunnerTests: XCTestCase {
     XCTAssertEqual(output.calls, ["gate up", "gate down", "scene", "hide", "closed"])
   }
 
+  /// The parent is still attaching the flow while it starts.
+  func testWithoutAGateManageSubscriptionClosesTheFlowOnceItHasStarted() {
+    access = PremiumAccessStub(access: .subscribed)
+    open(.manageSubscription, hasGate: false)
+    XCTAssertEqual(output.calls, ["scene"])
+    clock.advance(by: 0)
+    XCTAssertEqual(output.calls, ["scene", "hide", "closed"])
+  }
+
+  func testWithoutAGateAPriceIsAskedForAtOnceOnTheCardThatStands() {
+    access = PremiumAccessStub(access: .notStarted, purchaseOutcome: nil)
+    open(.start, hasGate: false)
+    clock.advance(by: PremiumFlowRunner.cardArrival)
+    runner.send(.action(.choose(.monthly)))
+    XCTAssertEqual(output.calls, ["show start", "sound", "busy"])
+    XCTAssertEqual(access.calls, [.purchase(.monthly)])
+  }
+
   func testAStoppedRunnerAsksForNothing() {
     access = PremiumAccessStub(access: .ended, purchaseOutcome: nil)
     open(.premium)
@@ -167,10 +185,10 @@ final class PremiumFlowRunnerTests: XCTestCase {
     XCTAssertEqual(output.calls.last, "gate up")
   }
 
-  private func open(_ entry: PremiumFlowEntry, arguments: [String] = []) {
+  private func open(_ entry: PremiumFlowEntry, hasGate: Bool = true, arguments: [String] = []) {
     let machine = PremiumFlowMachine(
       entry: entry, texts: PremiumTexts(provider: PremiumTextProviderStub()),
-      links: PremiumLinks(privacy: nil, terms: nil), prices: access.currentPrices)
+      links: PremiumLinks(privacy: nil, terms: nil), prices: access.currentPrices, hasGate: hasGate)
     runner = PremiumFlowRunner(
       machine: machine, access: access, policy: PremiumPromptPolicy(promptStore: promptStore), clock: clock,
       arguments: arguments)

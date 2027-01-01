@@ -20,6 +20,10 @@ held sideways, but for a line of terms that takes two lines: its lines now come 
   VoiceOver asks for three fingers, and offers the four directions as actions. The app gives its words in
   `PremiumSwipeGateTextProviding`, and the picture over its title.
 - **`E2E-swipe-gate/`** holds the gate's part of the end-to-end tests, for an app on that gate.
+- **No gate, for an app that is not for children.** It gives `PremiumNoGate()` as
+  `premiumGateBuilder`. The card then stays up, and a price opens the App Store's sheet over it, a link
+  its page, and Get Premium the Premium card. An app with its own cards builds its `PremiumFlowMachine`
+  with `hasGate: false`. `E2E-no-gate/` holds the tests that differ.
 
 ## 0.2.4, 2026-12-31
 

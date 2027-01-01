@@ -15,6 +15,8 @@ final class FlowDependencyStub: PremiumFlowDependency {
   let access: PremiumAccessStub
   let promptStore = InMemoryPremiumStore()
   let gate: PremiumGateBuilderStub
+  /// Whether the app has a parents' gate, `gate`.
+  let hasGate: Bool
   let skin: SkinSpy
   let texts: PremiumTextProviderStub
   let clock = PremiumClockFake()
@@ -23,8 +25,9 @@ final class FlowDependencyStub: PremiumFlowDependency {
   lazy var policy = PremiumPromptPolicy(promptStore: promptStore)
 
   @MainActor
-  init(access: PremiumAccessStub = PremiumAccessStub(), language: String = "en") {
+  init(access: PremiumAccessStub = PremiumAccessStub(), language: String = "en", hasGate: Bool = true) {
     self.access = access
+    self.hasGate = hasGate
     gate = PremiumGateBuilderStub()
     skin = SkinSpy()
     texts = PremiumTextProviderStub(language: language)
@@ -32,7 +35,7 @@ final class FlowDependencyStub: PremiumFlowDependency {
 
   var premiumAccess: PremiumAccessing { access }
   var premiumPromptPolicy: PremiumPromptPolicy { policy }
-  var premiumGateBuilder: PremiumGateBuildable { gate }
+  var premiumGateBuilder: PremiumGateBuildable { hasGate ? gate : PremiumNoGate() }
   var premiumSkin: PremiumSkin { skin }
   var premiumTextProvider: PremiumTextProviding { texts }
   var premiumClock: PremiumClock { clock }

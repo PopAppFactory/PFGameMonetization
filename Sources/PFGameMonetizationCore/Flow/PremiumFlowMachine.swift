@@ -50,7 +50,8 @@ public enum PremiumFlowEffect: Equatable, Sendable {
 ///
 /// - The start card's two buttons and three links, the ended card's Get Premium, and Manage
 ///   subscription go through the gate. A failed or closed gate brings the card back and buys
-///   nothing. The Premium card is past the gate.
+///   nothing. The Premium card is past the gate. In an app without a gate each goes straight on, and
+///   the card stays up.
 /// - Monthly and lifetime ask the store for the purchase, on the start card as on the Premium card.
 ///   Monthly's introductory offer is the free week; lifetime is paid at once.
 /// - A purchase that lands, or any change of access to playable, closes the flow 0.5 s later. A
@@ -62,11 +63,16 @@ public struct PremiumFlowMachine {
   /// The pause between play opening and the card leaving.
   public static let closeDelay: TimeInterval = 0.5
 
-  public init(entry: PremiumFlowEntry, texts: PremiumTexts, links: PremiumLinks, prices: PremiumPrices?) {
+  /// - Parameter hasGate: Whether a parents' gate stands before the prices and the links. An app that
+  ///   is not for children can pass `false`.
+  public init(
+    entry: PremiumFlowEntry, texts: PremiumTexts, links: PremiumLinks, prices: PremiumPrices?, hasGate: Bool = true
+  ) {
     self.entry = entry
     self.texts = texts
     self.links = links
     self.prices = prices
+    self.hasGate = hasGate
   }
 
   public mutating func handle(_ event: PremiumFlowEvent) -> [PremiumFlowEffect] {
@@ -107,6 +113,7 @@ public struct PremiumFlowMachine {
   private let texts: PremiumTexts
   private let links: PremiumLinks
   private var prices: PremiumPrices?
+  private let hasGate: Bool
   /// The card that is up, or was before the gate.
   private var shown: PremiumCard.Kind?
   private var cardUp = false
@@ -147,6 +154,7 @@ public struct PremiumFlowMachine {
   }
 
   private mutating func throughGate(_ gated: Gated) -> [PremiumFlowEffect] {
+    guard hasGate else { return past(gated) }
     self.gated = gated
     gateUp = true
     let hide: [PremiumFlowEffect] = cardUp ? [.hideCard] : []
@@ -159,10 +167,13 @@ public struct PremiumFlowMachine {
     gateUp = false
     let gated = gated
     self.gated = nil
+    return [.detachGate] + (gated.map { past($0) } ?? [])
+  }
+
+  private mutating func past(_ gated: Gated) -> [PremiumFlowEffect] {
     switch gated {
-    case let .action(action): return [.detachGate] + pass(action)
-    case .manageSubscription: return [.detachGate, .manageSubscriptions] + close()
-    case nil: return [.detachGate]
+    case let .action(action): return pass(action)
+    case .manageSubscription: return [.manageSubscriptions] + close()
     }
   }
 

@@ -117,6 +117,42 @@ final class PremiumFlowRIBTests: XCTestCase {
     XCTAssertNil(dependency.gate.router?.node.skNode.parent)
   }
 
+  // MARK: - Without a gate
+
+  func testWithoutAGateThePurchaseIsAskedForOverTheCard() {
+    open(.start, access: PremiumAccessStub(access: .notStarted, purchaseOutcome: nil), hasGate: false)
+    let card = flow.cardNode
+    tap(.choose(.lifetime))
+    XCTAssertTrue(router.children.isEmpty)
+    XCTAssertTrue(flow.cardNode === card)
+    XCTAssertEqual(card?.isBusy, true)
+    XCTAssertEqual(dependency.access.calls, [.purchase(.lifetime)])
+  }
+
+  /// A parent takes a flow down once it has attached it.
+  func testWithoutAGateManageSubscriptionClosesTheFlowAfterItHasOpened() {
+    dependency = FlowDependencyStub(access: PremiumAccessStub(access: .subscribed), hasGate: false)
+    listener = FlowListenerSpy()
+    router = PremiumFlowBuilder(dependency: dependency).build(withListener: listener, entry: .manageSubscription)
+    router.load()
+    router.interactable.activate()
+    XCTAssertEqual(listener.closes, 0)
+    dependency.clock.advance(by: 0)
+    XCTAssertEqual(listener.closes, 1)
+  }
+
+  func testAGateThatIsNoneLetsEverybodyPassOnceItIsUp() {
+    let listener = GateListenerSpy()
+    let gate = PremiumNoGate().build(withListener: listener)
+    gate.interactable.activate()
+    XCTAssertEqual(listener.passes, 0)
+    let passed = expectation(description: "passed")
+    DispatchQueue.main.async { passed.fulfill() }
+    wait(for: [passed], timeout: 1)
+    XCTAssertEqual(listener.passes, 1)
+    gate.interactable.deactivate()
+  }
+
   // MARK: - Purchases, links and prices
 
   func testAPendingPurchaseShowsThePendingCard() {
@@ -180,8 +216,10 @@ final class PremiumFlowRIBTests: XCTestCase {
   // MARK: - Private
 
   /// Opens the flow, and waits until its card stands.
-  private func open(_ entry: PremiumFlowEntry, access: PremiumAccessStub = PremiumAccessStub(access: .checking)) {
-    dependency = FlowDependencyStub(access: access)
+  private func open(
+    _ entry: PremiumFlowEntry, access: PremiumAccessStub = PremiumAccessStub(access: .checking), hasGate: Bool = true
+  ) {
+    dependency = FlowDependencyStub(access: access, hasGate: hasGate)
     listener = FlowListenerSpy()
     router = PremiumFlowBuilder(dependency: dependency).build(withListener: listener, entry: entry)
     flow = router.node.skNode as? PremiumFlowNode
@@ -206,4 +244,11 @@ final class PremiumFlowRIBTests: XCTestCase {
       XCTFail("no control sends \(action)", file: file, line: line)
     }
   }
+}
+
+private final class GateListenerSpy: PremiumGateListener {
+  var passes = 0
+  func premiumGateDidPass() { passes += 1 }
+  func premiumGateDidFail() {}
+  func premiumGateDidClose() {}
 }

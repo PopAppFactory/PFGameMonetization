@@ -84,10 +84,12 @@ The playground in `Playground/` is a complete app that does each step below.
 4. **The app's parts.** The flow's dependency asks for the app's four texts
    (`PremiumTextProviding`), its parental gate (`PremiumGateBuildable`), and its look
    (`PremiumSkin`; `PlaygroundSkin` subclasses `PlainPremiumSkin`). The package words the other
-   20 texts in 22 languages. An app without a gate takes `PremiumSwipeGateBuilder`: a card in the
-   same look that asks for a swipe with two fingers. The app words it in
-   `PremiumSwipeGateTextProviding`, and can draw the swipe over its title. Three parts of a skin are
-   easy to miss:
+   20 texts in 22 languages. A children's app without a gate takes `PremiumSwipeGateBuilder`: a card
+   in the same look that asks for a swipe with two fingers. The app words it in
+   `PremiumSwipeGateTextProviding`, and can draw the swipe over its title. An app that is not for
+   children can give `PremiumNoGate()`: a price then opens the App Store's sheet at once. Apple asks
+   each app in the Kids category for a gate before purchases and before links out of the app. Three
+   parts of a skin are easy to miss:
    - **A frame of the app's own.** The cards and the wait stand in the middle of the safe area.
      Override `cardArea(on:)` when the app draws a frame inside it.
    - **A font that lacks a script.** iOS sets the missing letters in another font. Where that font
@@ -205,7 +207,8 @@ The app also gives the steps that depend on its screens, a file each in `shared/
 A file in the app's folder replaces the file of `E2E/` with the same name. An app writes its own
 `play` when its unlocked touch does more than the locked one. An app whose gate asks for no year of
 birth writes its own `gate-fail`, `gate` and `voiceover-purchase`. For the package's swipe gate they
-are in `E2E-swipe-gate/`, which the app includes after `E2E`:
+are in `E2E-swipe-gate/`, and for an app without a gate in `E2E-no-gate/`. The app includes that
+folder after `E2E`:
 
 ```json
 "include": [
@@ -255,6 +258,7 @@ Where the tests live decides how they link `PFGameMonetizationTesting`:
 | `Tests/` | the package's tests |
 | `E2E/` | end-to-end tests of the purchase that every app on the package takes in; `shared/` holds their steps |
 | `E2E-swipe-gate/` | the same for the package's swipe gate, in place of the tests of a gate that asks for a year of birth |
+| `E2E-no-gate/` | the same for an app without a gate |
 | `Playground/` | an app on the package, with its unit and UI tests; `project.yml` is its XcodeGen spec |
 | `Playground/scripts/generate-project.sh` | writes `Playground.xcodeproj` and pins it to the root `Package.resolved` |
 | `Playground/scripts/draw-textures.swift` | draws the playground's plain textures into `Resources/Assets.xcassets` |

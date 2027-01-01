@@ -127,6 +127,32 @@ final class PremiumFlowMachineTests: XCTestCase {
     XCTAssertEqual(machine.handle(.action(.buy(.monthly))), [.playButtonSound, .setBusy(true), .purchase(.monthly)])
   }
 
+  // MARK: - Without a gate
+
+  func testWithoutAGateThePlansAndLinksOfTheStartCardGoStraightOnAndTheCardStays() {
+    var machine = started(.start, hasGate: false)
+    XCTAssertEqual(machine.handle(.action(.privacy)), [.playButtonSound, .openURL(privacy)])
+    XCTAssertEqual(machine.handle(.action(.terms)), [.playButtonSound, .openURL(terms)])
+    XCTAssertEqual(machine.handle(.action(.restore)), [.playButtonSound, .setBusy(true), .restore])
+    XCTAssertEqual(machine.handle(.restoreEnded), [.setBusy(false)])
+    for plan in PremiumPlan.allCases {
+      XCTAssertEqual(
+        machine.handle(.action(.choose(plan))), [.playButtonSound, .setBusy(true), .purchase(plan)], "\(plan)")
+      XCTAssertEqual(machine.handle(.purchaseEnded(.cancelled)), [.setBusy(false)], "\(plan)")
+    }
+    XCTAssertEqual(machine.handle(.action(.close)), [.playButtonSound, .recordStartCardClosed, .close])
+  }
+
+  func testWithoutAGateGetPremiumBringsThePremiumCard() {
+    var machine = started(.ended, hasGate: false)
+    XCTAssertEqual(machine.handle(.action(.getPremium)), [.playButtonSound, .showCard(card(.premium))])
+  }
+
+  func testWithoutAGateManageSubscriptionOpensTheSheetAndCloses() {
+    var machine = machine(.manageSubscription, hasGate: false)
+    XCTAssertEqual(machine.handle(.started), [.manageSubscriptions, .close])
+  }
+
   // MARK: - Purchases
 
   func testACancelledOrFailedPurchaseLeavesTheCardAsItWas() {
@@ -249,12 +275,12 @@ final class PremiumFlowMachineTests: XCTestCase {
     PremiumCard.make(kind, texts: texts, prices: prices, links: links)
   }
 
-  private func machine(_ entry: PremiumFlowEntry) -> PremiumFlowMachine {
-    PremiumFlowMachine(entry: entry, texts: texts, links: links, prices: prices)
+  private func machine(_ entry: PremiumFlowEntry, hasGate: Bool = true) -> PremiumFlowMachine {
+    PremiumFlowMachine(entry: entry, texts: texts, links: links, prices: prices, hasGate: hasGate)
   }
 
-  private func started(_ entry: PremiumFlowEntry) -> PremiumFlowMachine {
-    var machine = machine(entry)
+  private func started(_ entry: PremiumFlowEntry, hasGate: Bool = true) -> PremiumFlowMachine {
+    var machine = machine(entry, hasGate: hasGate)
     _ = machine.handle(.started)
     return machine
   }

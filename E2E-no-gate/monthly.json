@@ -1,0 +1,31 @@
+{
+  "schema": "e2e/1.0",
+  "title": "The parent takes the monthly plan, with its free week",
+  "about": "Nothing is bought when the card is closed, and the free week starts from the card in a round",
+  "launch": { "arguments": ["-PilotReset", "-PilotShowAccess"] },
+  "store": {},
+  "steps": [
+    { "do": "expect", "on": { "id": "premium.card.start" } },
+    { "do": "use", "steps": "close-start" },
+    { "do": "store.expect", "owned": [] },
+    { "do": "launch", "arguments": ["-PilotShowAccess"] },
+    { "do": "use", "steps": "started" },
+    { "do": "use", "steps": "open-round" },
+    { "do": "use", "steps": "locked", "with": { "card": "start" } },
+    { "do": "tap", "on": { "id": "premium.button.monthly" } },
+    { "do": "expect", "on": { "id": "premium.access" }, "value": "subscribed" },
+    { "do": "store.expect", "owned": ["${monthly}"], "renews": true, "lasts": 7 },
+    { "do": "expect", "on": { "id": "premium.text" }, "gone": true, "note": "The card leaves" },
+    { "do": "use", "steps": "plays" },
+    { "do": "launch", "arguments": ["-PilotShowAccess"] },
+    { "do": "use", "steps": "started" },
+    { "do": "use", "steps": "no-card" },
+    { "do": "use", "steps": "open-manage" },
+    { "do": "expect", "on": { "label": "${name} Premium monthly, ${monthlyPrice} per month", "in": "system" } },
+    { "do": "screenshot", "name": "app-store-sheet", "on": { "id": "Edit Subscription", "in": "system" } },
+    { "do": "launch", "arguments": ["-PilotShowAccess"] },
+    { "do": "use", "steps": "started" },
+    { "do": "use", "steps": "open-round" },
+    { "do": "use", "steps": "plays" }
+  ]
+}

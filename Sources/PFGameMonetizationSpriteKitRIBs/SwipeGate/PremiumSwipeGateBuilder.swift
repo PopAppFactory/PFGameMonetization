@@ -60,21 +60,11 @@ public final class PremiumSwipeGateBuilder: Builder<PremiumSwipeGateDependency>,
     let interactor = PremiumSwipeGateInteractor(
       presenter: node, clock: dependency.premiumClock, skin: dependency.premiumSkin)
     interactor.listener = listener
-    return PremiumSwipeGateRouter(interactor: interactor, node: node)
+    return PremiumGateRouter(interactor: interactor, node: node)
   }
 
   // MARK: - Private
 
   private let art: (PremiumSwipeDirection, CGFloat) -> SKNode?
   private let direction: () -> PremiumSwipeDirection
-}
-
-final class PremiumSwipeGateRouter: Router<Interactable>, NodeRouting {
-
-  let node: NodeControllable
-
-  init(interactor: Interactable, node: NodeControllable) {
-    self.node = node
-    super.init(interactor: interactor)
-  }
 }
