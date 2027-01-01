@@ -21,6 +21,9 @@ public struct PremiumTexts {
 
   public var isRightToLeft: Bool { provider.isRightToLeft }
 
+  /// Whether the Premium card's two plans have their terms under them.
+  public var premiumHasTerms: Bool { provider.premiumHasTerms }
+
   /// One of the app's four texts.
   public func text(_ text: PremiumAppText) -> String {
     provider.text(text)

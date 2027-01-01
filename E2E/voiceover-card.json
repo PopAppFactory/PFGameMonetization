@@ -8,7 +8,7 @@
     {
       "do": "voiceOver",
       "reads": [
-        "Try ${name} Premium free for 7 days Heading",
+        "${startTitleBegins}${name}${startTitleEnds} Heading",
         "${startText}",
         "${monthlyPrice} / month 7 days free, then renews monthly Button",
         "${lifetimePrice} lifetime Pay once, keep it forever Button",

@@ -244,6 +244,21 @@ final class PremiumFlowMachineTests: XCTestCase {
     XCTAssertEqual(card.kind, .start)
   }
 
+  /// The Premium card comes once a subscription has ended, when the free week is gone.
+  func testThePremiumCardWordsItsPlansAsTheAppSays() {
+    XCTAssertEqual(card(.premium).buttons, [
+      PremiumCard.Button(action: .buy(.monthly), title: "$1.99/month (subscription)"),
+      PremiumCard.Button(action: .buy(.lifetime), title: "$12.99 (lifetime access)"),
+    ])
+    let provider = PremiumTextProviderStub(language: "en")
+    provider.premiumHasTerms = true
+    let card = PremiumCard.make(.premium, texts: PremiumTexts(provider: provider), prices: prices, links: links)
+    XCTAssertEqual(card.buttons, [
+      PremiumCard.Button(action: .buy(.monthly), title: "$1.99 / month", terms: "Renews monthly"),
+      PremiumCard.Button(action: .buy(.lifetime), title: "$12.99 lifetime", terms: "Pay once, keep it forever"),
+    ])
+  }
+
   func testAPriceTheStoreHasNotGivenShowsAsAnEllipsis() {
     let card = PremiumCard.make(.ended, texts: texts, prices: nil, links: links)
     XCTAssertEqual(card.buttons.map(\.title), ["Get Premium from …/month"])

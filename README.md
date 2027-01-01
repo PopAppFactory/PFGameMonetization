@@ -197,6 +197,8 @@ The app gives these values:
 | `startText`, `premiumTitle`, `premiumText` | the app's own English texts on the cards |
 | `menuSays` | what VoiceOver says once a card has closed and the menu is back; `""` for a menu without elements |
 | `offlineText`, `manage`, `link` | where they differ from `E2E/settings.json`: the offline card's text, the identifier of Manage subscription, and what VoiceOver says after a link's name |
+| `startTitleBegins`, `startTitleEnds` | where the start card's title differs: what it says before and after `name` |
+| `renewsMonthly`, `premiumMonthlyEnds`, `premiumLifetimeEnds` | where the app words them itself: the monthly plan's terms without a free week, and what follows the price on the Premium card's two buttons |
 
 The app also gives the steps that depend on its screens, a file each in `shared/`:
 

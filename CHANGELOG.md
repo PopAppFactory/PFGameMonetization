@@ -31,6 +31,10 @@ There a finger also finds a link of the card from the dot before it to the dot a
   the paragraph's width on every screen, as it does on a phone held upright.
 - **Three links on one line of a phone held upright.** With `PremiumCardLayout.linksStayOnOneLine` their
   type shrinks, down to 11 points, until the line is no wider than the buttons, with a dot between two.
+- **Terms on the Premium card.** An app that returns true from `PremiumTextProviding.premiumHasTerms` gets
+  the start card's buttons there, "$1.99 / month" and "$12.99 lifetime", with their terms under them.
+- **The end-to-end tests take more of the cards' words as values**, for an app that words them itself. Their
+  defaults are the words the tests had.
 
 ## 0.2.4, 2026-12-31
 

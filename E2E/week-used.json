@@ -7,7 +7,7 @@
   "steps": [
     { "do": "expect", "on": { "id": "premium.card.start" }, "label": "${premiumTitle}" },
     { "do": "expect", "on": { "id": "premium.text" }, "label": "${premiumText}" },
-    { "do": "expect", "on": { "id": "premium.button.monthly" }, "label": "${monthlyPrice} / month", "value": "Renews monthly" },
+    { "do": "expect", "on": { "id": "premium.button.monthly" }, "label": "${monthlyPrice} / month", "value": "${renewsMonthly}" },
     { "do": "screenshot", "name": "start-card", "on": { "id": "premium.card.start" } },
     { "do": "tap", "on": { "id": "premium.button.monthly" } },
     { "do": "expect", "on": { "id": "premium.access" }, "value": "subscribed" },

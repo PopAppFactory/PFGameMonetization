@@ -3,6 +3,11 @@
   "values": {
     "manage": "settings.manageSubscription",
     "offlineText": "Connect to the internet, then try again.",
-    "link": "Button"
+    "link": "Button",
+    "startTitleBegins": "Try ",
+    "startTitleEnds": " Premium free for 7 days",
+    "renewsMonthly": "Renews monthly",
+    "premiumMonthlyEnds": "/month (subscription)",
+    "premiumLifetimeEnds": " (lifetime access)"
   }
 }
