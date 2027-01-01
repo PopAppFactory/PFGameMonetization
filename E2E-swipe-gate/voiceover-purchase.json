@@ -1,0 +1,22 @@
+{
+  "schema": "e2e/1.0",
+  "title": "With VoiceOver: the card, the gate that waits for three fingers, the purchase, and back to the menu",
+  "about": "With the package's simulated store. A test cannot swipe with three fingers, so -PilotGate passes the gate at the second start",
+  "launch": { "arguments": ["-PilotReset", "-PilotOwns", "nothing"], "voiceOver": true },
+  "store": {},
+  "steps": [
+    { "do": "voiceOver.expect", "says": "Try ${name} Premium free for 7 days Heading" },
+    { "do": "tap", "on": { "id": "premium.button.lifetime" } },
+    { "do": "voiceOver.expect", "matches": "^${gateTitle} Heading ${gateSpoken}" },
+    { "do": "expect", "on": { "id": "gate.text" }, "stays": 12 },
+    { "do": "launch", "arguments": ["-PilotReset", "-PilotOwns", "nothing", "-PilotGate", "pass"] },
+    { "do": "voiceOver.expect", "says": "Try ${name} Premium free for 7 days Heading" },
+    { "do": "tap", "on": { "id": "premium.button.lifetime" } },
+    { "do": "voiceOver.expect", "says": "${menuSays}" },
+    { "do": "expect", "on": { "id": "premium.text" }, "gone": true },
+    { "do": "voiceOver.off" },
+    { "do": "use", "steps": "menu" },
+    { "do": "use", "steps": "open-round" },
+    { "do": "use", "steps": "plays" }
+  ]
+}

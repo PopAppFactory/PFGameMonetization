@@ -1,0 +1,12 @@
+{
+  "schema": "e2e/1.0",
+  "title": "With VoiceOver the gate's text asks for three fingers, as its title does",
+  "about": "VoiceOver keeps swipes with two fingers for itself",
+  "launch": { "arguments": ["-PilotReset", "-PilotOwns", "nothing"], "voiceOver": true },
+  "store": {},
+  "steps": [
+    { "do": "voiceOver.expect", "says": "Try ${name} Premium free for 7 days Heading" },
+    { "do": "tap", "on": { "id": "premium.button.lifetime" } },
+    { "do": "expect", "on": { "id": "gate.text" }, "matches": "^${gateSpoken}$" }
+  ]
+}

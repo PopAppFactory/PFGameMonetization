@@ -1,0 +1,7 @@
+{
+  "schema": "e2e/1.0",
+  "values": {
+    "gateTitle": "Parents zone",
+    "gateSpoken": "To continue, swipe (up|down|left|right) with 3 fingers"
+  }
+}

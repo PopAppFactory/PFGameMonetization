@@ -3,7 +3,8 @@
 
 import SpriteKit
 
-/// What the kit's own cards are made of: pieces one under the other, and texts in the skin's type.
+/// What the kit's own cards, the premium cards and the swipe gate, are made of: pieces one under the
+/// other, and texts in the skin's type.
 extension PremiumPopoverHost {
 
   /// One of a card's pieces: centred on its origin, `height` tall, with a gap under it unless it is

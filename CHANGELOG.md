@@ -15,6 +15,11 @@ held sideways, but for a line of terms that takes two lines: its lines now come 
 - **Letter spacing, capitals and underlines.** A skin gives each kind of text a `PremiumTextStyle`, from
   `style(for:)`. VoiceOver reads a text in capitals as it is written.
 - **Art never runs under the close icon.** Where it would, the card asks the skin for it again, lower.
+- **A gate for an app without one**, `PremiumSwipeGateBuilder`: a card in the skin's look that asks for a
+  swipe with two fingers in a random direction, and closes after 5 seconds without a finger on it.
+  VoiceOver asks for three fingers, and offers the four directions as actions. The app gives its words in
+  `PremiumSwipeGateTextProviding`, and the picture over its title.
+- **`E2E-swipe-gate/`** holds the gate's part of the end-to-end tests, for an app on that gate.
 
 ## 0.2.4, 2026-12-31
 
