@@ -100,6 +100,11 @@ The playground in `Playground/` is a complete app that does each step below.
      and the type are larger than on the same phone held sideways. A skin that sets sizes of its own
      in `layout(for:)` looks at `isNarrow`, and multiplies the sizes it is given rather than name new
      ones.
+
+   While a card is up, the app holds what moves under it. SpriteKit starts every node of a scene
+   again when the scene goes on, after the App Store's sheet has closed or the app has come back to
+   the front: each node's `isPaused` is `false` then. So hold the nodes again in the scene's
+   `update(_:)` for as long as the card is up.
 5. **The pilot.** In a DEBUG build, `PremiumServices` reads launch arguments such as
    `-PilotPremium ended` or `-PilotOwns subscribed`, and stands `SimulatedPremiumStore` in for the
    App Store. `-PilotPopup premium` asks the menu to open that card at once: the menu opens
