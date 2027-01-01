@@ -84,13 +84,17 @@ The playground in `Playground/` is a complete app that does each step below.
 4. **The app's parts.** The flow's dependency asks for the app's four texts
    (`PremiumTextProviding`), its parental gate (`PremiumGateBuildable`), and its look
    (`PremiumSkin`; `PlaygroundSkin` subclasses `PlainPremiumSkin`). The package words the other
-   20 texts in 22 languages. Two parts of a skin are easy to miss:
+   20 texts in 22 languages. Three parts of a skin are easy to miss:
    - **A frame of the app's own.** The cards and the wait stand in the middle of the safe area.
      Override `cardArea(on:)` when the app draws a frame inside it.
    - **A font that lacks a script.** iOS sets the missing letters in another font. Where that font
      has more leading, as Hiragino has for Japanese, the card kit takes the system font for them,
      so a title of two lines stays off the text under it. To choose the font yourself, return it
      from `font(for:size:)` for that language, or name it in the font's cascade list.
+   - **A phone held upright.** Its cards are narrow: the plans stand one under the other, and the art
+     and the type are larger than on the same phone held sideways. A skin that sets sizes of its own
+     in `layout(for:)` looks at `isNarrow`, and multiplies the sizes it is given rather than name new
+     ones.
 5. **The pilot.** In a DEBUG build, `PremiumServices` reads launch arguments such as
    `-PilotPremium ended` or `-PilotOwns subscribed`, and stands `SimulatedPremiumStore` in for the
    App Store. `-PilotPopup premium` asks the menu to open that card at once: the menu opens

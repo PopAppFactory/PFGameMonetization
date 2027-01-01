@@ -13,6 +13,7 @@ import CoreGraphics
 /// | above 700 | 794 | 44 / 52 | 24 / 28 | 18 |
 /// | above 520 | 760 | 40 / 46 | 22 / 28 | 16 |
 /// | 520 or less | 620 | 27 / 31 | 15 / 19 | 13 |
+/// | a safe area 520 wide or less | all of it | 27 / 32 | 17 / 22 | 14 |
 ///
 /// No card is wider than the safe area less 17 points a side, and every control is at least 44
 /// points tall. A card taller than the safe area allows is laid out again on `scaled(by:)`.
@@ -45,6 +46,8 @@ public struct PremiumCardLayout: Equatable {
   public static let minimumTarget: CGFloat = 44
   /// The card's least distance from the safe area's sides.
   public static let sideMargin: CGFloat = 17
+  /// The widest safe area whose card is narrow.
+  public static let narrowWidth: CGFloat = 520
 
   public var sizeClass: SizeClass
   public var cardWidth: CGFloat
@@ -74,6 +77,10 @@ public struct PremiumCardLayout: Equatable {
   public var buttonsToLinks: CGFloat
   /// Whether a column of buttons, the Premium card's, stands side by side instead.
   public var columnStandsInARow: Bool
+  /// Whether the card is narrow with height to spare, as on an iPhone held upright. Its two plans
+  /// then stand one under the other on every card, a title under art is as wide as the paragraph, and
+  /// the links share their line in equal parts.
+  public var isNarrow: Bool
 
   /// The standard layout for a scene.
   public static func standard(for metrics: PremiumSceneMetrics) -> PremiumCardLayout {
@@ -95,7 +102,7 @@ public struct PremiumCardLayout: Equatable {
     }
     let cardWidth = min(pick(954, 826, 794, 760, 620), safeArea.width - sideMargin * 2)
     let padding = pick(48, 40, 36, 28, 18)
-    return PremiumCardLayout(
+    let layout = PremiumCardLayout(
       sizeClass: sizeClass,
       cardWidth: cardWidth,
       maximumHeight: safeArea.height - pick(24, 24, 16, 16, 8) * 2,
@@ -119,7 +126,33 @@ public struct PremiumCardLayout: Equatable {
       termsGap: pick(6, 6, 6, 4, 3),
       termsSize: pick(20, 18, 18, 16, 13),
       buttonsToLinks: pick(40, 32, 32, 20, 8),
-      columnStandsInARow: shorterSide <= 700)
+      columnStandsInARow: shorterSide <= 700,
+      isNarrow: false)
+    return sizeClass == .compact && safeArea.width <= narrowWidth ? layout.narrowed : layout
+  }
+
+  /// A phone's card on a screen held upright: the art and the type grow into the height.
+  private var narrowed: PremiumCardLayout {
+    var layout = self
+    layout.isNarrow = true
+    layout.columnStandsInARow = false
+    layout.padding = 20
+    layout.artHeight = 84
+    layout.artToTitle = 10
+    layout.titleLineHeight = 32
+    layout.titleToText = 10
+    layout.textSize = 17
+    layout.textLineHeight = 22
+    layout.textToButtons = 20
+    layout.buttonHeight = 52
+    layout.buttonTitleSize = 19
+    layout.buttonGap = 16
+    layout.buttonsWidth = cardWidth - layout.padding * 2
+    layout.buttonCornerRadius = 10
+    layout.termsGap = 5
+    layout.termsSize = 14
+    layout.buttonsToLinks = 14
+    return layout
   }
 
   /// The same card with its type and gaps multiplied by `factor`, its width kept, and no control

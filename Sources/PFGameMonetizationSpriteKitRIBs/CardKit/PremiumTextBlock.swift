@@ -7,33 +7,47 @@ import UIKit
 /// A centred block of text: measured with UIKit, drawn by an `SKLabelNode` at the same width, so
 /// the card is laid out from sizes it can test without a screen.
 struct PremiumTextBlock {
+  /// The text as it is written, which VoiceOver reads.
   let text: String
   let lineHeight: CGFloat
-  /// The text with its font and colour, before it wraps.
+  /// The text as it is drawn, with its font, style and colour, before it wraps.
   let attributed: NSAttributedString
 
-  init(text: String, font: UIFont, color: UIColor, lineHeight: CGFloat, isRightToLeft: Bool) {
+  init(
+    text: String, font: UIFont, color: UIColor, lineHeight: CGFloat, isRightToLeft: Bool,
+    style textStyle: PremiumTextStyle = .plain
+  ) {
     self.text = text
     self.lineHeight = lineHeight
+    let drawn = textStyle.isCapitals ? text.uppercased(with: .current) : text
     let style = NSMutableParagraphStyle()
     style.alignment = .center
     style.minimumLineHeight = lineHeight
     style.maximumLineHeight = lineHeight
     style.baseWritingDirection = isRightToLeft ? .rightToLeft : .leftToRight
     style.lineBreakMode = .byWordWrapping
-    let attributed = NSMutableAttributedString(string: text, attributes: [
+    let attributed = NSMutableAttributedString(string: drawn, attributes: [
       .font: font,
       .foregroundColor: color,
       .paragraphStyle: style,
     ])
-    let ranges = Self.rangesOfLooseFallback(in: text, font: font)
+    if textStyle.tracking != 0, !isRightToLeft, attributed.length > 1 {
+      // None after the last letter, or a line would stand half a space off its middle.
+      attributed.addAttribute(
+        .kern, value: font.pointSize * textStyle.tracking, range: NSRange(location: 0, length: attributed.length - 1))
+    }
+    if textStyle.isUnderlined {
+      attributed.addAttribute(
+        .underlineStyle, value: NSUnderlineStyle.single.rawValue, range: NSRange(location: 0, length: attributed.length))
+    }
+    let ranges = Self.rangesOfLooseFallback(in: drawn, font: font)
     if !ranges.isEmpty {
       let system = UIFont.systemFont(ofSize: font.pointSize, weight: Self.weight(of: font))
       for range in ranges { attributed.addAttribute(.font, value: system, range: range) }
     }
     self.attributed = attributed
     var end = 0
-    parts = PremiumLineBreaks.parts(of: text).map { part in
+    parts = PremiumLineBreaks.parts(of: drawn).map { part in
       defer { end += part.utf16.count }
       return NSRange(location: end, length: part.utf16.count)
     }
@@ -50,6 +64,11 @@ struct PremiumTextBlock {
 
   func lineCount(width: CGFloat) -> Int {
     max(1, Int((size(width: width).height / lineHeight).rounded()))
+  }
+
+  /// Whether the text stands on at most `lines` lines of `width`, with every word whole.
+  func fits(width: CGFloat, lines: Int) -> Bool {
+    (parts.map(lineWidth(of:)).max() ?? 0) <= width && lineCount(width: width) <= lines
   }
 
   /// The narrowest width, up to `width`, that keeps the text on as few lines as `width` does, and
@@ -89,7 +108,7 @@ struct PremiumTextBlock {
   /// joiners inside the words would not do: with them iOS measures a Japanese line narrower than it
   /// sets it, and the label cuts off the last line.
   private func wrapped(at width: CGFloat) -> NSAttributedString {
-    guard PremiumLineBreaks.mayFallInsideAWord(of: text) else { return attributed }
+    guard PremiumLineBreaks.mayFallInsideAWord(of: attributed.string) else { return attributed }
     var starts: [Int] = []
     var line = NSRange(location: 0, length: 0)
     for part in parts {
